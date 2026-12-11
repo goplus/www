@@ -1,0 +1,45 @@
+---
+title: 绑定与生态项目
+description: 按原生库、生成器和构建工具选择 LLGo 依赖。
+---
+
+如果你手里有一个库，先确认它提供哪种接口，再决定是导入已有的 Go 包，还是从头文件生成绑定。
+
+| 你要完成的任务 | 从哪里开始 |
+| --- | --- |
+| 从 Go 调用 C 数学函数或 Python 模块 | [goplus/lib](/zh-CN/docs/llgo/bindings-and-examples/ecosystem/lib) 提供可导入的包。Python 模块绑定还需要对应的 CPython 环境。 |
+| 解析 C/C++ 源码、构造 LLVM IR，或直接使用 CPython C API | [LLAR Hub](/zh-CN/docs/llgo/bindings-and-examples/ecosystem/llarhub) 收录独立维护的绑定。分别检查 clang-c、llvm-c 和 py 所需的原生库。 |
+| 为现有头文件生成 Go 声明 | [llcppg](/zh-CN/docs/llgo/bindings-and-examples/ecosystem/llcppg) 读取 C/C++ 声明。如果只需包装一个函数，也可以[直接编译本地 C 文件](/zh-CN/docs/llgo/tutorials/native-library)。 |
+
+## 构建与打包工具
+
+- `setup-llgo` 可在 GitHub Actions 中选择 LLGo 版本、Go 版本和 LLVM 主版本。
+- `cppkg` 收录 C/C++ 库的构建配方，例如 zlib 的 Conan 配方。
+- `llpkgstore` 包含维护绑定包的生成工具。
+- [从 LLGo 调用 Rust 库](/zh-CN/docs/llgo/bindings-and-examples/ecosystem/rust) 构建固定版本的 CSV 包装库，并展示返回字符串的所有权边界。
+- [转换 Plan 9 汇编](/zh-CN/docs/llgo/bindings-and-examples/ecosystem/plan9asm) 使用当前活跃的 `xgo-dev/plan9asm` 模块将 Go 汇编转换为 LLVM IR。
+
+## 在 GitHub Actions 中运行包测试
+
+在含有 Go 模块和测试的仓库根目录添加以下工作流。它为 Ubuntu 运行器安装指定版本的工具链，打印 LLGo 版本，然后执行各包的测试。使用其他系统库的项目还需要在测试之前安装对应的原生依赖。
+
+```yaml title=".github/workflows/llgo.yml"
+name: LLGo tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: xgo-dev/setup-llgo@4b2f2c9aed3fd28f139615fe636dee5e2ce5bc91
+        with:
+          llgo-version: v1.0.10
+          go-version: '1.27.4'
+          llvm-version: '22'
+      - run: llgo version
+      - run: llgo test -v ./...
+```
+
+该工作流固定了安装工具的提交。在项目的运行日志中核对 `llgo version` 的输出和 `llgo test` 的结果。

@@ -1,0 +1,24 @@
+---
+title: Integrate the XBuilder game player
+description: Find the browser player entry point and its example, and identify the editor and account integration boundaries.
+---
+
+## Embed an existing game
+
+The Builder repository includes a browser custom element named `spx-runner`. Use it when another page should play a published SPX project. Have the owner's username and the project's internal name available. An XBP download serves a different workflow and can be opened through the editor's import menu.
+
+1. Open the upstream widget development page in the source tree. Its module imports register the player and editor elements. Follow the sample for the player in your own development build. [Widget example](https://github.com/goplus/builder/blob/d95a46c26870e526c51cc44b00e9463da9b259a3/gui/src/apps/xbuilder/widgets/dev.html)
+2. Supply the owner's username in the element's `owner` attribute and the internal project name in `name`. Use a project visible to the intended audience. The element queries the project's published content and loads it before enabling **Run**.
+3. Choose **Run** inside the element. Choose **Stop** to stop the embedded run. If the project fails to load, check its identity and publication status before debugging its scripts.
+
+The same example registers `unstable-xgo-code-editor` for evaluating editor embedding. The upstream marks its public API as experimental. [Editor entry point](https://github.com/goplus/builder/blob/d95a46c26870e526c51cc44b00e9463da9b259a3/gui/src/apps/xbuilder/widgets/xgo-code-editor/index.ts)
+
+## Locate the integration you need
+
+| Work | Upstream entry |
+| --- | --- |
+| Change editor or community behavior | `gui/src/apps/xbuilder/` owns the product app. The editor panels and project models are under `gui/src/components/editor/` and `gui/src/models/`. |
+| Work on hosted sign-in | `gui/src/apps/account/` has its own browser entry, router, and Vite configuration. The two apps share UI and API helpers. |
+| Integrate a first-party app with Account | Start with the app registration, OAuth client type, callback and scopes. Use the matching delegated-user or app-only flow from the integration guide. |
+
+[GUI app structure](https://github.com/goplus/builder/blob/d95a46c26870e526c51cc44b00e9463da9b259a3/docs/develop/gui-apps.md) · [First-party app integration](https://github.com/goplus/builder/blob/d95a46c26870e526c51cc44b00e9463da9b259a3/docs/develop/account-app-integration.md)

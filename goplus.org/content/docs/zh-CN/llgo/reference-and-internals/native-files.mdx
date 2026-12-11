@@ -1,0 +1,106 @@
+---
+title: 使用 LLGoFiles 附加原生源文件
+description: 将 C 和 C++ 包装代码保存在普通文件中，并随 LLGo 包一起编译。
+---
+
+如果包中的原生源文件需要由 C 或 C++ 工具直接处理，可以将 `LLGoFiles` 声明为包级字符串常量。LLGo 会将列出的文件编译成目标代码供链接时使用。此页示例适用于 LLGo `v1.0.10`。
+
+## 添加 C 包装代码
+
+按以下结构创建一个包。按照惯例，`_wrap` 目录用于存放与 Go 声明一同维护的本机代码，标准 Go 工具会跳过该目录。
+
+```files
+embind/
+├── embind.go
+└── _wrap/
+    └── add.c
+```
+
+在 `embind.go` 中声明原生文件，并通过 `go:linkname` 绑定文件中的符号。
+
+```go title="embind/embind.go" verify="manual"
+package embind
+
+import _ "unsafe"
+
+const LLGoFiles = "_wrap/add.c"
+
+//go:linkname add C.add32
+func add(a, b int32) int32
+
+func Add(a, b int32) int32 {
+    return add(a, b)
+}
+```
+
+将 C 实现写入 `embind/_wrap/add.c`。
+
+```c title="embind/_wrap/add.c" verify="manual"
+#include <stdint.h>
+
+int32_t add32(int32_t a, int32_t b) {
+    return a + b;
+}
+```
+
+在 Go 程序中导入 `embind`，并使用 `llgo build` 构建程序。要直接构建并运行完整的模块，请参阅[链接本地 C 函数](/zh-CN/docs/llgo/tutorials/native-library)。
+
+## 列出多个文件
+
+用分号分隔原生源文件路径。LLGo 以 Go 包目录为基准解析各条路径，并跳过空条目。
+
+```go title="embind/embind.go" verify="manual"
+const LLGoFiles = "_wrap/emval.cpp;_wrap/emval_helpers.cpp"
+```
+
+## 提供编译选项
+
+在 LLGo `v1.0.10` 中，以 `$` 开头的值可以在第一个冒号前指定编译选项。LLGo 会对列表中的所有文件使用这些选项。`-I./_wrap/include:_wrap/emval.cpp` 这类字面量会被当作源文件路径，通常会报找不到文件。
+
+可以用环境变量提供单个编译器参数。以下片段假定 `embind/` 是模块根目录下的一个包，两个 C++ 文件都需要 `embind/_wrap/include/` 中的头文件。
+
+```go title="embind/embind.go" verify="LLGO_NATIVE_CFLAG=-I./embind/_wrap/include llgo build -o hello ."
+const LLGoFiles = "$LLGO_NATIVE_CFLAG: _wrap/emval.cpp;_wrap/emval_helpers.cpp"
+```
+
+在模块根目录构建导入 `embind` 的程序。
+
+```sh
+LLGO_NATIVE_CFLAG=-I./embind/_wrap/include llgo build -o hello .
+```
+
+编译器以构建工作目录为基准解析相对的 `-I` 路径，也可直接使用绝对路径。选项段只使用环境变量时，展开后的选项段会作为一个参数传给编译器。
+
+要提供一组编译参数，可以用 `$(pkg-config --cflags libffi)` 或 `$(llvm-config --cflags)` 查询构建信息。LLGo 的命令替换只支持 `pkg-config` 和 `llvm-config`。C++ 包装代码使用 libffi 的完整示例见[添加原生依赖](/zh-CN/docs/llgo/tutorials/native-library#添加原生依赖)。
+
+## 源码语言与重新构建
+
+LLGo 用 C++ 编译器处理 `.cc`、`.cpp` 和 `.cxx`，以 C 模式处理 `.c`，以 Objective-C 模式处理 `.m`。`.mm`（Objective-C++）等其他扩展名由默认的原生编译器推断语言模式。
+
+LLGo 会将每个 `LLGoFiles` 输入的编译器参数和预处理内容摘要记录到包指纹中。因此，源文件或包含的头文件导致预处理输入变化时，包缓存可能失效，即使文件大小和修改时间保持不变。该指纹实现和缓存回归测试已记录在本页来源中。
+
+## 按平台选择文件
+
+使用 Go 的常规构建约束来选择特定平台的声明。
+
+在 `embind_linux.go` 中编写 Linux 版本的声明。
+
+```go title="embind/embind_linux.go" verify="manual"
+//go:build linux
+
+package embind
+
+const LLGoFiles = "$(pkg-config --cflags libffi):_wrap/libffi_linux.cpp"
+```
+
+在 `embind_darwin.go` 中编写 macOS 版本的声明。
+
+```go title="embind/embind_darwin.go" verify="manual"
+//go:build darwin
+
+package embind
+
+const LLGoFiles = "_wrap/libffi_darwin.mm"
+```
+
+有关直接声明、调用约定以及 C 和 C++ 类型映射，请参阅[调用约定](/zh-CN/docs/llgo/reference-and-internals/reference/calling-conventions)。

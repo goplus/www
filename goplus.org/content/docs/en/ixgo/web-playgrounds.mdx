@@ -1,0 +1,17 @@
+---
+title: Try iXGo in a browser
+description: Run a complete XGo program or enter expressions in a browser REPL, then reproduce the result with the pinned local interpreter.
+---
+
+For a complete program, open the [XGo Playground](https://play.xgo.dev/), replace the editor contents with the source below, and select **Run**. To evaluate the two lines one at a time, open the [XGo REPL](https://repl.xgo.dev/) and leave **XGo Mode** selected.
+
+```xgo title="playground.xgo" verify="ixgo run playground.xgo"
+values := [2, 3, 5]
+echo [n*n for n in values]
+```
+
+```text
+[4 9 25]
+```
+
+After the numbers, the browser REPL also displays `(9 int, <nil> error)`, the return values of `echo`. To reproduce the printed numbers with your local toolchain, [install iXGo](/docs/ixgo/getting-started), save both lines as `playground.xgo`, and run `ixgo run playground.xgo`. Record `ixgo version` to identify the interpreter and Go version that produced your local result.

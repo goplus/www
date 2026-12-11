@@ -1,0 +1,51 @@
+---
+title: 如何用 GSH 运行命令、读取输出并处理失败
+description: 从 XGo GSH 文件运行 Shell 命令，检查失败并捕获输出。
+---
+
+创建一个目录，捕获 `ls` 的输出，再处理一条以状态码 7 退出的命令。GSH 使用内置的 `.gsh` 类文件扩展名，因此可以在没有模块文件的新建目录中用 XGo 运行这些脚本。请在装有 `mkdir`、`ls` 和 `sh` 的类 Unix 环境中操作。
+
+## 运行脚本
+
+在一个新建的空目录中，将以下内容保存为 `example.gsh`。
+
+```xgo title="example.gsh" verify="xgo run ./example.gsh"
+mkdir! "testgsh"
+capout => { ls "-d", "testgsh" }
+echo output.fields
+```
+
+```sh
+xgo run ./example.gsh
+```
+
+```text
+[testgsh]
+```
+
+脚本会创建 `testgsh` 目录。带有 `!` 后缀的命令失败时，脚本会停止。重复运行示例时，请换到另一个空目录。`capout` 返回后，`output` 保存捕获的标准输出，其 `fields` 属性会按空白字符拆分输出。
+
+## 调用程序并检查错误
+
+将以下内容保存为 `recover.gsh`。子 Shell 会以状态码 7 退出，方便你观察 GSH 怎样处理命令失败。
+
+```xgo title="recover.gsh" verify="xgo run ./recover.gsh"
+sh "-c", "exit 7"
+if lastErr != nil {
+    echo "Command failed with status", exitCode
+}
+echo "Continuing"
+```
+
+运行 `xgo run ./recover.gsh`，输出如下。
+
+```text
+Command failed with status 7
+Continuing
+```
+
+请在运行下一条外部命令前读取 `lastErr` 和 `exitCode`。这里省略了 `!` 后缀，脚本可以报告失败并继续执行。
+
+当程序名是 XGo 关键字时，可以用 `exec "go", "version"` 调用。按路径调用时，可以用 `exec "./tool.sh"`。通过 ``${HOME}`` 或 `$HOME` 可以读取环境变量。
+
+更多来自 XGo 仓库的代码请参阅 [GSH 和类文件示例](/zh-CN/docs/examples/gsh-and-classfiles)。

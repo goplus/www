@@ -1,0 +1,73 @@
+---
+title: "XGo versus Go"
+description: "XGo xgo versus go reference from the upstream repository."
+---
+
+## Bring a Go package into XGo
+
+| What you already know | What changes in XGo | Try it |
+| --- | --- | --- |
+| Import paths and exported Go names | An XGo program can call the same Go function, including from top-level statements. | [Call a Go package](/docs/tutorials/language-tour) |
+| Calling a function with parentheses | In a statement such as `echo "Hello"`, the space separates the function name from its argument. | [Function calls](/docs/reference/function-calls) |
+| Organizing a package into files | Go and XGo files in one package can call each other's functions. Run the package with `xgo run .`. | [Build a mixed package](/docs/interoperability/go) |
+
+The following sections describe the XGo project's design goals and its perspective on Go.
+
+## Fundamental Differences in Design Philosophy
+
+### XGo: A Programming Language for Everyone
+
+XGo's core design philosophy is to "enable everyone to become a builder of the world". This is reflected in three key design goals:
+
+- **For engineering**: working in the simplest language that can be mastered by children
+- **For STEM education**: studying an engineering language that can be used for work in the future  
+- **For data science**: communicating with engineers in the same language
+
+### Go: An Engineering Language for Systems Programming
+
+Go's design focus is on engineering practices for systems programming, emphasizing performance, concurrency, and maintainability for large projects.
+
+## Differences in Abstraction Levels
+
+### XGo: Specific Domain Friendliness (SDF)
+
+XGo adopts a unique design philosophy: instead of creating Domain Specific Languages (DSL), it provides domain-friendly support. 
+
+The core of this design philosophy is:
+- Don't define a language for specific domain
+- Abstract domain knowledge for it
+
+### Go: General-Purpose Systems Programming
+
+Go focuses on general-purpose systems programming, providing abstraction capabilities through interfaces and composition, but doesn't specifically optimize for particular application domains.
+
+## Differences in Learning Curve Design
+
+### XGo: Progressive Complexity
+
+XGo's design allows starting from the simplest scripts and gradually scaling to large projects:
+- Simple and easy to understand
+- Smaller syntax set than Python in best practices
+- Easy to build large projects from Go's good engineering foundation
+
+### Go: Consistent Complexity
+
+Go was designed from the beginning for systems programming, with a relatively flat learning curve but a higher starting point.
+
+## Differences in Ecosystem Integration Philosophy
+
+### XGo: Multi-Language Ecosystem Fusion
+
+XGo's design formula `XGo := C * Go * Python * JavaScript + Scratch` reflects its philosophy of integrating multiple programming paradigms, aiming to break down language barriers.
+
+### Go: Focus on Go Ecosystem
+
+Go focuses on building and maintaining its own ecosystem. While it can integrate with C, this is not a core design goal.
+
+## Notes
+
+XGo's design philosophy is essentially about "lowering the programming barrier while maintaining engineering capabilities," which fundamentally differs from Go's approach of "providing simple and efficient tools for systems programming." XGo is more like an attempt at "programming democratization," while Go is a product of "engineering efficiency optimization."
+
+### Give a Star! ⭐
+
+If you like or are using XGo to learn or start your projects, please give it a star. Thanks!

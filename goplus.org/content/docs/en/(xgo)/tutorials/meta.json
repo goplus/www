@@ -1,0 +1,20 @@
+{
+  "title": "Tutorials",
+  "pages": [
+    "language-tour",
+    "---Write your first small program---",
+    "first-program",
+    "functions",
+    "control-flow",
+    "error-handling",
+    "---Process and model data---",
+    "process-collections",
+    "exact-arithmetic",
+    "structs-and-methods",
+    "---Organize a project and run code concurrently---",
+    "organize-projects",
+    "concurrency",
+    "readings-cli",
+    "by-example"
+  ]
+}

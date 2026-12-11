@@ -1,0 +1,52 @@
+---
+title: Build, flash, and monitor firmware
+description: Run the ESP32-C3 serial example in QEMU or flash it to a board and inspect its output.
+---
+
+Run the ESP32-C3 serial program in an emulator or on a compatible board and look for `Hello World`. Start in the `esp32c3-hello` directory containing the program and its matching `hello.elf`. [Create and build the ESP32-C3 program](/docs/llgo/compilation-targets/embedded)
+
+## Run in QEMU
+
+Espressif's prebuilt QEMU for macOS and Linux uses host libraries. Install the prerequisites for your system. On macOS with Homebrew, run the following.
+
+```sh
+brew install libgcrypt glib pixman sdl2 libslirp
+```
+
+On Debian or Ubuntu, use the corresponding system packages.
+
+```sh
+sudo apt-get install libgcrypt20 libglib2.0-0 libpixman-1-0 libsdl2-2.0-0 libslirp0
+```
+
+Build and start the program with the emulator for the selected target.
+
+```sh
+llgo run -target=esp32c3-basic -emulator .
+```
+
+LLGo uses `qemu-system-riscv32` from `PATH` if it supports the `esp32c3` machine. On macOS and Linux, amd64 and arm64 hosts can download and cache a checksum-verified Espressif QEMU automatically. For an offline installation, put the Espressif QEMU `bin` directory on `PATH` and check that `qemu-system-riscv32 -machine help` lists `esp32c3`. The firmware prints this line after the boot messages.
+
+```text
+Hello World
+```
+
+## Flash a board and open its serial monitor
+
+Connect an ESP32-C3 board whose flash layout matches `esp32c3-basic`. The profile uses `esptool.py` on `PATH` to write the binary at flash offset `0x0`. If needed, install esptool in a Python virtual environment. In a POSIX shell, run the following.
+
+```sh
+python3 -m venv .esptool
+. .esptool/bin/activate
+python -m pip install esptool==5.1.0
+esptool.py version
+```
+
+Replace `/dev/ttyUSB0` with the board's serial port. The first command builds and flashes the program. The second opens the serial monitor at its default rate of 115200 baud.
+
+```sh
+llgo install -target=esp32c3-basic -port /dev/ttyUSB0 .
+llgo monitor -port /dev/ttyUSB0 ./hello.elf
+```
+
+Reset the board with the monitor open to see `Hello World` again. The optional ELF argument supplies symbols for resolving panic addresses, so use the ELF from the same firmware build. To have LLGo detect the serial port, run `llgo monitor -target=esp32c3-basic ./hello.elf`. For firmware configured to use a different baud rate, pass the same rate with `-baudrate`. Press Ctrl+C to close the monitor.

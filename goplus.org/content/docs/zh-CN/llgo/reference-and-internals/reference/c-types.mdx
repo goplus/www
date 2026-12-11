@@ -1,0 +1,34 @@
+---
+title: 将 C 类型映射为 Go 类型
+description: 选择符合 C ABI 的 Go 声明，保持指针和聚合类型的布局。
+---
+
+在 Go 中声明 C 函数的参数和返回值时，可以参考下表。类型的位宽和符号属性应与目标平台上 C 头文件中的声明一致。如果指针指向结构体或数组，还需单独核对其所指数据的内存布局。
+
+| C 类型 | Go 类型 |
+| --- | --- |
+| `char` | `c.Char` 或 `int8` |
+| `short` | `int16` |
+| `int` | `c.Int` |
+| `long` | `c.Long` |
+| `unsigned int` | `c.Uint` |
+| `unsigned long` | `c.Ulong` |
+| `long long` | `int64` |
+| `unsigned char` | `byte` |
+| `unsigned long long` | `uint64` |
+| `size_t` | `uintptr` |
+| `float` | `float32` |
+| `double` | `float64` |
+| `void*` | `c.Pointer` |
+| `T*` | `*T` |
+| C 函数指针参数 | `func` |
+
+如果本机头文件使用位宽因平台而异的 C 类型，请选用 `github.com/goplus/lib/c` 中的 `c` 类型。结构体中的 C 函数指针字段用 C 指针表示。函数指针参数可以用 Go 函数类型表示。
+
+在 C 函数的参数列表中，`T[N]` 会转换为指针，对应的 Go 参数应声明为 `*T`。在结构体中，同样的写法会在结构体内部为 N 个元素分配存储空间，对应的 Go 字段应声明为 `[N]T`。
+
+与 C 共用结构体时，应在目标平台上核对各字段的大小和偏移。在 Wasm Memory32 上，C 指针占四字节，普通 Go 指针占八字节。这也会影响指针数组的元素间距，以及指针后续字段的偏移。[各 Wasm 配置的 Go 与 C 类型宽度](/zh-CN/docs/llgo/reference-and-internals/reference/webassembly#核对-go-与-c-的内存布局) · [调用约定与 HostLayout 结构体](/zh-CN/docs/llgo/reference-and-internals/reference/calling-conventions)
+
+## 对照 C 检查内存布局
+
+如果绑定读到了错误的字段，先对照原生编译器和 LLVM 为同一目标生成的布局。LLGo 生成 LLVM 类型之前，Go 前端可能已将 unsafe.Sizeof 折叠为常量。上游布局测试单独编译 C 记录，再与转换后的 Go 声明比较大小和字段偏移。复现时应匹配目标和编译参数，特别是改变枚举宽度的选项。

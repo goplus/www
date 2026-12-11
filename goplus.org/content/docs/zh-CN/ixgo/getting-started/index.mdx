@@ -1,0 +1,42 @@
+---
+title: iXGo 入门
+description: 安装指定修订版的解释器，运行一个求平方的程序，再在交互式终端中改变输入。
+---
+
+本页使用 Go 1.26 或 1.27。先用 iXGo 求三个数的平方，再在解释器的交互式终端中改变输入。
+
+## 安装命令
+
+```sh
+go install github.com/goplus/ixgo/cmd/ixgo@61dfa28e05d30b5e60b3cfa83b3c79e870cd629e
+ixgo version
+```
+
+`ixgo version` 的输出包含 Go 版本和宿主平台。如果终端找不到命令，运行 `go env GOBIN` 并将它返回的目录加入 `PATH`。如果它为空，使用 `go env GOPATH` 返回目录下的 `bin`。
+
+## 运行 XGo 文件
+
+在空目录中创建 `squares.xgo`，写入以下程序。
+
+```xgo title="squares.xgo" verify="ixgo run squares.xgo"
+values := [2, 3, 5]
+echo [n*n for n in values]
+```
+
+在保存源码的目录中运行程序。
+
+```sh
+ixgo run squares.xgo
+```
+
+```text
+[4 9 25]
+```
+
+将 `5` 改为 `7` 后再次运行，上次输出中的 `25` 会变为 `49`。
+
+## 在终端里求值
+
+运行 `ixgo repl` 启动交互式终端。先输入 `values := [2, 3, 7]`，再输入 `echo [n*n for n in values]`，在响应中找到 `[4 9 49]`。REPL 还可能显示返回值。按 Ctrl+D 退出。要用 Go 语法输入表达式，使用 `ixgo repl -go`。
+
+继续[运行并测试 Go 模块](/zh-CN/docs/ixgo/tutorials/test-a-package)。下一课将用同一个解释器加载磁盘上的包，并用测试找出计算错误。

@@ -1,0 +1,85 @@
+---
+title: 测试 Go 与 XGo 混合包
+description: 用 XGo 编写测试，在 Go 编译后端运行，并沿着失败信息找到原始源码。
+---
+
+测试一个借助 Go 辅助函数去除姓名首尾空格的问候函数。先按照 [Go 包复用教程](/zh-CN/docs/interoperability/go#如何在-xgo-项目中复用已有的-go-包)创建 `greeting` 模块、`names.go` 和 `greet.xgo`。本教程使用默认的 Go 编译后端。
+
+## 编写并运行测试
+
+在两个源文件旁创建 `greet_test.xgo`。测试使用 Go 的 `testing` 包，并向 `Greet` 传入首尾带空格的姓名。
+
+```xgo title="greet_test.xgo" verify="xgo test -run '^TestGreet$' -v ."
+package greeting
+
+import "testing"
+
+func TestGreet(t *testing.T) {
+    got := Greet("  Ada  ")
+    want := "Hello, Ada"
+    if got != want {
+        t.Fatalf("Greet returned %q, want %q", got, want)
+    }
+}
+```
+
+在 `greeting` 中运行指定测试。`-run` 的匹配规则选中 `TestGreet`，`-v` 显示测试结果。
+
+```sh
+xgo test -run '^TestGreet$' -v .
+```
+
+输出包括 `--- PASS: TestGreet`，`example.com/greeting` 的结果为 `ok`。XGo 在运行 Go 测试命令前为这个包生成 `xgo_autogen.go` 和 `xgo_autogen_test.go`。
+
+## 定位失败的断言
+
+将 `want := "Hello, Ada"` 改为 `want := "Hi, Ada"`，再次运行相同命令。命令以状态码 1 退出，并输出这条诊断。
+
+```text
+    greet_test.xgo:9: Greet returned "Hello, Ada", want "Hi, Ada"
+```
+
+打开 `greet_test.xgo` 第 9 行即可找到断言。生成的测试代码会将失败位置映射回 XGo 源码。恢复 `want := "Hello, Ada"`，然后用 `xgo test ./...` 运行模块内的测试。
+
+## 检查测试中的数据竞争
+
+在 Go 竞态检测器支持的平台上启用 cgo，并准备 Go 工具链所需的 C 编译器。进入 `greeting`，开启竞态检测并运行已有测试。
+
+```sh
+xgo test -race .
+```
+
+问候函数测试会通过。竞态检测器会检查本次运行中的内存访问。如果报告数据竞争，可以查看报告中的两段调用栈来找到冲突的操作。
+
+## 用自动生成的输入检查问候函数
+
+在同一个包中保存 `greet_fuzz_test.xgo`。种子输入包含首尾带空格的姓名。每次生成新输入时，测试会检查问候语是否使用去掉首尾空白后的姓名。
+
+```xgo title="greet_fuzz_test.xgo" verify="xgo test -run '^$' -fuzz '^FuzzGreet$' -fuzztime 2s ."
+package greeting
+
+import (
+    "strings"
+    "testing"
+)
+
+func FuzzGreet(f *testing.F) {
+    f.Add("Ada")
+    f.Add("  Ada  ")
+    f.Fuzz(func(t *testing.T, name string) {
+        got := Greet(name)
+        want := "Hello, " + strings.TrimSpace(name)
+        if got != want {
+            t.Fatalf("Greet(%q) returned %q, want %q", name, got, want)
+        }
+    })
+}
+```
+
+```sh
+xgo test -run '^$' -fuzz '^FuzzGreet$' -fuzztime 2s .
+```
+
+模糊测试会先收集基线覆盖率，再用约两秒生成输入并报告 `PASS`。每次生成的输入数量可能不同。用 `xgo test .` 可以将种子输入和其他测试一同运行。
+
+测试通过后，可以[在 Go 项目中使用生成的包](/zh-CN/docs/interoperability/go#在-go-项目中使用生成的包)，或[测量单元测试覆盖率](/zh-CN/docs/toolchain/code-coverage)。

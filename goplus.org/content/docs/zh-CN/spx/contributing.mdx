@@ -1,0 +1,35 @@
+---
+title: 参与 SPX 开发
+description: 运行精灵接触检测与 Web 导出的上游测试，找到对应源码，并准备可复现的问题说明。
+---
+
+先用 [v4.0.2 源码与本机运行时](/zh-CN/docs/spx)复现当前行为。以下测试都在 SPX 源码根目录运行。该发行版锁定的 Go 工具链版本是 1.26.5。
+
+## 复现精灵或导出问题
+
+要确认哪些形状参与精灵接触检测，运行 `sprite_query_test.go` 中的两个用例。
+
+```sh
+GOTOOLCHAIN=go1.26.5 go test -count=1 -run '^(TestTouchingModeIsIndependentOfPhysics|TestShapeTouchingRequiresTriggerGeometry)$' .
+```
+
+通过时，输出中的 `ok` 后面会跟着 `github.com/goplus/spx/v4`。第一个用例检查开启物理模拟后是否仍使用默认的接触检测方式，第二个用例检查按形状检测时触发形状怎样参与查询。如果游戏行为与预期不同，保留能复现问题的两个精灵，并附上造型和触发形状的配置。
+
+排查 Web 导出问题时，运行标准模式、Worker 模式和缺少必要文件时的测试。
+
+```sh
+GOTOOLCHAIN=go1.26.5 go test -count=1 -run '^(TestWebExportModeWorkflows|TestWebExportRejectsMissingModeOverlay|TestWebExportMissingPrerequisites)$' ./cmd/spx/internal/command
+```
+
+通过时，输出中的 `ok` 后面会跟着命令包路径。这组测试使用事先准备的测试数据。要检查浏览器中的实际运行效果，请为相同游戏准备相应模式的 Web 资源，并在报告中注明模式和浏览器。[命令行与导出流程](/zh-CN/docs/spx/cli)
+
+## 找到对应的实现
+
+| 问题涉及的行为 | 从哪里开始 |
+| --- | --- |
+| 公开的精灵接触检测和物理 API | 根包中的 `sprite_query.go`、`sprite_physics.go` 和 `sprite_query_test.go` |
+| 项目素材索引的读取与合并 | `internal/core/project` 下的 `packed_resources.go` 和 `project_test.go` |
+| Web 打包或缺少模板 | `cmd/spx/internal/command/export_web.go` 和 `export_web_test.go` |
+| 游戏引擎内部行为 | `godot_modules/spx` 和 `internal/release/runtime.lock.json` 中锁定的独立 Godot 源码 |
+
+修改引擎模块时，将 `GODOT_SRC` 指向锁定版本的 Godot 源码。用 `make help` 找到受影响平台的构建目标。报告问题时请附上 SPX 版本或提交、Go 和 XGo 版本、操作系统、运行模式、命令、预期结果与实际输出。[上游贡献指南](https://github.com/goplus/spx/blob/f9af8b87b54c43ee8e3951bf5029310021db7dd1/CONTRIBUTING.md)

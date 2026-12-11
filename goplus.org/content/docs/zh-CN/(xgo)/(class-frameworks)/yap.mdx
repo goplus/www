@@ -1,0 +1,139 @@
+---
+title: 如何用 YAP 编写并测试一个 JSON 接口
+sidebarTitle: YAP
+description: 使用 YAP 提供 HTML 和 JSON，用 yaptest 测试路由，并用 YDB 查询内存中的 SQLite 数据库。
+---
+
+编写一个从 URL 读取 ID 的 JSON 接口。完成后，请求 `/p/123` 会返回 HTTP 200 和 `{"id":"123"}`，并用 yaptest 核对这两个结果。同一个服务也会提供 HTML 首页。
+
+## 创建 YAP 项目
+
+安装 XGo，然后在新目录中运行以下命令。
+
+```sh
+xgo mod init example.com/yaphello
+go get github.com/goplus/yap@1caa1d123c9ab24ffec95d0d8cbb472d6c87862d
+```
+
+在 `go.mod` 中，将 YAP 依赖的注释改为 `//xgo:class`，让 XGo 加载其类框架。
+
+将首页处理程序保存为 `get.yap`，对应 `GET /`。
+
+```xgo title="get.yap" verify="xgo mod tidy && xgo test -v ."
+html `<html><body>Hello, YAP!</body></html>`
+```
+
+将带参数的处理程序保存为 `get_p_#id.yap`，对应 `GET /p/:id`。YAP 通过 `${id}` 提供路由参数。
+
+```xgo title="get_p_#id.yap" verify="xgo mod tidy && xgo test -v ."
+json {
+    "id": ${id},
+}
+```
+
+启动服务器。
+
+```sh
+xgo mod tidy
+xgo run .
+```
+
+打开另一个终端，检查两个响应。
+
+```sh
+curl -fsS http://localhost:8080/
+curl -fsS http://localhost:8080/p/123
+```
+
+第一个响应包含 `Hello, YAP!`，第二个包含 `{"id":"123"}`。在启动服务器的终端中按 Ctrl+C 停止服务器。
+
+## 使用 yaptest 检查路由
+
+在同一个项目中添加名为 `routes_ytest.gox` 的文件。
+
+```xgo title="routes_ytest.gox" verify="xgo mod tidy && xgo test -v ."
+mock "foo.com", new(AppV2)
+
+get "http://foo.com/p/123"
+ret 200
+json {
+    "id": "123",
+}
+```
+
+运行 `xgo test -v .`。测试通过模拟 HTTP 服务器检查状态码和 JSON 响应。要改用监听随机本地端口的真实 HTTP 服务，可将 `mock` 指令替换为 `testServer "foo.com", new(AppV2)`。
+
+## 模板和静态资源
+
+处理程序可以用 `yap "article", {"id": ${id}}` 按 Go 模板语法渲染 `yap/article_yap.html`。在模板中，通过 `{{.id}}` 访问传入的值。在 `main.yap` 中定义静态路由。比如用 `static "/foo", FS("public")` 在 `/foo` 下提供 `yap/public` 中的文件。
+
+## 使用 YDB 插入和查询一行数据
+
+YDB 类文件使用 `_ydb.gox` 后缀。请在独立目录中创建此示例。SQLite 驱动需要启用 cgo 的 Go 和 C 编译器。
+
+```sh
+xgo mod init example.com/ydbbooks
+go get github.com/goplus/yap@1caa1d123c9ab24ffec95d0d8cbb472d6c87862d
+```
+
+在 `go.mod` 中用 `//xgo:class` 标记 YAP 依赖。将以下内容保存为 `books_ydb.gox`。
+
+```xgo title="books_ydb.gox" verify="xgo mod tidy && xgo run ."
+import _ "github.com/goplus/yap/ydb/sqlite3"
+
+type Book struct {
+    Id    string `CHAR(32) UNIQUE`
+    Title string
+}
+
+engine "sqlite3"
+table Book, "book v0.1.0"
+use "book"
+
+insert &Book{Id: "b1", Title: "A Field Guide"}
+
+var found Book
+query "id=?", "b1"
+ret &found
+
+echo found.Title
+```
+
+```sh
+xgo mod tidy
+xgo run .
+```
+
+```text
+A Field Guide
+```
+
+空白导入会注册 SQLite 引擎，其默认 YDB 数据源位于内存中。`table` 根据 `Book` 的字段创建表结构，`use` 选择当前使用的表。`query` 调用将 `"b1"` 绑定到占位符 `?`，`ret &found` 将返回行读入结构体。
+
+升级 YAP 前，可在 [YAP 发布说明](/zh-CN/changelog?project=goplus/yap)中核对路由和模板相关的变化。
+
+## 运行框架自带的案例
+
+准备 Git 和修订 `c70869bd` 的 XGo，从空目录开始运行上游测试。
+
+```sh
+git clone https://github.com/goplus/yap.git
+cd yap
+git checkout --detach 1caa1d123c9ab24ffec95d0d8cbb472d6c87862d
+xgo test -count=1 ./ytest/demo/basic ./ytest/demo/foo ./ytest/demo/jwtdemo
+xgo run ./ytest/demo/match/hello
+xgo run ./ytest/demo/match/diveinto
+xgo run ./ytest/demo/match/complex
+```
+
+三个测试包都会显示 `ok`。`basic` 用 `runMock` 注册服务，`foo` 内的两个文件分别通过模拟服务和本地 HTTP 监听器请求同一路由，`jwtdemo` 给请求附加本地签发的测试令牌。用于匹配断言的 `_yapt.gox` 脚本使用另一种入口。前两个脚本检查 HTTP 响应后输出 `OK`，`complex` 从嵌套对象中捕获并打印 `hello`。对这三个目录使用 `xgo test` 会显示 `[no test files]`。
+
+单独运行 `xgo run ./ytest/demo/match/simple` 可以观察一次断言失败。脚本先把变量绑定为 3，随后故意与 5 比较，报告 `unmatched value - expected: 3, got: 5` 并退出。
+
+| 任务 | 在同一仓库中打开的案例 |
+| --- | --- |
+| 比较 Go 与 XGo 的路由 | `demo/hello`、`demo/classfile_hello`、`demo/classfile2_hello` 都提供首页 HTML 和带路径参数的 JSON 接口。最后一个案例用文件名 `get_p_#id.yap` 声明路径参数。 |
+| 渲染文章 | `demo/blog`、`demo/classfile_blog`、`demo/classfile2_blog` 将路径中的 ID 传给文章模板。`demo/blog_emb` 嵌入模板文件。`demo/blog_nestetemplate` 和 `demo/classfile_nestetemplate` 让多个模板共享布局。 |
+| 提供静态文件 | `demo/classfile2_static/main.yap` 将 `/foo` 映射到 `public`，将 `/` 映射到默认的静态目录。`demo/classfile2_statichttp` 使用远程 HTTP 文件系统，需要网络。 |
+| 测试已有服务 | `ytest/demo/_example/example_ytest.gox` 将逻辑主机映射到本地监听地址，并演示如何发送带认证的 POST。使用模板前，准备对应的本地服务和测试授权。 |
+| 为文章和用户建模 | `ydb/demo/foo` 的两个 `_ydb.gox` 文件定义数据库操作，`foo.gop` 提供辅助函数。本页前面的 YDB 小节提供可以独立运行的 SQLite 例子。 |

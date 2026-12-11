@@ -1,0 +1,51 @@
+---
+title: 嵌入 Lua 并运行 C API 案例
+description: 链接 Lua 5.5.1，与 Go 交换数据、恢复协程，并保存和重新加载编译后的 Lua 函数。
+---
+
+用 LLGo 编译一个执行 Lua 代码的 Go 程序。准备 LLGo v1.0.10 和与目标架构匹配的原生 Lua 5.5.1。绑定用 `pkg-config --libs lua` 取得链接参数。如果 `lua.pc` 在独立目录，把该目录加入 `PKG_CONFIG_PATH`。按本机安装位置设置 [LLGo 原生链接参数](/zh-CN/docs/llgo/getting-started/first-program)。
+
+## 运行 Lua 代码块
+
+从空目录开始。第一行输出显示绑定将链接的原生 Lua 版本。
+
+```sh
+git clone https://github.com/llarhub/lua.git
+cd lua
+git checkout --detach e2a5d322bbd05c92abb22bbc68c676d495b1fbb8
+pkg-config --modversion lua
+llgo run ./demo/hello
+```
+
+```text
+5.5.1
+hello world
+```
+
+## 逐项运行案例
+
+在同一仓库根目录执行 `llgo run ./demo/NAME`，将 `NAME` 替换为下表中的目录。保存和加载字节码的两个案例需使用下一节指定的工作目录。
+
+| `demo/` 下的目录 | 要观察的行为 |
+| --- | --- |
+| `hello`, `loadcall` | 直接执行代码块，再比较先加载、后调用的方式，两者都打印 `hello world`。 |
+| `funccall-number`, `funccall-string`, `funccall-concat` | 通过 C API 传入数值或字符串，从栈中取回结果。数值案例将 10 翻倍并输出 `result: 20`。拼接案例组合字符串与数值。 |
+| `stack`, `table`, `metatable` | 跟踪栈中值移动后的索引，读取命名键和数字键，再检查元表中的 `__tostring` C 函数。遍历表时，条目的顺序可能变化。 |
+| `state-alloc`, `extraspace`, `userdata` | 用内存分配器创建 Lua 状态，在状态的额外空间保存 42，并对比完整和轻量用户数据。最后一个案例输出 `userdata 42` 和 `lightdata 24`。 |
+| `thread`, `coroutine`, `coroutine-cfunc`, `crroutine-continue` | 识别主线程，恢复 Lua 与 C 协程，并跟踪从 5 开始倒数的续延回调。仓库中最后一个目录拼作 `crroutine-continue`。 |
+| `debug`, `error`, `custom-panic` | 观察调试钩子，加载刻意含有 `!` 语法错误的代码块，再比较受保护调用与无保护调用。`error` 报告语法错误后正常退出。`custom-panic` 最后的无保护调用触发 panic 处理函数，以状态码 1 退出。 |
+
+## 保存并重新加载函数
+
+按顺序执行以下命令。两个程序都按工作目录解析 `../llgofunc.luac`。第一个程序写入 Lua 字节码，第二个程序将文件加载到栈上，传入参数 `World` 并打印返回值。两步使用同一套 Lua。
+
+```sh
+(cd demo/dump/save && llgo run .)
+(cd demo/dump/load && llgo run .)
+```
+
+```text
+Stack size before call: 1
+Top element type after call: function
+Result: Hello, World!
+```

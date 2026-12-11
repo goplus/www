@@ -1,0 +1,158 @@
+---
+title: 链接本地 C 函数
+description: 编译一个 C 源文件，并在 Go 中调用它导出的函数。
+---
+
+构建一个调用本地 C 函数的 Go 程序，打印 `42`。你会用 `LLGoFiles` 编译 C 源文件，再用 `//go:linkname` 指定 LLGo 要调用的本机符号。请使用 LLGo `v1.0.10` 和可用的本机工具链。 [安装 LLGo](/zh-CN/docs/llgo/getting-started/installation)
+
+## 创建模块
+
+在空目录中初始化 Go 模块，再创建存放原生源文件的目录。
+
+```sh
+go mod init example.com/nativeadd
+mkdir _wrap
+```
+
+项目包含以下三个文件。
+
+```text
+.
+├── go.mod
+├── main.go
+└── _wrap/
+    └── add.c
+```
+
+将 Go 程序保存为 `main.go`。
+
+```go title="main.go" verify="llgo build -o hello . && ./hello"
+package main
+
+import (
+	"fmt"
+	_ "unsafe"
+)
+
+const LLGoFiles = "_wrap/add.c"
+
+//go:linkname add C.add32
+func add(a, b int32) int32
+
+func main() {
+	fmt.Println(add(19, 23))
+}
+```
+
+将 C 实现保存为 `_wrap/add.c`。
+
+```c title="_wrap/add.c" verify="llgo build -o hello . && ./hello"
+#include <stdint.h>
+
+int32_t add32(int32_t a, int32_t b) {
+    return a + b;
+}
+```
+
+这条没有函数体的 Go 声明指向 `add.c` 中定义的 `add32` 符号。`C.` 前缀指定 C 调用约定。C 函数接收两个 `int32_t` 并返回一个 `int32_t`，因此 Go 声明的参数和返回值都使用 `int32`。这些类型是应用二进制接口（ABI）的一部分，决定两种语言如何在运行时传递数据。Go 的类型检查无法核对 C 函数签名。
+
+## 构建并运行
+
+如果链接器需要 Boehm 垃圾收集器的路径，请参照[编译第一个 Go 程序](/zh-CN/docs/llgo/getting-started/first-program)设置 `LDFLAGS`。
+
+```sh
+llgo build -o hello .
+./hello
+```
+
+```text
+42
+```
+
+LLGo 以包目录为基准解析 `LLGoFiles` 中的相对路径。推荐将原生源文件放在 Go 包里的 `_wrap` 子目录中，Go 工具查找包时会跳过这个目录。多个文件用分号分隔。
+
+```go title="main.go" verify="manual"
+const LLGoFiles = "_wrap/add.c;_wrap/format.c"
+```
+
+## 用 C++ 编译包装代码
+
+将 `main.go` 中 `LLGoFiles` 的值改为 `"_wrap/add.cpp"`。将下面的代码保存为 `_wrap/add.cpp`，沿用前面的 Go 函数声明。
+
+```cpp title="_wrap/add.cpp" verify="llgo build -o hello . && ./hello"
+#include <stdint.h>
+
+namespace {
+int32_t sum(int32_t a, int32_t b) {
+    return a + b;
+}
+}
+
+extern "C" int32_t add32(int32_t a, int32_t b) {
+    return sum(a, b);
+}
+```
+
+再次运行 `llgo build -o hello .` 和 `./hello`，程序仍会打印 `42`。LLGo 根据文件扩展名选择编译器。C++ 辅助函数仅在该源文件内可见。`extern "C"` 让公开的包装函数使用 `C.add32` 所引用的符号名。
+
+## 添加原生依赖
+
+通过 libffi 调用 C++ 辅助函数。libffi 可以根据运行时提供的函数签名调用函数。在 macOS 或 Linux 上安装目标平台的 libffi 头文件和库，以及 `pkg-config`。运行 `pkg-config --cflags --libs libffi`，确认能找到 libffi 的构建信息。
+
+将 `main.go` 中的 `LLGoFiles` 声明替换为以下常量。保留 Go 程序的其余部分。
+
+```go title="main.go" verify="llgo build -o hello . && ./hello"
+const (
+	LLGoPackage = "link: $(pkg-config --libs libffi); -lffi"
+	LLGoFiles   = "$(pkg-config --cflags libffi): _wrap/addffi.cpp"
+)
+```
+
+将新的包装代码保存为 `_wrap/addffi.cpp`。它让 libffi 向 `sum` 传入两个有符号 32 位整数，并将结果存入寄存器大小的返回值缓冲区。
+
+```cpp title="_wrap/addffi.cpp" verify="llgo build -o hello . && ./hello"
+#include <ffi.h>
+#include <stdint.h>
+
+extern "C" {
+static int32_t sum(int32_t a, int32_t b) {
+    return a + b;
+}
+
+int32_t add32(int32_t a, int32_t b) {
+    ffi_cif call;
+    ffi_type *types[] = {&ffi_type_sint32, &ffi_type_sint32};
+    if (ffi_prep_cif(&call, FFI_DEFAULT_ABI, 2, &ffi_type_sint32, types) != FFI_OK) {
+        return -1;
+    }
+    void *values[] = {&a, &b};
+    ffi_sarg result = 0;
+    ffi_call(&call, FFI_FN(sum), &result, values);
+    return static_cast<int32_t>(result);
+}
+}
+```
+
+```sh
+llgo build -o hello .
+./hello
+```
+
+```text
+42
+```
+
+`LLGoFiles` 通过 `pkg-config --cflags libffi` 查询头文件搜索路径等编译选项。对于 `LLGoPackage`，LLGo 采用第一个能提供链接参数的选项。如果 `pkg-config --libs libffi` 没有返回参数，就使用 `-lffi`。参阅[提供编译选项](/zh-CN/docs/llgo/reference-and-internals/native-files#提供编译选项)。
+
+## 排查构建问题
+
+- 找不到头文件时，检查包装代码的头文件搜索路径。如果用到了 libffi，可以运行 `pkg-config --cflags libffi`，查看已安装的库提供了哪些编译选项。
+- 出现未定义符号时，运行 `llgo build -x -o hello .` 查看构建命令。确认 `LLGoFiles` 列出了定义该符号的文件，C++ 包装函数带有 `extern "C"`，链接命令也包含所需的外部库。
+- 架构不匹配时，运行 `llgo env GOOS GOARCH`，将构建目标与所用原生库的架构进行比较。在 macOS 或 Linux 上，可以用 `file` 查看库或可执行文件的架构。
+- 如果链接成功但程序返回了意外结果，请对照 Go 声明和本机定义，检查参数位宽、有无符号、返回类型和调用约定。
+
+需要用构建约束选择原生源文件，或绑定指针、结构体、回调和变量时，可以查阅相关参考。 [LLGoFiles](/zh-CN/docs/llgo/reference-and-internals/native-files) · [调用约定](/zh-CN/docs/llgo/reference-and-internals/reference/calling-conventions)
+
+如果目标库已经有 Go 包声明了原生调用，可以直接从这个包入手。 [使用 LLGo 绑定](/zh-CN/docs/llgo/tutorials/bindings)
+
+如果调用方是 C 程序，可以构建 LLGo 共享库，再使用生成的头文件编译 C 程序。[把 LLGo 库导出给 C](/zh-CN/docs/llgo/tutorials/export-c-library) · [C 和 C++ 支持](/zh-CN/docs/llgo/language-support/c-cpp-support)

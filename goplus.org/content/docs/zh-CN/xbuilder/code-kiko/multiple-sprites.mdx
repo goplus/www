@@ -1,0 +1,71 @@
+---
+title: 让 Kiko 和 Jenny 协作
+description: 完成 CodeKiko 第九、十章，在精灵间切换控制、发送消息，并共享农场函数。
+---
+
+补全双角色操作，检查同一个按键能否移动你最后点击的精灵。沿用链接中的 [CodeKiko 项目](/zh-CN/docs/xbuilder/code-kiko)自带的素材和脚本。
+
+## 第九章 给每个精灵编写脚本
+
+打开[项目 47](https://x.qiniu.com/editor/curator/Coding-Course-47/sprites/Kiko/code)。舞台脚本中的 `followRole` 是字符串。舞台的 `onStart` 把它设为 `Kiko.name`。
+
+将 Kiko 的按键和点击处理器复制到 Jenny 的脚本。`name` 指当前精灵自己的名称。点击处理器执行 `followRole = name`。每个按键处理器都先判断 `followRole == name`，再设置朝向或前进。
+
+1. 运行后按方向键，观察 Kiko 移动。
+2. 点击 Jenny 后再按同样的方向键，观察 Jenny 移动。
+3. 点击 Kiko，检查控制能否切换回来。
+
+要试用教材中的 WASD 操作，把两个脚本中的 `KeyUp`、`KeyLeft`、`KeyDown` 和 `KeyRight` 依次改成 `KeyW`、`KeyA`、`KeyS` 和 `KeyD`。保留朝向设置和精灵选择判断。
+
+在[项目 48](https://x.qiniu.com/editor/curator/Coding-Course-48/sprites/Kiko/code)中，将同样的选择逻辑用到两份完整的农场操作脚本上。分别保留两个精灵自己的体力变量。用方向键移动，Q、W、R 分别用于种植、浇水和休息。把舞台中的 `followRole` 初始值设为 `Kiko.name`，再给两个精灵加上点击处理器。
+
+## 第九章 在精灵间发送问候
+
+打开[项目 49](https://x.qiniu.com/editor/curator/Coding-Course-49/sprites/Kiko/code)。Kiko 的 `onStart` 通过 `say "你好 Jenny"` 显示问候，再用 `broadcast "hello"` 发送消息。补全 Jenny 已有的监听器。
+
+```xgo title="Jenny.spx"
+onMsg "hello", => {
+    wait 1
+    say "你好 Kiko"
+}
+```
+
+运行预览，Kiko 先说话，Jenny 的处理器等一秒后回复。`broadcast` 启动匹配的 `onMsg` 处理器后继续执行，无需等待它们结束。`wait` 暂停的是当前处理器的后续步骤。要让气泡在指定时间后消失，可以给 `say` 传入文本和持续秒数。
+
+在[项目 51](https://x.qiniu.com/editor/curator/Coding-Course-51/sprites/Kiko/code)中结合精灵选择和消息。舞台在收集达标时广播 `"Win"`，在计时结束时广播 `"Lost"`。查看舞台和精灵脚本中相应的处理器，在预览里分别检查两种结果。
+
+## 第十章 将农场操作拆成函数
+
+打开[项目 52](https://x.qiniu.com/editor/curator/Coding-Course-52/sprites/Kiko/code)。保留移动处理器，补全 Kiko 脚本中的三个函数。Q、W、E 的处理器已经分别调用了 `plant`、`water` 和 `harvest`。
+
+每个函数都先用 `f, ok := findFarm(xpos, ypos)` 查找脚下的农田，`ok` 为真时再继续。使用项目已有的农田方法。
+
+| 函数 | 函数内要完成的操作 |
+| --- | --- |
+| `plant()` | 调用 `f.planting(xpos, ypos)`。返回成功后面向萝卜，用 `step distanceTo(rad)-20` 移动，再执行 `rad.show` 显示它。 |
+| `water()` | 调用 `f.findPlant(xpos, ypos)`。找到未成熟的萝卜后走近它，调用 `rad.Water()`，用 `animateAndWait "浇水"` 播放动画，再用 `animate "默认", true` 恢复默认动画。 |
+| `harvest()` | 调用 `f.findPlant(xpos, ypos)`。找到成熟萝卜后面向它，再用 `stepTo rad` 走过去，由项目的碰触处理器完成收获。 |
+
+先走进农田再测试。在空地附近按 Q 种植，在未成熟的萝卜旁按 W，成熟后按 E。各函数独立查询农田和检查萝卜状态。
+
+## 第十章 在舞台共享函数
+
+用[项目 54](https://x.qiniu.com/editor/curator/Coding-Course-54/sprites/Kiko/code)练习共享函数。舞台提供了 `moveDir(s Sprite, dir Direction, n float64)`、`plant(s Sprite)`、`water(s Sprite)` 和 `harvest(s Sprite)` 的框架。每个函数都会在 `s.name != followRole` 时提前返回。用 `s.heading`、`s.xpos`、`s.ypos` 和 `s.step` 读写调用方传进来的精灵。
+
+在 `moveDir` 中，朝向不同时用 `s.setHeading dir` 调整，再用 `s.step n` 前进。种植、浇水和收获沿用项目 52 的步骤，用 `s` 指定执行操作的精灵。项目已提供 `findFarm` 以及农田的 `planting`、`findPlant` 方法。
+
+在两个精灵的处理器中，用 `this` 传入当前精灵。其余三个方向键各用对应的键名和朝向，再补上 W 调用 `water this`、E 调用 `harvest this`。
+
+```xgo title="Kiko.spx"
+onKey KeyRight, => {
+    moveDir this, Right, 20
+}
+
+onKey KeyQ, => {
+    plant this
+}
+```
+
+舞台初始选中 Kiko。在预览中点击 Jenny，按方向键并试一次农场操作，查看当前精灵的反应。保留两个精灵的点击处理器，就能切换回来。
+
+接着完成[综合三](/zh-CN/docs/xbuilder/code-kiko/practice#综合三-制作完整游戏)。

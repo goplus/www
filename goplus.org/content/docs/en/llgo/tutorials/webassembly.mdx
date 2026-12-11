@@ -1,0 +1,201 @@
+---
+title: Build a WebAssembly program
+description: Choose a WASI or Emscripten host contract and run the matching LLGo artifact.
+---
+
+Build a Go program with LLGo `v1.0.10` using two WebAssembly target profiles. Run the WASI build with LLGo's Wasmer fork. Run the Emscripten build with Node.js and Chrome or Chromium. The program prints `Hello, LLGo` in each host. The shell commands below use Unix syntax. [Install LLGo](/docs/llgo/getting-started/installation)
+
+## Prepare the Go package
+
+Use your package from the first lesson, or create a new module with the following commands and save the code below as `main.go`. [Compile your first Go program](/docs/llgo/getting-started/first-program)
+
+```sh
+mkdir llgo-wasm-hello
+cd llgo-wasm-hello
+go mod init example.com/llgohello
+```
+
+```go title="main.go" verify="llgo build -target=wasi -o hello-wasi.wasm ."
+package main
+
+import "fmt"
+
+func main() {
+	fmt.Println("Hello, LLGo")
+}
+```
+
+Keep this directory as your working directory for the rest of the tutorial. Check the WebAssembly profile and provider for each target.
+
+```sh
+llgo env -target=wasi LLGO_TARGET_WASM_PROFILE LLGO_TARGET_WASM_PROVIDER
+llgo env -target=emscripten LLGO_TARGET_WASM_PROFILE LLGO_TARGET_WASM_PROVIDER
+```
+
+The first command prints `w32` and `wasi`. The second prints `j32` and `emscripten`. For the full settings, run `llgo env -json -target=wasi` or `llgo env -json -target=emscripten`. Look for `LLGO_TARGET_LLVM_TARGET`, `LLGO_TARGET_GOOS`, `LLGO_TARGET_GOARCH`, and `LLGO_TARGET_EMULATOR`. The unprefixed `GOOS` and `GOARCH` describe the current Go environment. [WebAssembly profiles](/docs/llgo/reference-and-internals/reference/webassembly)
+
+## Run the WASI build
+
+LLGo's WASI profile uses WASI Preview 1 with threads. Its runner is LLGo's Wasmer fork, release `llgo-v7.5.0.2`. The following commands install a prebuilt runner on Apple silicon or on Linux with x86-64, Arm64, or RISC-V 64. On an Intel Mac you can build the WASI artifact locally and run it on one of those hosts, or follow the Emscripten path below.
+
+```sh
+mkdir -p ../llgo-wasm-tools
+wasm_tools="$(cd ../llgo-wasm-tools && pwd)"
+(
+  set -e
+  cd "$wasm_tools"
+  case "$(uname -s)-$(uname -m)" in
+    Darwin-arm64) asset=wasmer-darwin-arm64.tar.gz ;;
+    Linux-x86_64) asset=wasmer-linux-amd64.tar.gz ;;
+    Linux-aarch64|Linux-arm64) asset=wasmer-linux-aarch64.tar.gz ;;
+    Linux-riscv64) asset=wasmer-linux-riscv64.tar.gz ;;
+    *) echo "No prebuilt Wasmer for this host" >&2; exit 1 ;;
+  esac
+  url="https://github.com/xgo-dev/wasmer/releases/download/llgo-v7.5.0.2"
+  curl -fL -O "$url/$asset" -O "$url/$asset.sha256"
+  if command -v sha256sum >/dev/null; then
+    sha256sum -c "$asset.sha256"
+  else
+    shasum -a 256 -c "$asset.sha256"
+  fi
+  tar -xzf "$asset" bin/wasmer
+)
+export PATH="$wasm_tools/bin:$PATH"
+wasmer --version
+```
+
+Build the binary and run it with WebAssembly exceptions and SIMD enabled. The first build may download the WASI SDK.
+
+```sh
+llgo build -target=wasi -o hello-wasi.wasm .
+wasmer run --enable-exceptions --enable-simd --stack-size=1048576 hello-wasi.wasm
+```
+
+```text
+Hello, LLGo
+```
+
+On a host with the runner installed, `llgo run -target=wasi -emulator .` combines these steps.
+
+## Build for Node.js with Emscripten
+
+On macOS or Linux, install Emscripten SDK 6.0.8 and use its bundled Node.js 24. These commands keep the tools in a sibling directory so that Go sees only the example package.
+
+```sh
+mkdir -p ../llgo-wasm-tools
+wasm_tools="$(cd ../llgo-wasm-tools && pwd)"
+curl -fL https://codeload.github.com/emscripten-core/emsdk/tar.gz/refs/tags/6.0.8 \
+  -o "$wasm_tools/emsdk.tar.gz"
+tar -xzf "$wasm_tools/emsdk.tar.gz" -C "$wasm_tools"
+"$wasm_tools/emsdk-6.0.8/emsdk" install 6.0.8
+"$wasm_tools/emsdk-6.0.8/emsdk" activate 6.0.8
+. "$wasm_tools/emsdk-6.0.8/emsdk_env.sh"
+export PATH="$(dirname "$EMSDK_NODE"):$PATH"
+emcc --version
+node --version
+```
+
+Install LLGo's patched Binaryen tools for the final link. Emscripten uses `EM_BINARYEN_ROOT` to find the tool suite and LLGo uses `WASMOPT` to locate its optimizer.
+
+```sh
+(
+  set -e
+  cd "$wasm_tools"
+  case "$(uname -s)-$(uname -m)" in
+    Darwin-arm64) platform=arm64-macos ;;
+    Darwin-x86_64) platform=x86_64-macos ;;
+    Linux-aarch64|Linux-arm64) platform=aarch64-linux ;;
+    Linux-x86_64) platform=x86_64-linux ;;
+    *) echo "No prebuilt Binaryen for this host" >&2; exit 1 ;;
+  esac
+  asset="binaryen-llgo-v132.3-$platform.tar.gz"
+  url="https://github.com/xgo-dev/binaryen/releases/download/llgo-v132.3"
+  curl -fL -O "$url/$asset" -O "$url/$asset.sha256"
+  if command -v sha256sum >/dev/null; then
+    sha256sum -c "$asset.sha256"
+  else
+    shasum -a 256 -c "$asset.sha256"
+  fi
+  tar -xzf "$asset"
+)
+export EM_BINARYEN_ROOT="$wasm_tools/binaryen-llgo-v132.3"
+export WASMOPT="$EM_BINARYEN_ROOT/bin/wasm-opt"
+"$WASMOPT" --version
+```
+
+The linker needs LLGo's browser filesystem library. Some v1.0.10 binary distributions omit this file. The commands below use the installed runtime when it contains the library and otherwise unpack the matching runtime and target files into the tools directory. The last command runs the generated JavaScript module using LLGo's Node.js runner. To pass arguments to your program, append them after `./hello.mjs`.
+
+```sh
+if ! test -f "$(llgo env LLGO_ROOT)/internal/wasmworkers/browser_fs.js"; then
+  curl -fL https://codeload.github.com/xgo-dev/llgo/tar.gz/refs/tags/v1.0.10 \
+    -o "$wasm_tools/llgo.tar.gz"
+  tar -xzf "$wasm_tools/llgo.tar.gz" -C "$wasm_tools"
+  export LLGO_ROOT="$wasm_tools/llgo-1.0.10"
+fi
+llgo build -target=emscripten -o hello.mjs .
+node "$(llgo env LLGO_ROOT)/targets/emscripten-runner.mjs" ./hello.mjs
+```
+
+```text
+Hello, LLGo
+```
+
+Keep `hello.mjs` (the module factory), `hello.wasm` (the compiled Go code) and `wasm_fs.js` (filesystem support) together when copying the program.
+
+## Run the same build in a browser
+
+Save this page as `index.html` beside the three generated files. It displays the program's output and reports a timeout if the greeting does not appear within 25 seconds.
+
+```html title="index.html"
+<!doctype html>
+<meta charset="utf-8">
+<title>LLGo on WebAssembly</title>
+<pre id="output"></pre>
+<script type="module">
+  const output = document.querySelector("#output");
+  const timer = setTimeout(() => {
+    output.textContent += "Timed out waiting for Hello, LLGo\n";
+  }, 25000);
+  function write(line) {
+    if (line === "Hello, LLGo") clearTimeout(timer);
+    output.textContent += line + "\n";
+  }
+  const { default: createModule } = await import("./hello.mjs");
+  await createModule({ print: write, printErr: write });
+</script>
+```
+
+Save the following Python 3 server as `serve.py` in the same directory. It serves WebAssembly with the `application/wasm` media type and enables the cross-origin isolation that threaded builds need for shared memory.
+
+```python title="serve.py"
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+
+class Handler(SimpleHTTPRequestHandler):
+    extensions_map = {
+        **SimpleHTTPRequestHandler.extensions_map,
+        ".mjs": "text/javascript",
+        ".wasm": "application/wasm",
+    }
+
+    def end_headers(self):
+        self.send_header("Cross-Origin-Opener-Policy", "same-origin")
+        self.send_header("Cross-Origin-Embedder-Policy", "require-corp")
+        super().end_headers()
+
+
+with ThreadingHTTPServer(("127.0.0.1", 8765), Handler) as server:
+    server.serve_forever()
+```
+
+```sh
+python3 serve.py
+```
+
+Open `http://127.0.0.1:8765/` in Chrome or Chromium. Check that the page displays `Hello, LLGo`. If the page remains blank, check the browser's Network panel for a successful request for both `hello.mjs` and `hello.wasm`. Press Ctrl+C in the terminal to stop the server.
+
+## Choose the JavaScript API deliberately
+
+`GOOS=js GOARCH=wasm` selects the Go-compatible JavaScript API and generates an LLGo `wasm_exec.js` loader. Use that loader with its matching binary. For Memory64, select `-target=emscripten-memory64` and the Memory64 runner. See the reference for details on host imports and stack settings. [WebAssembly profiles](/docs/llgo/reference-and-internals/reference/webassembly)
+
+After the first successful build, continue with [target reference](/docs/llgo/compilation-targets/targets), [WebAssembly profiles](/docs/llgo/reference-and-internals/reference/webassembly), and [LLGo command compatibility](/docs/llgo/build-test-debug/toolchain/go-compatibility).

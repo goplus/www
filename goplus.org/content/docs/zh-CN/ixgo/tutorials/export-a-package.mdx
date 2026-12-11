@@ -1,0 +1,55 @@
+---
+title: 为 iXGo 宿主导出 Go 包
+description: 生成并检查包的注册代码，在 Go 宿主中导入它，用嵌入式解释器运行读数程序。
+---
+
+在自己的 Go 宿主中运行上一课的程序。沿用[用 iXGo 运行并测试 Go 模块](/zh-CN/docs/ixgo/tutorials/test-a-package)创建的 `example.com/readings` 模块，保留 `main.go` 和 `reading` 包。
+
+## 生成注册代码
+
+在模块根目录导出包的 Go 源码，准备宿主目录并添加依赖。
+
+```sh
+ixgo export -outdir bindings ./reading
+mkdir -p cmd/host
+go get github.com/goplus/ixgo@61dfa28e05d30b5e60b3cfa83b3c79e870cd629e
+```
+
+打开 `bindings/example.com/readings/reading/export.go`。它的 `init` 函数调用 `ixgo.RegisterPackage`，使用原包的导入路径 `example.com/readings/reading`，函数表中有 `Double`。导出器在输出目录中按输入包的完整导入路径创建文件。`ixgo` 命令已内置这个导出器。
+
+## 用 Go 宿主加载程序
+
+将下面的文件保存为 `cmd/host/main.go`。第一个空白导入执行生成的注册代码，第二个空白导入注册被解释程序需要的 `fmt`。源码参数传 `nil` 时，`RunFile` 从磁盘读取指定文件。
+
+```go title="cmd/host/main.go" verify="go mod tidy && go run ./cmd/host"
+package main
+
+import (
+	"log"
+
+	_ "example.com/readings/bindings/example.com/readings/reading"
+	"github.com/goplus/ixgo"
+	_ "github.com/goplus/ixgo/pkg/fmt"
+)
+
+func main() {
+	if _, err := ixgo.RunFile("main.go", nil, nil, 0); err != nil {
+		log.Fatal(err)
+	}
+}
+```
+
+在模块根目录整理宿主依赖并运行。
+
+```sh
+go mod tidy
+go run ./cmd/host
+```
+
+```text
+6
+```
+
+在原来的 `main.go` 中将输入从 `3` 改成 `5`，再次运行宿主，输出应为 `10`。如果给库新增导出函数，重新执行导出步骤并构建宿主，注册表就会包含新函数名。
+
+接下来可以[使用适配器与记忆化](/zh-CN/docs/ixgo/embedding)，把解释执行的回调函数返回给宿主。

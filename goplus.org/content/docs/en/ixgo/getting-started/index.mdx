@@ -1,0 +1,42 @@
+---
+title: Get started with iXGo
+description: Install the pinned interpreter, run a file that computes squares, and evaluate the same input interactively.
+---
+
+Use Go 1.26 or 1.27 with this revision. You will run a small program that squares three numbers, then change an input without leaving the interpreter.
+
+## Install the command
+
+```sh
+go install github.com/goplus/ixgo/cmd/ixgo@61dfa28e05d30b5e60b3cfa83b3c79e870cd629e
+ixgo version
+```
+
+The output of `ixgo version` includes the Go version and host platform. If the shell cannot find the command, check `go env GOBIN`. Add that directory to your `PATH`, or use the `bin` directory under `go env GOPATH` if `GOBIN` is empty.
+
+## Run an XGo file
+
+Save the following program as `squares.xgo` in an empty directory.
+
+```xgo title="squares.xgo" verify="ixgo run squares.xgo"
+values := [2, 3, 5]
+echo [n*n for n in values]
+```
+
+Run the program from the directory where you saved it.
+
+```sh
+ixgo run squares.xgo
+```
+
+```text
+[4 9 25]
+```
+
+Replace `5` with `7` and rerun the command. The last square changes from `25` to `49`.
+
+## Try the REPL
+
+Run `ixgo repl` to open the interactive interpreter. Enter `values := [2, 3, 7]`, then `echo [n*n for n in values]`. Look for `[4 9 49]` in the response. The REPL can also display return values. Press Ctrl+D to exit. Use `ixgo repl -go` when working in Go syntax.
+
+Continue with [Run and test a Go module](/docs/ixgo/tutorials/test-a-package). You will use the same interpreter to load a package from disk and catch a calculation error in a test.

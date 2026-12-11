@@ -1,0 +1,325 @@
+---
+title: "The for statement"
+description: "Loop with for, iterate with for..in, and use numeric ranges and custom iterators in XGo."
+---
+
+XGo supports the bare, conditional, and three-clause forms of Go's `for` statement, along with `for range`. The XGo form `for value in expression` binds the value on each iteration and accepts an optional `if` filter.
+
+## Overview
+
+Use a bare `for` to repeat until the body exits, a condition to test before each iteration, or the three-clause form when the loop has an explicit initialization and update. Use `for..in` to visit the elements of a collection, receive from a channel, or consume an iterator.
+
+## Bare `for`
+
+A bare `for` repeats until control leaves the loop, for example through `break` or `return`.
+
+```xgo title="bare-for.xgo"
+attempts := 0
+for {
+    attempts++
+    if attempts == 3 {
+        break
+    }
+}
+echo attempts
+```
+
+```text
+3
+```
+
+## Condition `for`
+
+The condition is evaluated before each iteration. The body runs while the condition is true.
+
+```xgo title="condition-for.xgo"
+sum := 0
+i := 1
+for i <= 100 {
+    sum += i
+    i++
+}
+echo sum
+```
+
+```text
+5050
+```
+
+## C-style `for`
+
+The three clauses initialize the loop, test whether it should continue, and update its state. The post statement also runs after `continue`.
+
+```xgo title="three-clause-for.xgo"
+for i := 0; i < 10; i += 2 {
+    if i == 6 {
+        continue
+    }
+    echo i
+}
+```
+
+```text
+0
+2
+4
+8
+```
+
+## `for..in`
+
+### Syntax
+
+The loop header accepts either one identifier or a pair. Iteration variables are scoped to the loop. Use `_` to discard a yielded component.
+
+```text
+for value in expression { ... }
+for key, value in expression { ... }
+```
+
+### Binding rule
+
+`for value in expression` binds the value. When the expression produces both a key or index and a value, `for key, value in expression` binds them in that order.
+
+### Optional `if` filter
+
+Add `if condition` after the expression to filter the iterations. The condition can use the loop variables. XGo evaluates it after binding them and runs the body only when it is true.
+
+## Iterable Expressions
+
+A `for..in` expression can be an integer, an array or pointer to an array, a slice, a string, a map, a channel that permits receive, a colon range, an iterator function, or a type with an `XGo_Enum` method.
+
+## Semantics by Category
+
+| Expression | With one identifier | With two identifiers |
+| --- | --- | --- |
+| Array, pointer to array, or slice | Element | Index and element |
+| String | Rune (Unicode code point) | Byte offset and rune |
+| Map | Value | Key and value |
+| Channel | Received value | Use one identifier |
+| Integer | Current integer | Use one identifier |
+| Direct colon range | Current counter value | Only the second identifier is bound |
+| Iterator function or `XGo_Enum` result | Value, if produced | Key and value, if both are produced |
+
+## Examples by Category
+
+### Array, slice, string, map, chan
+
+Map iteration order is unspecified. Channel iteration receives values until the channel is closed and its buffered values have been received.
+
+```xgo title="collection-iteration.xgo"
+for i, value in [10, 20] {
+    echo i, value
+}
+
+for offset, ch in "aéb" {
+    echo offset, string(ch)
+}
+
+for key, value in {"ready": true} {
+    echo key, value
+}
+
+messages := make(chan string, 1)
+messages <- "done"
+close(messages)
+for message in messages {
+    echo message
+}
+```
+
+```text
+0 10
+1 20
+0 a
+1 é
+3 b
+ready true
+done
+```
+
+### int
+
+Iterating over an integer `n` visits the integers from zero up to `n`, excluding `n`. The body runs zero times when `n <= 0`.
+
+```xgo title="integer-iteration.xgo"
+for i in 3 {
+    echo i
+}
+```
+
+```text
+0
+1
+2
+```
+
+### Range expression
+
+Write a range as `start:end` or `start:end:step`. Omit `start` to begin at zero. Omit `step` to increment by one. To repeat the body three times without naming a counter, write `for :3 { ... }`.
+
+At XGo revision `c70869bd`, a direct `for value in start:end:step` tests `value < end` before each iteration and adds `step` afterward. It accepts floating-point counters, too. The test makes `3:0:-1` run zero times. For a countdown, write `for i := 3; i > 0; i-- { ... }`.
+
+A list comprehension passes the bounds and step to an iterator that takes `int` arguments. With a negative step, it visits decreasing values while they are greater than `end`. [List comprehensions](/docs/reference/slices#list-comprehensions)
+
+```xgo title="range-expression.xgo"
+for value in 0.5:2.0:0.5 {
+    echo value
+}
+
+count := 0
+for value in 3:0:-1 {
+    echo value
+    count++
+}
+echo count
+
+echo [value for value in 3:0:-1]
+```
+
+```text
+0.5
+1
+1.5
+0
+[3 2 1]
+```
+
+Use a nonzero step. In a direct loop, a zero step leaves the current value unchanged and can make the loop run indefinitely. In a comprehension, a zero step panics when the iterator calculates the number of elements.
+
+### func (iterator functions)
+
+An iterator function calls its `yield` callback for each iteration. A callback that returns `false` signals that iteration has ended. The iterator must then return or finish without calling `yield` again.
+
+- `func(yield func() bool)` produces no values. Use `for range iterator` to execute the body for each call. The form `for _ in iterator` fails to compile.
+- `func(yield func(V) bool)` produces a value of type `V` on each iteration.
+- `func(yield func(K, V) bool)` produces a key and a value of types `K` and `V`. The single-identifier `for..in` form binds the second argument.
+
+```xgo title="iterator-functions.xgo"
+func ticks(yield func() bool) {
+    for i := 0; i < 2; i++ {
+        if !yield() {
+            return
+        }
+    }
+}
+
+func entries(yield func(string, int) bool) {
+    if !yield("left", 10) {
+        return
+    }
+    yield("right", 20)
+}
+
+for range ticks {
+    echo "tick"
+}
+for key, value in entries {
+    echo key, value
+}
+for value in entries {
+    echo value
+    break
+}
+```
+
+```text
+tick
+tick
+left 10
+right 20
+10
+```
+
+### Object with `XGo_Enum()`
+
+An `XGo_Enum` method takes no arguments and returns one iterator. It can return a function with one of the signatures above, or an iterator object with a method `Next() (V, bool)` or `Next() (K, V, bool)`. XGo obtains the iterator once when the loop starts. For an object iterator, each iteration starts with a call to `Next`. A false final result ends the loop. XGo also recognizes the legacy method name `Gop_Enum`.
+
+The `Labels` type below returns an iterator function that prefixes each label.
+
+```xgo title="enum-function.xgo"
+type Labels []string
+
+func (labels Labels) XGo_Enum() func(func(string) bool) {
+    return func(yield func(string) bool) {
+        for _, label := range []string(labels) {
+            if !yield("tag: " + label) {
+                return
+            }
+        }
+    }
+}
+
+labels := Labels{"first", "second"}
+for label in labels {
+    echo label
+}
+```
+
+```text
+tag: first
+tag: second
+```
+
+`Readings` returns a cursor that advances through the slice. The cursor provides both the index and the value.
+
+```xgo title="enum-next.xgo"
+type Readings struct {
+    values []int
+}
+
+type Cursor struct {
+    values []int
+    index  int
+}
+
+func (readings Readings) XGo_Enum() *Cursor {
+    return &Cursor{values: readings.values}
+}
+
+func (cursor *Cursor) Next() (int, int, bool) {
+    if cursor.index >= len(cursor.values) {
+        return 0, 0, false
+    }
+    index := cursor.index
+    cursor.index++
+    return index, cursor.values[index], true
+}
+
+readings := Readings{values: [12, 20, 35]}
+for index, value in readings if value >= 20 {
+    echo index, value
+}
+```
+
+```text
+1 20
+2 35
+```
+
+### `for..in` with `if`
+
+```xgo title="filtered-for.xgo"
+names := ["Sam", "Peter", "Alice"]
+for i, name in names if i > 0 {
+    echo i, name
+}
+
+for n in :5 if n%2 == 0 {
+    echo n
+}
+```
+
+```text
+1 Peter
+2 Alice
+0
+2
+4
+```
+
+## Restrictions
+
+- The `in` form requires an identifier, so `for in expression` is a syntax error.
+- Use one identifier for a direct colon range. In the two-identifier spelling, the compiler binds only the value. A reference to the first identifier requires a declaration in an enclosing scope.
+- Use a colon range in a loop or comprehension. An assignment such as `values := 0:3` is a syntax error.

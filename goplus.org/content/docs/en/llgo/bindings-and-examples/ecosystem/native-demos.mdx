@@ -1,0 +1,106 @@
+---
+title: Run native binding examples
+description: Compute a checksum, query SQLite, and read a nested JSON value with the LLAR Hub bindings.
+---
+
+Use LLGo v1.0.10 on a native host to run the same programs that ship with the bindings. Start in an empty directory. Install Git, `pkg-config`, the [LLGo native prerequisites](/docs/llgo/getting-started/first-program), and the native library for the example you choose. A Go module supplies declarations. Your linker and runtime also need the native library.
+
+## Check a checksum and query a database
+
+With zlib installed, run the CRC-32 example on its fixed input, `Hello world`.
+
+```sh
+git clone https://github.com/llarhub/zlib.git
+git -C zlib checkout --detach 44c80f0307faa58af7840c2894323fba4f8fe30c
+(cd zlib && llgo run ./demo/crc32demo)
+```
+
+```text
+8bd69e52
+```
+
+With SQLite installed, prepare an insert statement, bind two sets of parameters, then read the two rows from an in-memory database. The checkout’s `demo/sqlitedemo` resets the insert statement between rows and finalizes its statements on return.
+
+```sh
+git clone https://github.com/llarhub/sqlite.git
+git -C sqlite checkout --detach e7a56d29fc83c7de52912bf2cc80ed2f554f0dc6
+(cd sqlite && llgo run ./demo/sqlitedemo)
+```
+
+```text
+==> id=100, name=Hello World
+==> id=200, name=This is llgo
+```
+
+## Read a nested value with cJSON
+
+Install cJSON 1.7.19 with its optional utilities library. `pkg-config --modversion libcjson libcjson_utils` should print `1.7.19` twice. A source build needs `ENABLE_CJSON_UTILS=ON`. For a nonstandard install prefix, make its libraries visible to the runtime as well as the linker.
+
+Create the module and save `main.go`. `Pointer` takes a JSON Pointer path. The returned child belongs to the root. Read the string before the deferred call deletes the tree.
+
+```sh
+mkdir json-pointer
+cd json-pointer
+go mod init example.com/json-pointer
+go get github.com/llarhub/cjson@c972463e2931d62f56d176a509c2a3243a5ca305
+```
+
+```go title="main.go" verify="llgo run ."
+package main
+
+import (
+    "fmt"
+
+    "github.com/goplus/lib/c"
+    "github.com/llarhub/cjson"
+)
+
+func main() {
+    root := cjson.Parse(c.Str(`{"user":{"name":"Ada"}}`))
+    if root == nil {
+        panic("invalid JSON")
+    }
+    defer root.Delete()
+
+    name := root.Pointer(c.Str("/user/name"))
+    if name == nil || name.IsString() == 0 {
+        panic("missing name")
+    }
+    fmt.Println(c.GoString(name.StringValue()))
+}
+```
+
+```sh
+export LDFLAGS="$(pkg-config --libs-only-L bdw-gc libcjson libcjson_utils) ${LDFLAGS:-}"
+llgo run .
+```
+
+```text
+Ada
+```
+
+## Read a file through libuv
+
+Install libuv and check that `pkg-config --modversion libuv` finds it. Run the original asynchronous file demo from its directory, where it opens `example.txt`. Use an empty checkout directory for this example.
+
+```sh
+git clone https://github.com/llarhub/libuv.git
+git -C libuv checkout --detach 52e1dae3a4abc28a0f1676046170a17826d46d3b
+(cd libuv/demo/async_fs && printf '%s\n' 'LLGo fixture' > example.txt && llgo run .)
+```
+
+Look for `Read content: LLGo fixture` and `File closed successfully.`. The first line displays the version of libuv loaded by the program.
+
+## Other runnable projects in the binding checkouts
+
+Use the named revision of each repository. In its root directory run `llgo run ./demo/NAME` with a directory name from the table. Install the corresponding native library first. The graphics examples require interactive input.
+
+| Repository and revision | Directories under `demo/` | What the programs do |
+| --- | --- | --- |
+| `llarhub/zlib` `44c80f03` | `normal`, `efficiency` | Compress and decompress the sample paragraph. Compare its original and compressed lengths at different compression levels. |
+| `llarhub/cjson` `c972463e` | `mkjson` | Build an object with an array of two members, print it, parse the serialized text, and print it again. The two JSON lines match. |
+| `llarhub/openssl` `2124461f` | `cbigintdemo`, `chmacdemo`, `cmd5demo`, `cranddemo`, `cshademo` | Inspect big-number arithmetic, a keyed message digest, MD5, random bytes and SHA digest variants. The two random hex strings vary between runs. |
+| `llarhub/libuv` `52e1dae3` | `async`, `async_fs`, `echo_server` | The async example sends an event from a worker and finishes after the callback. For `async_fs`, supply `example.txt` in the process working directory and observe the reads and close callback. The TCP example listens on port 8080 and returns bytes received from a client. |
+| `llarhub/raylib` `1f5d7e3a` | `raylibdemo`, `tetris` | With raylib 6.0.0 and a graphical display, the first draws a blue square. The second implements a 10 × 20 falling-block board. Left and right move the piece, and Space rotates it. |
+
+For Lua stack operations, continuations and bytecode, see [Run the Lua C API examples](/docs/llgo/bindings-and-examples/ecosystem/lua).

@@ -1,0 +1,52 @@
+---
+title: Decide, collect, and respond to input
+description: Run CodeKiko chapters 5 through 8 with distance, randomness, slice literals, decisions, and events.
+---
+
+Open the linked [CodeKiko starter projects](/docs/xbuilder/code-kiko) and keep the supplied maps and sprite names. Each step changes the behavior you can check in the preview.
+
+## 5. Use a function result
+
+| Project | What to try and observe |
+| --- | --- |
+| [30-1. Calculate distance](https://x.qiniu.com/project/curator/Coding-Course-30-1) | Inspect how the starter stores `distanceTo(Tree)` in `n` before calling `step n`. Change the target to `Radish` for the lesson's harvest route, facing it first to align Kiko with the target. |
+| [30-4. Distance practice](https://x.qiniu.com/editor/curator/Coding-Course-30-4/sprites/Kiko/code) | Use a target's distance in the movement code. Face the target first if it lies off the sprite's heading. |
+| [30-2. Random movement](https://x.qiniu.com/project/curator/Coding-Course-30-2) | Keep `rand(10, 20)` for a short first move. Face `Radish` and compute a fresh `distanceTo(Radish)` for the second move. Repeat the preview and compare the first segments. |
+| [30-5. Randomness practice](https://x.qiniu.com/editor/curator/Coding-Course-30-5/sprites/Kiko/code) | Change the loop condition to `distanceTo(Farmland) < 10` and keep `step rand(1, 10)`. Run the project several times. Kiko takes random steps and stops within 10 units of the center of the field. |
+
+`distanceTo` gives the straight-line distance. `step` moves along the current heading. The integer-bound form of `rand` includes both endpoints and returns a `float64` that you can pass to `step`.
+
+## 6. Select items or visit every item
+
+The lessons use XGo slice literals such as `["Radish", "Radish2", "Radish3"]`. The first index is zero. In this case `for v in ...` gives each element in order. [Slice literals](/docs/reference/slices)
+
+| Project | What to try and observe |
+| --- | --- |
+| [30-3. Select two items](https://x.qiniu.com/editor/curator/Coding-Course-30-3/sprites/Kiko/code) | Use indices 0 and 2 of `radishs` with `turnTo` and `stepTo`. Kiko skips the entry for `"Radish2"`. |
+| [18. Visit the whole list](https://x.qiniu.com/editor/curator/Coding-Course-18/sprites/Kiko/code) | Add `for v in radishs` with `turnTo v` and `stepTo v` to visit all three in order. |
+| [17. Loop practice](https://x.qiniu.com/editor/curator/Coding-Course-17/sprites/Kiko/code), [30. Further loop practice](https://x.qiniu.com/editor/curator/Coding-Course-30/sprites/Kiko/code) | Complete the string-name loop in project 17. Compare it with project 30, where the `[]radish` slice holds the sprite objects themselves. |
+
+## 7. Decide whether to harvest
+
+| Project | What to try and observe |
+| --- | --- |
+| [31. One condition](https://x.qiniu.com/editor/curator/Coding-Course-31/sprites/Kiko/code) | Put `turnTo Radish` and `stepTo Radish` inside `if Radish.IsMature()`. Kiko moves to the radish only in the mature case. |
+| [32. Test each item](https://x.qiniu.com/editor/curator/Coding-Course-32/sprites/Kiko/code) | Keep the three sprites in the starter's `[]radish` slice and test `v.IsMature()` in the loop. Check that Kiko visits the mature ones and skips the rest. |
+| [33. Condition and loop practice](https://x.qiniu.com/editor/curator/Coding-Course-33/sprites/Kiko/code), [34. Further condition practice](https://x.qiniu.com/editor/curator/Coding-Course-34/sprites/Kiko/code) | In project 33, fill the two loops that water and then collect. In project 34, extend the supplied watering loop to collect once the radishes mature. |
+| [35. Water, wait, and harvest](https://x.qiniu.com/editor/curator/Coding-Course-35/sprites/Kiko/code) | In the first pass, visit mature radishes. In the `else` branch, approach the immature ones, call `v.Water()`, and play the `"浇水"` animation. In the second pass, use `waitUntil v.IsMature()` before the trip to each target. |
+| [36. Two-branch practice](https://x.qiniu.com/editor/curator/Coding-Course-36/sprites/Kiko/code) | Complete the loop over the boats, then use the existing trip to `"Boat3"` and the harvest loop. Test whether the arrangement of the boats lets Kiko reach the radishes. |
+
+The course's maturity check and watering method come from its radish scripts.
+
+## 8. Start a behavior or react to a key
+
+| Project | What to try and observe |
+| --- | --- |
+| [1. Explicit startup](https://x.qiniu.com/editor/curator/Coding-Course-1/sprites/Kiko/code) | Move `step 160` into an `onStart` handler. Kiko makes the same startup move. |
+| [41. Move on one key](https://x.qiniu.com/editor/curator/Coding-Course-41/sprites/Kiko/code) | Put `step 10` in an `onKey KeyRight` handler. Focus the preview and press Right to check the movement. |
+| [42. Move left and right](https://x.qiniu.com/editor/curator/Coding-Course-42/sprites/Kiko/code) | Set the heading to `Right` or `Left` before moving 20 steps in its corresponding handler. Check that each key moves Kiko toward the radish on its side. |
+| [43. Move in four directions](https://x.qiniu.com/editor/curator/Coding-Course-43/sprites/Kiko/code) | Add handler pairs for `KeyUp` and `Up`, and `KeyDown` and `Down`. Press each arrow to test its heading and movement. |
+| [44. Farm controls](https://x.qiniu.com/editor/curator/Coding-Course-44/sprites/Kiko/code) | Complete Q's `Farmland.planting(xpos, ypos)` and W's `Farmland.findPlant(xpos, ypos)` branches. Use `ok` before using the returned radish. On Q, approach the returned spot and call `rad.show`. On W, approach an immature radish, call `rad.Water()`, and play `animateAndWait "浇水"`. |
+| [45. Keyboard practice](https://x.qiniu.com/editor/curator/Coding-Course-45/sprites/Kiko/code), [46. Further event practice](https://x.qiniu.com/editor/curator/Coding-Course-46/sprites/Kiko/code) | Use the supplied `findFarm` check for Q and W on multiple farms. Project 46 also consumes energy to move and farm. Press R to test the recovery loop, then press an arrow key to interrupt it. |
+
+Continue with [practice set 2](/docs/xbuilder/code-kiko/practice#practice-set-2-startup-and-keyboard-events).

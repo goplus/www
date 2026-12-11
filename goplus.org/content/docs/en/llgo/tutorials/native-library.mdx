@@ -1,0 +1,158 @@
+---
+title: Link a local C function
+description: Compile a C translation unit and call its exported function from Go.
+---
+
+Build a Go program that calls a local C function and prints `42`. You will use `LLGoFiles` to compile the C source and `//go:linkname` to tell LLGo which native symbol to call. Use LLGo `v1.0.10` and a working native toolchain. [Install LLGo](/docs/llgo/getting-started/installation)
+
+## Create the module
+
+In an empty directory, initialize the module and make a directory for the native source.
+
+```sh
+go mod init example.com/nativeadd
+mkdir _wrap
+```
+
+The project will have three files.
+
+```text
+.
+├── go.mod
+├── main.go
+└── _wrap/
+    └── add.c
+```
+
+Save the Go program as `main.go`.
+
+```go title="main.go" verify="llgo build -o hello . && ./hello"
+package main
+
+import (
+	"fmt"
+	_ "unsafe"
+)
+
+const LLGoFiles = "_wrap/add.c"
+
+//go:linkname add C.add32
+func add(a, b int32) int32
+
+func main() {
+	fmt.Println(add(19, 23))
+}
+```
+
+Save the native implementation as `_wrap/add.c`.
+
+```c title="_wrap/add.c" verify="llgo build -o hello . && ./hello"
+#include <stdint.h>
+
+int32_t add32(int32_t a, int32_t b) {
+    return a + b;
+}
+```
+
+The bodyless Go declaration refers to the `add32` symbol defined in `add.c`. The `C.` prefix selects the C calling convention. The C function takes two `int32_t` values and returns an `int32_t`, so the Go declaration uses `int32` for both parameters and the return value. Those types are part of the application binary interface (ABI), the rules the two languages follow to pass values at runtime. Go type checking cannot verify the C signature.
+
+## Build and run
+
+If the linker needs the path to the Boehm garbage collector, set `LDFLAGS` as shown in [Compile your first Go program](/docs/llgo/getting-started/first-program).
+
+```sh
+llgo build -o hello .
+./hello
+```
+
+```text
+42
+```
+
+LLGo resolves `LLGoFiles` paths relative to the package directory. The recommended `_wrap` directory keeps native source beside the Go package while Go tooling ignores it as a package directory. Separate multiple files with semicolons.
+
+```go title="main.go" verify="manual"
+const LLGoFiles = "_wrap/add.c;_wrap/format.c"
+```
+
+## Compile the wrapper as C++
+
+In `main.go`, change the `LLGoFiles` value to `"_wrap/add.cpp"`. Save the following code as `_wrap/add.cpp` and leave the Go declaration as written.
+
+```cpp title="_wrap/add.cpp" verify="llgo build -o hello . && ./hello"
+#include <stdint.h>
+
+namespace {
+int32_t sum(int32_t a, int32_t b) {
+    return a + b;
+}
+}
+
+extern "C" int32_t add32(int32_t a, int32_t b) {
+    return sum(a, b);
+}
+```
+
+Run `llgo build -o hello .` and `./hello` again. The program still prints `42`. LLGo selects the compiler by filename extension. The C++ helper stays inside the source file, and `extern "C"` gives the public wrapper the symbol name that `C.add32` expects.
+
+## Add a native dependency
+
+Call the C++ helper through libffi, a library for calling functions from a runtime description of their signature. On macOS or Linux, install libffi's headers and library for your target along with `pkg-config`. Run `pkg-config --cflags --libs libffi` to check that it can find libffi's build metadata.
+
+Replace the `LLGoFiles` declaration in `main.go` with the following constants. Keep the rest of the Go program unchanged.
+
+```go title="main.go" verify="llgo build -o hello . && ./hello"
+const (
+	LLGoPackage = "link: $(pkg-config --libs libffi); -lffi"
+	LLGoFiles   = "$(pkg-config --cflags libffi): _wrap/addffi.cpp"
+)
+```
+
+Save the new wrapper as `_wrap/addffi.cpp`. It asks libffi to call `sum` with two signed 32-bit integers and stores the result in libffi's register-sized return buffer.
+
+```cpp title="_wrap/addffi.cpp" verify="llgo build -o hello . && ./hello"
+#include <ffi.h>
+#include <stdint.h>
+
+extern "C" {
+static int32_t sum(int32_t a, int32_t b) {
+    return a + b;
+}
+
+int32_t add32(int32_t a, int32_t b) {
+    ffi_cif call;
+    ffi_type *types[] = {&ffi_type_sint32, &ffi_type_sint32};
+    if (ffi_prep_cif(&call, FFI_DEFAULT_ABI, 2, &ffi_type_sint32, types) != FFI_OK) {
+        return -1;
+    }
+    void *values[] = {&a, &b};
+    ffi_sarg result = 0;
+    ffi_call(&call, FFI_FN(sum), &result, values);
+    return static_cast<int32_t>(result);
+}
+}
+```
+
+```sh
+llgo build -o hello .
+./hello
+```
+
+```text
+42
+```
+
+`LLGoFiles` uses `pkg-config --cflags libffi` for compiler options such as header search paths. In `LLGoPackage`, LLGo uses the first alternative that produces link arguments. It uses `-lffi` if `pkg-config --libs libffi` produces no arguments. See [Supply compiler flags](/docs/llgo/reference-and-internals/native-files#supply-compiler-flags).
+
+## Troubleshoot the build
+
+- For a missing header, check the wrapper's include paths. If it uses libffi, run `pkg-config --cflags libffi` to see which compile options the installed package supplies.
+- For an undefined symbol, run `llgo build -x -o hello .` to see the build commands. Check that `LLGoFiles` lists the file that defines the symbol, that a C++ wrapper uses `extern "C"`, and that any required external library appears in the link command.
+- For an architecture mismatch, run `llgo env GOOS GOARCH` and compare the target with the architecture of the selected native library. On macOS or Linux, `file` can identify the architecture of a library or executable.
+- If the binary links but returns an unexpected result, compare the Go declaration against the native definition, including parameter widths, signedness, return type, and calling convention.
+
+See how to select native sources with build constraints and how to bind pointers, structs, callbacks, or variables. [LLGoFiles](/docs/llgo/reference-and-internals/native-files) · [Calling conventions](/docs/llgo/reference-and-internals/reference/calling-conventions)
+
+If the library already provides a Go package that declares the native calls, start with that package. [Use LLGo bindings](/docs/llgo/tutorials/bindings)
+
+If the caller is written in C, see how to build an LLGo shared library and compile the C caller against its generated header. [Export an LLGo library to C](/docs/llgo/tutorials/export-c-library) · [C and C++ support](/docs/llgo/language-support/c-cpp-support)

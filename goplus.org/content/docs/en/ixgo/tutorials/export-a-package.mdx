@@ -1,0 +1,55 @@
+---
+title: Export a Go package for an iXGo host
+description: Generate and inspect a package registration, import it in a Go host, and run the same reading converter under the embedded interpreter.
+---
+
+Run the program from [Run and test a Go module](/docs/ixgo/tutorials/test-a-package) inside your own Go host. The module must be named `example.com/readings` and contain `main.go` and the `reading` package from that lesson.
+
+## Generate the registration
+
+From the module root, generate Go source for the package and prepare the host directory.
+
+```sh
+ixgo export -outdir bindings ./reading
+mkdir -p cmd/host
+go get github.com/goplus/ixgo@61dfa28e05d30b5e60b3cfa83b3c79e870cd629e
+```
+
+Open `bindings/example.com/readings/reading/export.go`. Its `init` function calls `ixgo.RegisterPackage` with the original import path, `example.com/readings/reading`. Its function map contains `Double`. The exporter uses the input package's full import path under the output directory. The `ixgo` command includes this exporter.
+
+## Load the program from a Go host
+
+Save the following file as `cmd/host/main.go`. The first blank import runs the generated registration. The second registers `fmt`, which the interpreted program imports. Passing `nil` as the source makes `RunFile` read the named file from disk.
+
+```go title="cmd/host/main.go" verify="go mod tidy && go run ./cmd/host"
+package main
+
+import (
+	"log"
+
+	_ "example.com/readings/bindings/example.com/readings/reading"
+	"github.com/goplus/ixgo"
+	_ "github.com/goplus/ixgo/pkg/fmt"
+)
+
+func main() {
+	if _, err := ixgo.RunFile("main.go", nil, nil, 0); err != nil {
+		log.Fatal(err)
+	}
+}
+```
+
+From the module root, resolve the host dependencies and run the host.
+
+```sh
+go mod tidy
+go run ./cmd/host
+```
+
+```text
+6
+```
+
+In the original `main.go`, change the input from `3` to `5`. Run the host again and check that it prints `10`. If you add exported functions to the library, repeat the export step and rebuild the host so its registration includes the new names.
+
+To return an interpreted callback to the host, continue with [adapters and memoization](/docs/ixgo/embedding).

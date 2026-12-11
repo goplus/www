@@ -1,0 +1,10 @@
+{
+  "title": "Build, test, and debug",
+  "collapsible": true,
+  "pages": [
+    "toolchain",
+    "testing",
+    "debugging",
+    "[Continuous integration](/docs/llgo/bindings-and-examples/ecosystem#run-package-tests-in-github-actions)"
+  ]
+}

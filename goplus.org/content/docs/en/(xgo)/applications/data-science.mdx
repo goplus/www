@@ -1,0 +1,32 @@
+---
+title: Check a mean calculated with Python
+sidebarTitle: Data science
+description: See how XGo organizes a calculation while LLGo reuses Python's statistics module, then trace five readings, check the result, and predict a change.
+---
+
+Data work often crosses two responsibilities. Someone needs to describe the calculation and its inputs, while an existing library may already provide the statistical operation. XGo keeps the data, call, and result handling in one readable program, and LLGo lets that program reuse a Python library. This gives an analyst and an engineer one calculation to inspect together. The workflow requires XGo, LLGo v1.0.10, CPython, and the matching development libraries. [Why XGo exists](/docs/concepts/why-xgo#what-the-language-aims-to-connect) · [LLGo and Python](/docs/llgo/tutorials/python)
+
+## Why this mean calculation is a classic first example
+
+The upstream example makes the boundary visible without hiding the data flow.
+
+- XGo constructs five readings with `py.list`.
+- Python's `statistics.mean` performs the familiar operation.
+- XGo reads `mean.float64` and formats the result with `c.printf`.
+- A one-value edit changes the expected result by a predictable amount, so hand calculation can verify the whole path.
+
+Read this page as an input-to-result trace. Check the five values, follow the call into Python, inspect the value as it returns to XGo, then change one input and compare your prediction with the new output. [Upstream statistics example](https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/_llgo/statistics/statistics.xgo)
+
+## Follow the values into Python
+
+1. In `statistics.xgo`, `py.list(1.0, 2.0, 3.0, 4.0, 4.0)` constructs a Python list. Every reading contributes once, including both occurrences of `4.0`.
+2. `statistics.mean(list)` passes that list through a binding to Python's `statistics.mean`. Check the arithmetic separately. The sum is 14 and there are five readings, so the expected value is 2.8.
+3. The result comes back as a Python object. The XGo program reads `mean.float64` and passes the number to `c.printf`. The `%f` format prints six digits after the decimal point, giving `2.800000`.
+
+To reproduce the output, use the documented LLGo v1.0.10 environment with XGo, CPython and its development libraries. The project uses XGo to generate Go source and LLGo to build and run it with the embedded interpreter. The measurements tutorial gives the module file, toolchain checks and commands. [Run the measurements example](/docs/llgo/tutorials/analyze-measurements)
+
+## Predict the effect of one change
+
+Raise the last reading from `4.0` to `5.0`. The sample size stays at five and the sum increases by one. Before running again, add one fifth to the previous mean. The new value should be `3.000000`.
+
+The printed list in this demo is a label written directly into the format string. Update that label as well as the list, then regenerate the Go source and rerun the calculation. The complete result should read `mean(1, 2, 3, 4, 5) = 3.000000`. Checking both halves of the line catches a misleading label even when the arithmetic is correct. [Module and binding version](https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/_llgo/go.mod) · [Call Python with LLGo](/docs/llgo/tutorials/python)

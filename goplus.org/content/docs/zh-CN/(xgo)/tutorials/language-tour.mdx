@@ -1,0 +1,62 @@
+---
+title: XGo 语言导览
+sidebarTitle: 学习路线与语言导览
+description: 按九节课学习 XGo，并用一个读取数据文件的命令行工具检验学习成果。
+---
+
+在下面的导览中先把一句问候转换为大写，再从第一课开始学习。九节课后，你可以独立编写一个命令行工具，统计文件中的整数并报告无效输入。
+
+## 学习路线图
+
+| 阶段 | 你会完成的练习 |
+| --- | --- |
+| [01 至 04　写出第一个小程序](/zh-CN/docs/tutorials/first-program) | 把问候语封装成函数，用分支和循环处理输入，处理字符串转换失败的情况。 |
+| [05 至 07　处理数据与建模](/zh-CN/docs/tutorials/process-collections) | 筛选记录，用分数做精确计算，并为测量值定义结构体和方法。 |
+| [08 至 09　组织项目与并发执行](/zh-CN/docs/tutorials/organize-projects) | 构建一个多文件程序，再用通道在 goroutine 之间传递分数。 |
+| [综合练习：编写文件汇总工具](/zh-CN/docs/tutorials/readings-cli) | 从文件读取整数、计算总和，分别用有效和无效的输入检查程序。 |
+
+## 输出第一句问候
+
+先输出一句问候，再用 Go 标准库改变显示的内容。[安装 XGo](/zh-CN/docs/getting-started/installation) 后，创建一个目录来存放导览中的两个文件。
+
+```sh
+mkdir tour
+cd tour
+xgo mod init example.org/tour
+```
+
+把下面这行保存为 `hello.xgo`，运行 `xgo run hello.xgo`。
+
+```xgo title="hello.xgo"
+echo "Hello, Calf"
+```
+
+```text
+Hello, Calf
+```
+
+## 调用 Go 包
+
+把第二段程序保存为 `tour.xgo`，运行 `xgo run tour.xgo`。外层的 `echo` 使用 XGo 命令式调用，传入的参数是 Go 函数 `strings.ToUpper` 的返回值。
+
+```xgo title="tour.xgo"
+import "strings"
+
+echo strings.ToUpper("calf")
+```
+
+```text
+CALF
+```
+
+## 让精灵说出问候语
+
+在 SPX 的 Hello 游戏里，`Calf.spx` 中的 `onStart` 事件处理函数会在精灵启动时调用 `say "Hello XGo"`，问候语随即出现在精灵旁边。打开 Hello 工程，改一句台词，再运行一次，具体步骤见 [SPX 的第一个游戏](/zh-CN/docs/spx)。
+
+## 下一步学什么
+
+按照课程顺序学习时，先用变量和字符串写一句带姓名的问候语。[开始第一课](/zh-CN/docs/tutorials/first-program)。
+
+想单独练习某个语法点，可以运行一个短程序并核对输出。[按例学习 XGo](/zh-CN/docs/tutorials/by-example)。
+
+完成综合练习后，可以按兴趣选择应用方向。[工程开发](/zh-CN/docs/applications/engineering) · [STEM 教育](/zh-CN/docs/applications/stem-education) · [数据科学](/zh-CN/docs/applications/data-science)。

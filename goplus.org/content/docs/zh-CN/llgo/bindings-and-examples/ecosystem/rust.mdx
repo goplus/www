@@ -1,0 +1,95 @@
+---
+title: 用 LLGo 调用 Rust CSV 读取器
+description: 在本地构建 Rust 动态库，在 Go 中绑定它的 C 接口，并逐条读取和释放 CSV 记录。
+---
+
+用 LLGo 读取本地 CSV 并打印两行数据。需要 Cargo、Go、Git、LLGo v1.0.10，以及 macOS 或 Linux 原生构建所需的 `pkg-config` 和 `bdw-gc` 等依赖。在路径不含空格的空目录中开始，在同一个终端会话内完成构建，以便后续命令读取 `csv_lib`。
+
+## 构建 Rust 动态库
+
+这个 Rust 包会生成使用 C 应用二进制接口（ABI）的动态库。仓库自带与源码匹配的 `csv_wrapper.h` 头文件。Cargo 按照包内锁文件记录的版本构建。
+
+```sh
+git clone https://github.com/xgo-dev/llgoexamples.git
+git -C llgoexamples checkout --detach 5a409f9516dfc087ffe288edb6ad7bf66ee40597
+cargo build --locked --release --manifest-path llgoexamples/lib/rust/csv-wrapper/Cargo.toml
+csv_lib="$(pwd)/llgoexamples/lib/rust/csv-wrapper/target/release"
+mkdir reader
+cd reader
+go mod init example.com/csv-reader
+printf '%s\n' 'city,count' 'Lima,3' 'Oslo,2' > cities.csv
+```
+
+## 绑定四个 C 函数
+
+在 `reader` 目录中保存 `main.go`。把读取器句柄原样传回库函数。读取器和每条记录的字符串都由 Rust 分配。先读取字符串，再调用 `free_string` 释放它，然后读取下一条记录。最后关闭读取器。
+
+```go title="main.go" verify="llgo build -o readcsv . && ./readcsv"
+package main
+
+import (
+	"fmt"
+	"unsafe"
+
+	"github.com/goplus/lib/c"
+)
+
+const LLGoPackage = "link: -lcsv_wrapper"
+
+//go:linkname openReader C.csv_reader_new
+func openReader(path *c.Char) unsafe.Pointer
+
+//go:linkname readRecord C.csv_reader_read_record
+func readRecord(reader unsafe.Pointer) *c.Char
+
+//go:linkname freeRecord C.free_string
+func freeRecord(record *c.Char)
+
+//go:linkname closeReader C.csv_reader_free
+func closeReader(reader unsafe.Pointer)
+
+func main() {
+	reader := openReader(c.Str("cities.csv"))
+	if reader == nil {
+		panic("cannot open cities.csv")
+	}
+	defer closeReader(reader)
+	for {
+		record := readRecord(reader)
+		if record == nil {
+			return
+		}
+		fmt.Print(c.GoString(record))
+		freeRecord(record)
+	}
+}
+```
+
+## 链接并读取两条记录
+
+链接器在构建时需要 Rust 库所在目录。可执行文件还会将该目录记录为运行时搜索路径。运行时应保留该目录里的动态库。
+
+```sh
+go get github.com/goplus/lib@v0.5.1
+go mod tidy
+export LDFLAGS="-L$csv_lib -Wl,-rpath,$csv_lib $(pkg-config --libs-only-L bdw-gc) ${LDFLAGS:-}"
+llgo build -o readcsv .
+./readcsv
+```
+
+```text
+StringRecord(["Lima", "3"])
+StringRecord(["Oslo", "2"])
+```
+
+输入文件第一行提供列名。Rust 包装函数用调试格式输出后续每条记录，并附上换行符。读取器为空表示文件未能打开。记录指针为空可能表示读到结尾，也可能表示读取失败，因为这两种情况在该包装函数中返回相同的值。
+
+## 同一仓库中的历史 Rust 案例
+
+固定的 `xgo-dev/llgoexamples` 修订版属于历史案例仓库。仓库原有的 Go 示例导入旧版 `github.com/goplus/llgo/c`。本页的 CSV 程序保留 Rust 库的 C 接口，使用 `github.com/goplus/lib/c` 绑定。下面的案例用于阅读原模块的调用流程，使用当前 LLGo 版本前可能需要移植。
+
+| 案例 | 阅读源码时可以观察什么 |
+| --- | --- |
+| sled (`rust/sled/_demo/sleddemo/sled.go`) | 在 `./db` 打开数据库，写入 `key`、取回 `value`，再释放返回的缓冲区。包装库的 C 库名为 `sled`。 |
+| Hyper (`rust/hyper/_demo/hyper_client/hyper.go`) | 通过套接字发送 HTTP GET，轮询握手、发送请求和读取响应体的任务。原生库构建说明针对 Hyper v1.4.1 的不稳定 C 接口。响应取决于远端主机。 |
+| OpenDAL 内存存储 (`rust/opendal/_demo/memory_demo/opendal.go`)和错误处理 (`rust/opendal/_demo/memory_demo/error_handle.go`) | 一个文件展示写入和读回 24 字节，另一个在新的内存后端读取缺失路径并检查错误码。两个文件各自定义了 `main`。前一个文件调用 `OperatorWrite` 等方法，而该版本绑定中对应的方法名是 `Write`。 |

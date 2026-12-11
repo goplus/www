@@ -1,0 +1,124 @@
+---
+title: How to build a 2D game with collision scoring in SPX
+description: Move a rover with the arrow keys, score by touching a beacon, and return to the starting position.
+---
+
+Guide a blue rover to an orange beacon with the arrow keys. Touching the beacon adds one point to the stage monitor and sends the rover back to the starting position.
+
+## Prepare the game project
+
+Start in an empty working directory with SPX v4.0.2 and its matching desktop runtime installed. [Set up SPX](/docs/spx)
+
+Scaffold the project and create two sprite costumes, the images that give each sprite its appearance. The stage file lists the sprites and monitor in drawing order. `Beacon.spx` stays empty because the beacon needs only a costume and a fixed position.
+
+```sh
+spx init --path ./score-game
+mkdir -p score-game/assets/sprites/Rover score-game/assets/sprites/Beacon
+touch score-game/Beacon.spx
+
+cat > score-game/assets/index.json <<'JSON'
+{
+  "map": {"width": 480, "height": 360},
+  "zorder": [
+    "Beacon",
+    "Rover",
+    {
+      "type": "monitor",
+      "name": "score",
+      "target": "Rover",
+      "val": "getVar:score",
+      "label": "score",
+      "color": 15629590,
+      "mode": 1,
+      "style": "scratch",
+      "x": -220,
+      "y": 160,
+      "visible": true
+    }
+  ]
+}
+JSON
+
+cat > score-game/assets/sprites/Rover/index.json <<'JSON'
+{
+  "costumes": [{"name": "rover", "path": "rover.svg", "x": 18, "y": 18}],
+  "size": 1,
+  "rotationStyle": "normal",
+  "visible": true
+}
+JSON
+
+cat > score-game/assets/sprites/Beacon/index.json <<'JSON'
+{
+  "costumes": [{"name": "beacon", "path": "beacon.svg", "x": 20, "y": 20}],
+  "size": 1,
+  "rotationStyle": "normal",
+  "x": 100,
+  "visible": true
+}
+JSON
+
+cat > score-game/assets/sprites/Rover/rover.svg <<'SVG'
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36">
+  <rect x="2" y="2" width="32" height="32" rx="8" fill="#245cff"/>
+  <path d="M10 15h16v6H10z" fill="#fff"/>
+</svg>
+SVG
+
+cat > score-game/assets/sprites/Beacon/beacon.svg <<'SVG'
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40">
+  <circle cx="20" cy="20" r="18" fill="#ffb126"/>
+  <circle cx="20" cy="20" r="8" fill="#7d3400"/>
+</svg>
+SVG
+```
+
+## Add movement and scoring
+
+Create `score-game/Rover.spx`. The `onStart` handler starts the loop when the game starts. Each iteration reads the arrow keys, moves the rover, checks for contact, then waits for the next frame.
+
+```xgo title="Rover.spx" verify="spx run --path ./score-game"
+var score int
+
+onStart => {
+    setXYpos -150, 0
+    for {
+        if keyPressed(KeyRight) {
+            changeXpos 4
+        }
+        if keyPressed(KeyLeft) {
+            changeXpos -4
+        }
+        if keyPressed(KeyUp) {
+            changeYpos 4
+        }
+        if keyPressed(KeyDown) {
+            changeYpos -4
+        }
+        if touching("Beacon") {
+            score++
+            println "score:", score
+            setXYpos -150, 0
+        }
+        waitNextFrame
+    }
+}
+```
+
+`score` belongs to `Rover` and starts at `0`. The monitor in `assets/index.json` reads it through `target` and `val`. The beacon starts at `(100, 0)` and the rover starts at `(-150, 0)`, so you can reach it by moving right. [Stage coordinates](/docs/spx/coordinate-systems)
+
+## Run the game and check the score
+
+```sh
+spx run --path ./score-game
+```
+
+Focus the game window and hold the right arrow until the rover reaches the beacon. Release the key to stop. Check that the monitor goes from `0` to `1` and the rover returns to the left. The terminal prints the following line.
+
+```text
+score: 1
+```
+
+Move to the beacon again and check that the monitor shows `2`. Restart the game to reset the score to `0`. [SPX command-line workflow](/docs/spx/cli)
+
+Next, create sprites during play and give each copy its own lifetime. [Create clones and animate a hit](/docs/spx/tutorials/clones-and-animation)

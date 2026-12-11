@@ -1,0 +1,115 @@
+---
+title: Debug and profile an XGo program
+description: Trace a panic to XGo source, step into the generated binary with Delve, and collect a CPU profile.
+---
+
+Build a mixed Go and XGo program, locate an intentional panic, and use a CPU profile to find where a benchmark spends its time. The examples use the default Go backend.
+
+## Build with and without a tag
+
+In an empty directory, create a module and a separate Go package to hold the build-tagged files.
+
+```sh
+xgo mod init example.com/diagnostics
+mkdir settings
+```
+
+```go title="settings/mode_default.go" verify="xgo build -o demo ."
+//go:build !debug
+
+package settings
+
+func Mode() string {
+    return "default"
+}
+```
+
+```go title="settings/mode_debug.go" verify="xgo build -tags debug -o demo ."
+//go:build debug
+
+package settings
+
+func Mode() string {
+    return "debug"
+}
+```
+
+```xgo title="main.xgo" verify="xgo build -o demo ."
+package main
+
+import "example.com/diagnostics/settings"
+
+func fail() {
+    panic("debug example")
+}
+
+func main() {
+    echo settings.Mode()
+    fail()
+}
+```
+
+Run these commands one at a time. Each run ends with the intentional panic.
+
+```sh
+xgo build -o demo .
+./demo
+xgo build -tags debug -o demo .
+./demo
+```
+
+The first run prints `default`, and the second prints `debug`. The `debug` tag selects the implementation in the imported Go package. With the XGo revision used here, moving both definitions into the directory containing `main.xgo` causes a redeclaration error during Go generation. Keep the tag-selected implementations in the imported Go package.
+
+## Locate the original XGo line and set a breakpoint
+
+The panic stack includes `main.fail` at `main.xgo:6` and `main.main` at `main.xgo:11`. Open `xgo_autogen.go`, produced by the build. Its `//line main.xgo:6:1` directive maps the generated panic statement back to the XGo source.
+
+With [Delve installed](https://github.com/go-delve/delve/tree/v1.27.2/Documentation/installation), build a binary with optimization and inlining disabled, then open the binary in the debugger.
+
+```sh
+xgo build -tags debug -gcflags='all=-N -l' -o demo .
+dlv exec ./demo
+```
+
+At the Delve prompt, run each command.
+
+```text
+break main.fail
+continue
+stack
+quit
+```
+
+Delve stops at the entry to `main.fail` at `main.xgo:5`. The stack lists `main.main` at `main.xgo:11`, the call that led to the breakpoint.
+
+## Find a hot line with a CPU profile
+
+In the same directory, create `workload_test.xgo`. This benchmark hashes a 32 KiB buffer repeatedly.
+
+```xgo title="workload_test.xgo" verify="xgo test -run '^$' -bench '^BenchmarkDigest$' -benchtime=2s -cpuprofile cpu.pprof ."
+package main
+
+import (
+    "crypto/sha256"
+    "testing"
+)
+
+var digest [32]byte
+
+func BenchmarkDigest(b *testing.B) {
+    data := make([]byte, 32*1024)
+    for i := 0; i < b.N; i++ {
+        digest = sha256.Sum256(data)
+    }
+}
+```
+
+```sh
+xgo test -run '^$' -bench '^BenchmarkDigest$' -benchtime=2s -cpuprofile cpu.pprof .
+go tool pprof -top cpu.pprof
+go tool pprof -list BenchmarkDigest cpu.pprof
+```
+
+In the `-top` report, `flat` is sampled CPU time spent in the function itself, and `cum` includes its calls. Look for cumulative time in `BenchmarkDigest` and `crypto/sha256.Sum256`. The `-list` report opens `workload_test.xgo` and attributes those samples to `sha256.Sum256(data)` inside the loop. Sample counts and timings vary by machine.
+
+Repeat the profile after changing a workload when you want to compare its CPU cost. For assertion failures, see [Test a mixed Go and XGo package](/docs/toolchain/test-package).

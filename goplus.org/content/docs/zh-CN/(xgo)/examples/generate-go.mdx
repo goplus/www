@@ -1,0 +1,62 @@
+---
+title: 生成并编译一个 Go 程序
+description: 用 XGo 依赖的代码生成器输出主函数和闭包，再编译生成的包。
+---
+
+生成一个 Go 源文件，查看内容，再将它作为独立程序运行。本站采用的 XGo 提交和 LLGo v1.0.10 都依赖 gogen v1.26.7。请在装有 Go 的环境中从空目录开始。
+
+## 查看上游教程生成的代码
+
+```sh
+go mod init example.com/generate
+go get github.com/goplus/gogen@v1.26.7
+mkdir output
+go run github.com/goplus/gogen/tutorial/01-Basic > output/main.go
+```
+
+打开 `output/main.go`。生成的程序声明了 `x` 和 `y`，后续没有读取它们。此时运行 `go run ./output` 会分别报告 `declared and not used`。生成器成功写出了源码，完整程序的编译检查发生在下一步。
+
+## 生成可以运行的版本
+
+把 `generator.go` 保存在 `go.mod` 旁边。`DefineVarStart` 开始一条短变量声明，`EndInit(2)` 接收两个初始值。闭包有一个字符串参数。闭包体结束后，生成器用 `"Hello"` 调用它。
+
+```go title="generator.go" verify="go run generator.go > output/main.go && go run ./output"
+package main
+
+import (
+	"go/token"
+	"go/types"
+	"log"
+	"os"
+
+	"github.com/goplus/gogen"
+)
+
+func main() {
+	pkg := gogen.NewPackage("", "main", nil)
+	printer := pkg.Import("fmt").Ref("Println")
+	arg := pkg.NewParam(token.NoPos, "word", types.Typ[types.String], false)
+	body := pkg.NewFunc(nil, "main", nil, nil, false).BodyStart(pkg)
+	body.DefineVarStart(token.NoPos, "word", "count").Val("Hi").Val(3).EndInit(2)
+	body.Val(printer).VarVal("word").VarVal("count").Call(2).EndStmt()
+	body.NewClosure(types.NewTuple(arg), nil, false).BodyStart(pkg).
+		Val(printer).Val(arg).Call(1).EndStmt().End().
+		Val("Hello").Call(1).EndStmt()
+	body.End()
+	if err := pkg.WriteTo(os.Stdout); err != nil {
+		log.Fatal(err)
+	}
+}
+```
+
+将改好的程序写入同一输出目录并运行。
+
+```sh
+go run generator.go > output/main.go
+go run ./output
+```
+
+```text
+Hi 3
+Hello
+```

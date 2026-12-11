@@ -1,0 +1,139 @@
+---
+title: 枚举类型
+description: 一起声明命名类型及其常量，推断底层类型，并在 XGo 中共享符合条件的常量名。
+---
+
+用 `type Name const` 同时声明命名类型和一组常量。枚举成员是声明所在作用域内的普通常量。在声明处所在的包里直接写 `Red`，从其他包导入 `palette` 后写 `palette.Red`。
+
+## 声明枚举
+
+```xgo title="colors.xgo"
+type Color const (
+    Red = iota
+    Green
+    Blue
+)
+
+var accent Color = Blue
+printf "%T %d\n", accent, accent
+```
+
+```text
+main.Color 2
+```
+
+第一条常量声明需要表达式。括号内的后续声明可以省略表达式，此时沿用前一条表达式，并使用当前位置的 `iota` 值。各成员省略类型标注，由枚举声明提供成员类型。
+
+这个类型及其常量对应以下 Go 声明。
+
+```go
+type Color int
+
+const (
+    Red Color = iota
+    Green
+    Blue
+)
+```
+
+只有一条常量声明时，可以省略括号。也可以在函数内声明枚举，此时类型与常量都属于函数中的局部作用域。
+
+```xgo title="ready.xgo"
+func showReady() {
+    type ReadyState const Ready = true
+    printf "%T %v\n", Ready, Ready
+}
+
+showReady()
+```
+
+```text
+main.ReadyState true
+```
+
+## 底层类型如何确定
+
+编译器根据第一条常量声明的第一个表达式确定枚举的底层类型。表达式是无类型常量时，取其 Go 默认类型。也可以用 `int8(1)` 这样的转换作为首个表达式，选定所需的数值类型。
+
+| 第一个表达式 | 底层类型 |
+| --- | --- |
+| `1` 或 `iota` | `int` |
+| `"debug"` | `string` |
+| `true` | `bool` |
+| `1.5` | `float64` |
+| `'a'` | `rune`（`int32`） |
+| `int8(1)` | `int8` |
+
+后续的无类型常量必须能用推断出的类型表示。有类型的常量表达式会转换成枚举类型。在下例中，`2.0` 可以用 `int8` 表示，`int16(3)` 可以转换为 `SmallNumber`。最后一行省略表达式，所以沿用 `int16(3)`。
+
+```xgo title="small-numbers.xgo"
+type SmallNumber const (
+    First, Second = int8(1), 2.0
+    Third = int16(3)
+    Fourth
+)
+
+printf "%T %d %d %d %d\n", First, First, Second, Third, Fourth
+```
+
+```text
+main.SmallNumber 1 2 3 3
+```
+
+将例中的 `2.0` 改为 `2.5` 或 `128` 会导致编译错误。底层类型由 `iota` 推断为 `int` 时，成员也无法使用无类型字符串常量。
+
+## 字符串、布尔值和位标志
+
+```xgo title="options.xgo"
+type LogLevel const (
+    Debug = "debug"
+    Info = "info"
+    Warn = "warn"
+    Error = "error"
+)
+
+type Toggle const (
+    Off = false
+    On = true
+)
+
+type Permission const (
+    Read = 1 << iota
+    Write
+    Execute
+)
+
+printf "%s %t %d\n", Warn, On, Read | Write
+```
+
+```text
+warn true 3
+```
+
+枚举遵循 Go 的命名类型和常量语义。例如，`10` 能用上文 `Color` 的底层类型表示，所以 `Color(10)` 可以编译。只接受已声明常量的输入场景需要显式检查。参见 [Go 规范的类型转换章节](https://go.dev/ref/spec#Conversions)。
+
+## 共享包级常量名
+
+包级的不同枚举可以声明同名且值相同的整数或字符串常量。XGo 将共享名称暴露为无类型常量，可赋给任意一个枚举类型。其他常量仍采用各自的枚举类型。
+
+```xgo title="shared-none.xgo"
+type Direction const (
+    None = uint8(iota)
+    North
+)
+
+type Priority const (
+    None = iota
+    Low
+)
+
+var direction Direction = None
+var priority Priority = None
+printf "%T %d, %T %d, %T %d\n", direction, direction, priority, priority, None, None
+```
+
+```text
+main.Direction 0, main.Priority 0, int 0
+```
+
+如果只将 `Priority` 的 `None` 改为 `1`，编译器会报告同名常量的值不同。值不同时，以及常量属于其他类别时，请使用不同的名称。函数内部遵循普通声明的作用域规则。

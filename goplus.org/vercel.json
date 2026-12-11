@@ -1,20 +1,18 @@
 {
-  "headers": [
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "routes": [
     {
-      "source": "/_next/static/(.*)",
-      "headers" : [
+      "src": "^/(?:en/|zh-CN/)?(?:docs|blog|changelog)(?:/[^.]*)?(?:\\.(?:md|txt))?$",
+      "caseSensitive": true,
+      "continue": true,
+      "transforms": [
         {
-          "key" : "Cache-Control",
-          "value" : "public,max-age=31536000,immutable"
-        }
-      ]
-    },
-    {
-      "source": "/widgets/loader.js",
-      "headers" : [
-        {
-          "key" : "Cache-Control",
-          "value" : "public,max-age=300"
+          "type": "response.headers",
+          "op": "append",
+          "target": {
+            "key": "Vary"
+          },
+          "args": "Accept"
         }
       ]
     }

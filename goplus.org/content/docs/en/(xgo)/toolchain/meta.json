@@ -1,0 +1,27 @@
+{
+  "title": "Tools and Project Guides",
+  "pages": [
+    "---CLI and editors---",
+    "command-reference",
+    "environment",
+    "playground",
+    "repl",
+    "vscode",
+    "xgolsw",
+    "xgols",
+    "gsh",
+    "---Build and test---",
+    "modules",
+    "pack-project-configuration",
+    "test-package",
+    "code-coverage",
+    "debug-and-profile",
+    "---Style and source tools---",
+    "code-style",
+    "tooling-conventions",
+    "inspect-source",
+    "load-and-check-packages",
+    "embed-tpl",
+    "html-query-cli"
+  ]
+}

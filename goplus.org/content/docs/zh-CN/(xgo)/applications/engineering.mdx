@@ -1,0 +1,34 @@
+---
+title: 在同一个包中让 XGo 和 Go 互相调用
+sidebarTitle: 工程开发
+description: 先了解 XGo 怎样进入已有 Go 工程，再追踪混合包中的两次函数调用，预测修改输入后哪一行输出会改变。
+---
+
+在工程开发中，团队可以用 XGo 增加易读的应用逻辑，同时保留已有的 Go 包和模块。Go 和 XGo 文件可以放在同一个包里，因此新写的 XGo 代码可以调用 Go 辅助函数，Go 代码也可以调用 XGo 函数。这样可以先从一个包的边界引入 XGo，再逐步扩大使用范围，无需重写整个项目。[为什么设计 XGo](/zh-CN/docs/concepts/why-xgo) · [Go 互操作](/zh-CN/docs/interoperability/go)
+
+## 为什么 `mixgo` 适合作为第一个工程示例
+
+`mixgo` 很小，可以当作一张调用图来读，又完整呈现了一个工程协作流程。
+
+- `b.xgo` 提供易读的入口调用和 XGo 函数。
+- `a.go` 提供已有的 Go 函数，并回调 XGo。
+- 两行输出把调用路径显示出来，可以直接核对执行顺序。
+- 只修改一个参数就会改变结果的一部分，能把源码修改和可观察行为联系起来。
+
+本页按四步阅读。先确认两个文件各自负责什么，再跟踪 XGo 到 Go 再回到 XGo 的调用链，接着修改输入并预测输出，最后把同样的边界推广到带测试的混合包。
+
+## 跟踪两个文件之间的调用
+
+使用默认的 Go 后端。上游示例包含 `a.go` 和 `b.xgo`，每个文件各定义了一个供对方调用的函数。也可以按混合编程指南在空模块里创建这两个文件。[上游 Go 源码](https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/mixgo/a.go) · [上游 XGo 源码](https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/mixgo/b.xgo) · [搭建混合包](/zh-CN/docs/interoperability/go)
+
+1. 从 `b.xgo` 末尾的 `p "world"` 读起。这行把字符串传给 Go 函数 `p`。两个文件属于同一个包，所以这里可以调用小写字母开头的 `p`。
+2. 打开 `a.go` 里的 `p`。函数第一行调用 `sayMix()`，执行过程回到 XGo 文件，并打印 `Mix Go and XGo`。
+3. 等 `sayMix` 返回，`p` 继续执行 `fmt.Println("Hello,", a)`。第二行输出是 `Hello, world`。
+
+在模块目录运行 `xgo run .`。程序先调用 Go 函数，但第一行文字来自该函数调用的 XGo 函数。还可以查看示例生成的 Go 源码，入口函数 `main` 中的 `p("world")` 就对应这条调用链的起点。[生成的程序入口](https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/mixgo/xgo_autogen.go)
+
+## 换一个问候对象
+
+把 `b.xgo` 中的 `p "world"` 改成 `p "team"`，再运行这个包。`sayMix` 没有参数，第一行依然是 `Mix Go and XGo`。第二行变为 `Hello, team`，因为 `p` 把收到的参数传给了 `fmt.Println`。
+
+要把这种写法用到自己的库，可以把 Go 辅助函数和 XGo 函数放在同一个具名包里，用测试检查调用者收到的结果。问候语练习用 Go 辅助函数清理姓名两侧的空格，再用导出的 XGo 函数拼出答复。[复用已有 Go 包](/zh-CN/docs/interoperability/go) · [测试混合包](/zh-CN/docs/toolchain/test-package)

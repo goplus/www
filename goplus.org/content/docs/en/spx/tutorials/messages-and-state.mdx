@@ -1,0 +1,28 @@
+---
+title: Pass a message and count a collision
+description: Change a two-sprite conversation in Weather, then change how much a collision adds to the stage monitor in Dragon.
+---
+
+Make one sprite ask a different question, then change a game that awards points when two sprites touch. Use the SPX v4.0.2 checkout and runtime from [your first game](/docs/spx). Run each command from the root of that checkout and close the game window before editing.
+
+## Hand the conversation to another sprite
+
+```sh
+spx run --path tutorial/01-Weather
+```
+
+Kai opens with “Where do you come from?” and Jaime answers “I come from England.” Open `tutorial/01-Weather/Kai.spx`. The `onStart` handler displays the question for two seconds and then calls `broadcast "1"`. Find the matching `onMsg "1"` in `Jaime.spx`. Jaime sends message `"2"` after speaking, which starts Kai’s next question.
+
+Change just the first question to `say "Where is your hometown?", 2` and Jaime’s first answer to `say "My hometown is York.", 2`. Keep both message names and rerun Weather. Check the order of the first two speech bubbles and check that Kai asks the next question. If the conversation stops at the first line, compare the message name in Kai’s broadcast with the name in Jaime’s handler.
+
+## Change the value a monitor displays
+
+```sh
+spx run --path tutorial/02-Dragon
+```
+
+Dragon wanders around the stage. When it touches Shark, the score goes up. In `tutorial/02-Dragon/Dragon.spx`, locate `score++` inside the `touching("Shark")` branch. Change it to `score += 2` and rerun. The monitor starts at zero. After one contact it should show two, then four after another contact.
+
+Open `assets/index.json` in the Dragon project and find the monitor in `zorder`. Its `target` is `"Dragon"` and its `val` is `"getVar:score"`. Changing that monitor’s label would change its caption. Changing the assignment in Dragon’s script changes the value it displays.
+
+Now give the player control. In [build a collision-scoring game](/docs/spx/tutorials/score-game), use the arrow keys to reach a beacon, earn a point, and reset the rover’s position.

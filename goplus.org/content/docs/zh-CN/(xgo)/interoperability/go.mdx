@@ -1,0 +1,203 @@
+---
+title: Go 互操作
+description: 导入 Go 包，并在 Go 与 XGo 文件之间调用函数。
+---
+
+XGo 可以使用 Go 包，也可以在同一个包中混合 Go 文件和 XGo 文件。
+
+## 导入 Go 包
+
+```xgo title="package.xgo"
+import "fmt"
+
+fmt.Println("Hello from Go")
+```
+
+运行 `xgo run package.xgo`。
+
+```text
+Hello from Go
+```
+
+这个程序可以省略 `package main` 和 `func main`。
+
+## 混合 Go 文件和 XGo 文件
+
+创建示例目录并初始化模块。
+
+```bash
+mkdir mixgo
+cd mixgo
+xgo mod init example.com/mixgo
+```
+
+创建 `a.go`，在其中定义名为 `p` 的 Go 函数。
+
+```go title="a.go"
+package main
+
+import "fmt"
+
+func p(a interface{}) {
+    sayMix()
+    fmt.Println("Hello,", a)
+}
+```
+
+在同一个目录中创建 `b.xgo`。
+
+```xgo title="b.xgo"
+func sayMix() {
+    println "Mix Go and XGo"
+}
+
+p "world"
+```
+
+XGo 代码调用 Go 函数 `p`。这个函数又调用了 XGo 文件中定义的 `sayMix`。
+
+运行整个目录。
+
+```bash
+xgo run .
+```
+
+```text
+Mix Go and XGo
+Hello, world
+```
+
+阅读[语言参考](/zh-CN/docs/reference/language)，查找上游规范和专题语法说明。
+
+## 如何在 XGo 项目中复用已有的 Go 包
+
+创建一个库，让 XGo 函数调用 Go 辅助函数。在空目录中开始，使用默认的 Go 编译后端和[安装指南](/zh-CN/docs/getting-started/installation)中的工具链。
+
+```sh
+mkdir greeting
+cd greeting
+xgo mod init example.com/greeting
+```
+
+保存 `names.go`。辅助函数复用了 Go 标准库的 `strings.TrimSpace`。
+
+```go title="names.go" verify="xgo mod tidy && xgo test ."
+package greeting
+
+import "strings"
+
+func cleanName(name string) string {
+    return strings.TrimSpace(name)
+}
+```
+
+在同一目录保存 `greet.xgo`。两个文件声明了同一个包，因此 `Greet` 可以直接调用未导出的 Go 辅助函数。`Greet` 首字母大写，其他包也可以调用它。
+
+```xgo title="greet.xgo" verify="xgo mod tidy && xgo test ."
+package greeting
+
+func Greet(name string) string {
+    name = cleanName(name)
+    return "Hello, ${name}"
+}
+```
+
+整理 XGo 代码引入的依赖，并检查这个包能否编译。
+
+```sh
+xgo mod tidy
+xgo test .
+```
+
+添加测试前，Go 会报告 `[no test files]`。接下来阅读[测试 Go 与 XGo 混合包](/zh-CN/docs/toolchain/test-package)，验证问候语会去掉姓名前后的空格。恢复通过的测试后，回到 `greeting` 目录继续。
+
+## 在 Go 项目中使用生成的包
+
+重新生成 Go 文件，并用 Go 运行库的测试。然后在 `greeting` 旁新建一个独立的 Go 模块，将库的导入路径指向本地目录。
+
+```sh
+xgo go .
+go mod tidy
+go test ./...
+cd ..
+mkdir app
+cd app
+go mod init example.com/app
+go mod edit -require=example.com/greeting@v0.0.0 -replace=example.com/greeting=../greeting
+```
+
+在 `app` 中保存 `main.go`，然后用 Go 构建和运行。
+
+```go title="main.go" verify="go mod tidy && go build . && go run ."
+package main
+
+import (
+    "fmt"
+
+    "example.com/greeting"
+)
+
+func main() {
+    fmt.Println(greeting.Greet("  Ada  "))
+}
+```
+
+```sh
+go mod tidy
+go build .
+go run .
+```
+
+```text
+Hello, Ada
+```
+
+应用构建时会用到库中的 `names.go` 和 `xgo_autogen.go`。这个例子的字符串插值生成了对 `github.com/qiniu/x/stringutil` 的导入，因此构建仍需读取库的模块文件。修改 `greet.xgo` 或 `greet_test.xgo` 后，先在 `greeting` 中重新运行 `xgo go .`，再用 Go 测试。模块管理和库 API 的资料见[为 XGo 项目查阅 Go 文档](/zh-CN/docs/interoperability/go-resources)。
+
+## 嵌入文本文件
+
+要让命令行程序自带帮助文本，可以把文件嵌入包级变量。在新的空目录中开始，示例使用 XGo 提交 `c70869bd`。
+
+```sh
+xgo mod init example.com/embedded-help
+mkdir run
+printf '%s\n' 'Usage: readings FILE' > usage.txt
+```
+
+将 `help.xgo` 和 `usage.txt` 放在同一目录。以 `_` 导入 `embed` 后，即可在本文件中使用这条指令。`fmt.print` 会原样输出字符串，保留文件末尾的换行。
+
+```xgo title="help.xgo" verify="xgo run . && xgo go . && llgo build -o run/help . && (cd run && ./help)"
+import (
+    _ "embed"
+    "fmt"
+)
+
+//go:embed usage.txt
+var usage string
+
+fmt.print usage
+```
+
+在模块根目录运行整个包。
+
+```sh
+xgo run .
+```
+
+```text
+Usage: readings FILE
+```
+
+使用 LLGo `v1.0.10` 构建同一程序时，先按安装环境配置本机工具链和链接参数。`xgo go .` 会把指令保留在 `xgo_autogen.go` 的变量声明上。LLGo 编译这个包时会读取资源文件。[本机链接配置](/zh-CN/docs/llgo/build-test-debug/toolchain/embed-files#构建后切换目录运行)
+
+```sh
+xgo go .
+llgo build -o run/help .
+(cd run && ./help)
+```
+
+```text
+Usage: readings FILE
+```
+
+`run/` 中只有可执行文件。需要在一个包中嵌入多个资源时，请参阅[将文件嵌入 LLGo 可执行文件](/zh-CN/docs/llgo/build-test-debug/toolchain/embed-files)。

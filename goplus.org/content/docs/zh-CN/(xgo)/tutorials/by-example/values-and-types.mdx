@@ -1,0 +1,40 @@
+---
+title: "值、变量和类型"
+description: "用字面量与常量完成计算，练习声明、赋值和交换。"
+---
+
+计算送货总量，交换两个标记的值。 把每个示例分别保存为代码块标注的文件名，然后运行 `xgo run filename.xgo`，把命令中的文件名换成实际保存的文件名。
+
+如果你是第一次用 XGo 编程，可以先运行 [Hello World](/zh-CN/docs/getting-started/hello-world)。
+
+## 值、常量和类型
+
+用具名常量计算送货总量。程序将两个整数值相乘得到总量。用 `:=` 声明的变量根据初始值确定类型。
+
+```xgo title="values.xgo" playground
+const perBox = 6
+boxes := 4
+echo boxes * perBox
+printf "%T %T %T\n", boxes, "boxes", true
+```
+
+```text
+24
+int string bool
+```
+
+## 变量和赋值
+
+声明两个变量，然后交换它们的值。先对右侧两个值求值，再执行赋值。
+
+```xgo title="assignment.xgo" playground
+left, right := "east", "west"
+left, right = right, left
+echo left, right
+```
+
+```text
+west east
+```
+
+继续[比较数字和格式化字符串](/zh-CN/docs/tutorials/by-example/numbers-and-strings)。

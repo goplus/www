@@ -1,0 +1,70 @@
+---
+title: 用命令行创建并运行 SPX 项目
+description: 初始化 SPX 项目，在无窗口模式下运行舞台脚本，并为桌面、Web 或导出任务选择合适的命令。
+---
+
+创建一个 SPX `v4.0.2` 项目，并确认舞台脚本可以运行。先安装对应版本的 `spx` 命令和运行时。见 [SPX 第一个游戏](/zh-CN/docs/spx)。
+
+## 初始化项目
+
+在存放项目的目录中，使用 `--path` 指定一个新的子目录。
+
+```sh
+spx init --path ./stage-demo
+```
+
+```files
+stage-demo/
+├── assets/
+│   └── index.json
+├── go.mod
+└── main.spx
+```
+
+生成的项目包含舞台脚本 `main.spx`、定义 480 × 360 舞台的 `assets/index.json`，以及包含 `github.com/goplus/spx/v4` 依赖的 `go.mod`。该依赖带有 `//xgo:class` 注解。4.0.2 通过 `--path` 读取目标目录。如果只把目录作为位置参数传入，它会在当前目录写入项目文件。可检查目标目录中是否有 `go.mod` 来确认写入位置。
+
+## 检查舞台脚本
+
+使用无窗口模式运行刚建立的项目。
+
+```sh
+spx run --path ./stage-demo --headless
+```
+
+舞台的 `onStart` 处理函数会在终端打印两行文字。
+
+```text
+Hello, SPX!
+Project started successfully!
+```
+
+按 Ctrl+C 结束运行。修改 `stage-demo/main.spx` 中任意一条消息，再运行一次即可看到改动。省略 `--headless` 会打开游戏窗口。
+
+## 按任务选择命令
+
+| 命令 | 用途 |
+| --- | --- |
+| `spx run --path ./stage-demo` | 用匹配的运行时解释执行项目。 |
+| `spx build --path ./stage-demo` | 构建宿主平台的动态库。 |
+| `spx runnative --path ./stage-demo` | 构建原生项目并使用桌面运行时启动。 |
+| `spx rune --path ./stage-demo` | 用编辑器运行时启动项目，并在需要时导入资源。 |
+| `spx runweb --path ./stage-demo` | 用标准 Web 运行时打包项目并启动服务。 |
+| `spx runwebworker --path ./stage-demo` | 用 Web Worker 运行时打包项目并启动服务。 |
+| `spx stopweb --path ./stage-demo` | 停止项目的 Web 服务。 |
+| `spx export --path ./stage-demo` | 用匹配的导出模板打包桌面项目。 |
+
+在 SPX 仓库中，运行 `make setup-web MODE=normal` 为 `runweb` 准备 Web 资源，或运行 `make setup-web MODE=worker` 为 `runwebworker` 准备资源。使用 `spx exportweb` 或 `spx exportwebworker` 导出时，也要选择与准备资源时对应的模式。
+
+运行 `spx help` 查看完整命令和参数列表。这个版本中，保留的 `runm` 和 `exportbot` 命令会报错退出。对 SPX 仓库自带的教程，可用 `make list-demos` 查看编号，再用 `make run DEMO_INDEX=2` 以解释模式运行 Hello。
+
+## 查找导出产物并排错
+
+| 目标 | 准备好运行时后怎么做 |
+| --- | --- |
+| 桌面 | 安装与宿主平台匹配的 Godot 导出模板，运行 `spx export --path ./stage-demo`。在 `stage-demo/project/.builds/pc/` 中查看平台程序包。 |
+| 标准 Web | 使用 normal 模式资源运行 `spx exportweb --path ./stage-demo`。生成的 `stage-demo/project/.builds/web/` 中包括 `index.html` 和 `game.zip`。用 `runweb` 启动本地预览。 |
+| Web Worker | 使用 worker 模式资源运行 `spx exportwebworker --path ./stage-demo`。如果浏览器无法启动多线程运行时，检查 `crossOriginIsolated` 和 `SharedArrayBuffer` 是否可用。 |
+| Android 或 iOS | `exportapk` 需要 Android SDK、NDK 和 JDK。`exportios` 需要 Apple 工具链和签名配置。两者都需要匹配的引擎模板。 |
+| 微信小游戏或小程序 | 先准备对应的 `minigame` 或 `miniprogram` 模式，再使用 `exportminigame` 或 `exportminiprogram`。 |
+
+找不到本机引擎时，在该发行版的源码根目录运行 `make doctor`，把识别出的运行时版本与 `spx version` 对照。Web 导出提示 `web dir file not found` 时，查看错误中的目录名，用 `make setup-web` 准备相应模式。如果打包成功、本地预览服务却无法启动，检查系统是否安装了服务所需的 Python。给出错的 SPX 命令加上 `-v` 可以看到调用的工具和输出路径。[运行上游导出测试](/zh-CN/docs/spx/contributing)

@@ -1,0 +1,132 @@
+---
+title: LLGo 互操作
+sidebarTitle: 从 XGo 使用 LLGo
+description: 通过 LLGo 从 XGo 调用 C、C++ 和 Python 库。
+---
+
+用 LLGo 编译 XGo 程序，可以调用 C 函数、构造 C++ 字符串，或运行 Python 代码。XGo 先生成 Go 源码，LLGo 再编译并链接原生库。开始前请安装两套工具链。[安装 XGo](/zh-CN/docs/getting-started/installation) · [安装 LLGo](/zh-CN/docs/llgo/getting-started/installation)
+
+## 选择 LLGo
+
+在空目录中初始化 XGo 模块，并写入 LLGo 编译器注解。
+
+```sh
+xgo mod init -llgo example.com/native
+go mod download github.com/goplus/lib
+```
+
+使用 Go 1.27 构建 XGo 提交 `c70869bd`，并使用该提交的 XGo 源码目录时，第一条命令生成如下 `go.mod`。第二条命令将绑定模块的校验和写入 `go.sum`，供 LLGo 在编译示例时加载依赖。
+
+```text
+module example.com/native
+
+go 1.27 // llgo 1.0
+
+require github.com/goplus/lib v0.7.2
+```
+
+`go` 指令的语言版本取自构建 `xgo` 可执行文件的 Go 工具链。该 XGo 版本固定写入 `// llgo 1.0`，并从 `$XGOROOT/go.mod` 读取绑定库版本。如果找不到这条依赖，就使用 `v0.7.0`。运行 `llgo version` 可以查看实际使用的编译器版本。
+
+## 生成并运行 Go 包
+
+选择下面任意一个程序，按代码块标注的文件名保存到模块目录。在该目录运行以下两条命令，先生成 Go 包，再用 LLGo 编译并运行。
+
+```sh
+xgo go .
+llgo run .
+```
+
+在 LLGo v1.0.10 上，上游 C 示例中的 `XGO_GOCMD=llgo xgo run .` 会报错 `unsupported LLGo linker options`。分两步执行可以避免向 LLGo 传入 XGo 的链接器参数。
+
+## 调用 C
+
+导入 `c` 包。当 API 需要以空字符结尾的 C 字符串时，使用 C 字符串字面量。
+
+```xgo title="hello.xgo" verify="xgo go . && llgo run ."
+import "c"
+
+c.printf c"Hello world\n"
+```
+
+```text
+Hello world
+```
+
+分别写入标准输出和标准错误的用法见 [C 标准流示例](/zh-CN/docs/llgo/bindings-and-examples/examples#c-标准流)。
+
+## 调用 C++ 库
+
+`cpp/std` 绑定构造一个 C++ `std::string`。`str` 方法把它的内容作为 Go 字符串交给 `println`。运行此例需要 C++ 编译器和 C++ 标准库。
+
+```xgo title="cpphello.xgo" verify="xgo go . && llgo run ."
+import "cpp/std"
+
+println std.str("Hello world").str
+```
+
+```text
+Hello world
+```
+
+## 调用 Python
+
+安装与解释器匹配的 CPython 开发库。`py/std` 绑定提供 Python 内置函数，包括 `print`。`py` 前缀用于创建 Python 字符串字面量。[配置 LLGo 使用的 CPython](/zh-CN/docs/llgo/tutorials/python)
+
+```xgo title="hello.xgo" verify="xgo go . && llgo run ."
+import "py/std"
+
+std.print py"Hello world"
+```
+
+```text
+Hello world
+```
+
+Python 数字、列表和内置函数的用法见 [Python 示例](/zh-CN/docs/llgo/bindings-and-examples/examples#调用-python-的-print)。
+
+## 处理 Python 数据
+
+将嵌套的 Python 列表传给 `torch.tensor`，可以创建二维张量。这个示例在 Intel macOS 上使用 CPython 3.12.14、PyTorch 2.2.2 和 NumPy 1.26.4 验证。激活已安装这些包的虚拟环境，将基础解释器的 `lib/pkgconfig` 目录加入 `PKG_CONFIG_PATH`，并确认 `pkg-config --modversion python3-embed` 输出 `3.12`。再将虚拟环境的包路径传给嵌入式解释器。[Python 虚拟环境配置](/zh-CN/docs/llgo/tutorials/python#从虚拟环境加载-numpy)
+
+```sh
+python -c 'import torch; print(torch.__version__)'
+export PYTHONPATH="$(python -c 'import os, sys; print(os.pathsep.join(sys.path))')"
+```
+
+```xgo title="tensor.xgo" verify="xgo go . && LLGO_BUILD_CACHE=off llgo run ."
+import (
+    "py"
+    "py/std"
+    "py/torch"
+)
+
+data := py.list(
+    py.list(1.0, 2.0),
+    py.list(3.0, 4.0),
+)
+x := torch.tensor(data)
+std.print(x)
+```
+
+```text
+tensor([[1., 2.],
+        [3., 4.]])
+```
+
+如果之前用另一套 CPython 构建过程序，LLGo v1.0.10 可能会复用包缓存中旧版库的链接参数。在模块目录中运行以下命令，让 LLGo 在本次构建时重新查找库。
+
+```sh
+xgo go .
+LLGO_BUILD_CACHE=off llgo run .
+```
+
+## 完整应用示例
+
+以下示例使用相同的生成和构建命令。
+
+- 通过 `c/raylib` 打开程序窗口并绘图。[Raylib 示例](/zh-CN/docs/llgo/bindings-and-examples/examples#打开原生-raylib-窗口)
+- 使用 `c/sqlite` 操作数据库。[SQLite 示例](/zh-CN/docs/llgo/bindings-and-examples/examples#执行-sqlite-查询)
+- 通过 Python 计算算术平均值。[Statistics 示例](/zh-CN/docs/llgo/bindings-and-examples/examples#调用-python-的-statistics)
+
+运行 LLGo 示例前，请安装工具链与示例所需的原生或 Python 库。支持的平台与环境配置见 [LLGo 项目文档](/zh-CN/docs/llgo)。
+

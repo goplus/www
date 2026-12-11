@@ -1,0 +1,264 @@
+---
+title: Domain text literals
+description: Parse inline data and regular expressions, pass arguments to a domain adapter, and handle errors.
+---
+
+A domain text literal passes embedded text to a package that can parse or otherwise process it. Put the identifier immediately before the opening backtick. The backtick body is raw text, so a backslash in a regular expression reaches the adapter without an extra escape.
+
+## Built-in formats
+
+Run each self-contained example with `xgo run` followed by its filename.
+
+### Text Processing Language (TPL)
+
+TPL describes text with grammar rules. XGo checks the grammar syntax while parsing the source. It generates a call to `tpl.NewEx` with the source location and any result-rewriting callbacks. The first `!` unwraps the constructor result and the second unwraps the input parse result. `tpl.dump` prints the resulting structure. [TPL reference](/docs/reference/tpl)
+
+```xgo title="parse-expression.xgo"
+import "xgo/tpl"
+
+grammar := tpl`
+expr = term % ("+" | "-")
+term = INT % ("*" | "/")
+`!
+
+result := grammar.parseExpr("10+5*2", nil)!
+tpl.dump result
+```
+
+```text
+[
+  10
+  [
+    [
+      +
+      [
+        5
+        [
+          [* 2]
+        ]
+      ]
+    ]
+  ]
+]
+```
+
+### JSON
+
+The `json` adapter decodes a JSON value at runtime. In this example, the result is an object and `config.port` reads its `port` field.
+
+```xgo title="read-json.xgo"
+config := json`{
+    "server": "localhost",
+    "port": 8080,
+    "features": ["auth", "logging"]
+}`!
+echo config.port
+```
+
+```text
+8080
+```
+
+To practice filtering and reading multiple fields, follow [Find sensor readings that need checking](/docs/examples/data-and-text#find-sensor-readings-that-need-checking).
+
+### XML
+
+The `xml` adapter returns an `*xml.Node`. Use a DQL descendant selector to find `port` and read its text. [DQL reference](/docs/reference/dql)
+
+```xgo title="read-xml.xgo"
+doc := xml`
+<configuration>
+    <database>
+        <host>localhost</host>
+        <port>5432</port>
+    </database>
+</configuration>
+`!
+echo doc.Name.Local
+echo doc.**.port._text
+```
+
+```text
+configuration
+5432
+```
+
+### CSV
+
+The `csv` adapter reads all records using Go's `encoding/csv`. The header is the first record. Give `records` the explicit type `[][]string` to access rows and columns by index.
+
+```xgo title="read-csv.xgo"
+var records [][]string = csv`
+name,age,city
+Alice,30,NYC
+Bob,25,SF
+`!
+echo records[1][0], records[1][2]
+```
+
+```text
+Alice NYC
+```
+
+### HTML
+
+With no import named `html`, an `html` literal uses XGo's HTML adapter and returns an `*html.Node` and an error.
+
+```xgo title="parse-html.xgo"
+page := html`
+<html>
+    <body>
+        <h1>Welcome</h1>
+        <p>Domain-specific literals in action</p>
+    </body>
+</html>
+`!
+printf "%T\n", page
+```
+
+```text
+*html.Node
+```
+
+### YAML
+
+The `yaml` adapter decodes a YAML value. Its constructor accepts optional decoder options from `github.com/goccy/go-yaml`.
+
+```xgo title="read-yaml.xgo"
+settings := yaml`
+name: XGo
+port: 8080
+`!
+echo settings.name
+```
+
+```text
+XGo
+```
+
+### Regular expressions
+
+`regexp` uses Go's `regexp.Compile`. `regexposix` uses `regexp.CompilePOSIX`, which accepts POSIX extended regular expressions and selects the longest match at the earliest matching position. In the last line, both matches begin at the first character of `ab`. `regexp` selects the first matching alternative, `a`, and `regexposix` selects `ab`.
+
+```xgo title="match-regex.xgo"
+pattern := regexp`^[a-z]+\[[0-9]+\]$`!
+if pattern.matchString("item[42]") {
+    echo "Match found"
+}
+posixPattern := regexposix`[[:alpha:]]+`!
+echo posixPattern.findString("XGo 42")
+
+first := regexp`a|ab`!
+longest := regexposix`a|ab`!
+echo first.findString("ab"), longest.findString("ab")
+```
+
+```text
+Match found
+XGo
+a ab
+```
+
+### Source code and paths
+
+`golang` and `xgo` parse source text into files that you can query through the abstract syntax tree, the parser's tree representation of source code. `fs` accepts a directory path and returns a DQL node set directly. [Query source code and paths](/docs/reference/dql#query-examples)
+
+```xgo title="parse-source.xgo"
+goFile := golang`package sample
+var Count = 1
+`!
+xgoFile := xgo`package sample
+var Count = 2
+`!
+root := fs`.`
+printf "%T %T %T\n", goFile, xgoFile, root
+```
+
+```text
+*golang.File *xgo.File fs.NodeSet
+```
+
+## Adapter selection and arguments
+
+XGo first looks for an import with the name used before the backtick, including an import alias. If no import matches, it uses the corresponding built-in adapter when available. For example, a bare `json` tag calls `github.com/goplus/xgo/encoding/json.New`. An import named `json` selects that imported package, which must supply its own `New`.
+
+For an ordinary adapter, the first argument to `New` is the raw text. To supply additional arguments, put `>` followed by a space and a comma-separated list of XGo expressions on the opening line. Put the body on the following lines. XGo passes the body first, followed by those expressions in order. The `tpl` tag has its own grammar syntax inside the backticks.
+
+## Creating custom formats
+
+To add an adapter, create a package with an exported `New` function. This example trims a SQL statement for display and adds a label. In an empty directory, initialize a module and create a package directory.
+
+```sh
+xgo mod init example.com/domain-text
+mkdir sqltext
+```
+
+Save this file as `sqltext/query.go`.
+
+```go title="sqltext/query.go" verify="xgo run ."
+package sqltext
+
+import (
+    "errors"
+    "strings"
+)
+
+func New(raw string, group string, name string) (string, error) {
+    query := strings.TrimSpace(raw)
+    if query == "" {
+        return "", errors.New("empty query")
+    }
+    return group + "/" + name + "\n" + query, nil
+}
+```
+
+Save `main.xgo` beside `go.mod`. The compiler generates a call to `query.New` with the SQL text, the value of `group`, and `"active"`. The expressions supply arguments to the adapter. Characters such as `${name}` in the body are passed as raw text.
+
+```xgo title="main.xgo" verify="xgo run ."
+import query "example.com/domain-text/sqltext"
+
+group := "reports"
+statement, err := query`> group, "active"
+SELECT id, name, email
+FROM users
+WHERE active = true
+`
+if err != nil {
+    panic(err)
+}
+echo statement
+```
+
+Run the program from the module directory.
+
+```sh
+xgo run .
+```
+
+```text
+reports/active
+SELECT id, name, email
+FROM users
+WHERE active = true
+```
+
+## Error handling
+
+The adapter's signature determines the number and types of the results. When it returns a final `error` value, receive the error explicitly or use `!` to panic on a non-nil error. The `json` and `csv` adapters parse their text and return errors when the program runs.
+
+```xgo title="invalid-json.xgo"
+_, err := json`{"invalid": }`
+echo err != nil
+```
+
+```text
+true
+```
+
+To observe the panic, save the following in a separate file and run `xgo run panic-json.xgo`. The command exits unsuccessfully and the diagnostic starts with `panic: invalid character '}' looking for beginning of value`.
+
+```xgo title="panic-json.xgo" verify="xgo run panic-json.xgo"
+_ = json`{"invalid": }`!
+```
+
+See [Handle errors](/docs/tutorials/error-handling) for alternatives such as returning an error from the surrounding function.

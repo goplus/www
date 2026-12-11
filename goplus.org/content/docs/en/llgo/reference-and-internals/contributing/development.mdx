@@ -1,0 +1,52 @@
+---
+title: Build LLGo from source
+description: Set up a pinned development environment and run a compiler built from the checkout.
+---
+
+Build the compiler from the LLGo v1.0.10 source tree. This uses Go 1.27.0 and LLVM 22. The root module's Go requirement applies to building LLGo itself. LLGo's user-package compatibility checks also exercise older Go releases.
+
+```sh
+git clone --branch v1.0.10 https://github.com/xgo-dev/llgo.git
+cd llgo
+```
+
+On the LLGo development branch, use the locked Pixi environment. The mise commands below apply to the v1.0.10 release checkout.
+
+## Enter the development environment
+
+Use the checkout's locked mise or Pixi configuration. Add Xcode Command Line Tools on macOS, or the Visual Studio C++ Build Tools with a Windows SDK and x86-64 C++ tools on Windows.
+
+With mise 2026.10.7 or newer, run these commands from the root.
+
+```sh
+mise -C dev trust
+mise -C dev install --locked
+mise -C dev en
+```
+
+Or use Pixi 0.81.0 or newer.
+
+```sh
+cd dev
+pixi shell --locked
+```
+
+Either shell starts in `dev/`. Both configurations install the pinned Go and LLVM toolchain and native dependencies. They supply `GOFLAGS=-tags=byollvm` to select the environment's LLVM. Retain `byollvm` if you override the tag list.
+
+If you manage the tools yourself, install Go 1.27.0, LLVM/Clang/LLD 22, `pkg-config` 0.29 or later, BDWGC 8.2 or later, libffi, OpenSSL 3, and zlib 1.2 or later. Make the headers, libraries, and `.pc` files available to the native compiler. On macOS use a macOS SDK older than 27. Set `SDKROOT` if you need to select it explicitly. Debugger tests also need LLDB. Some demos use SQLite, cJSON, libuv, or CPython 3.12 or later.
+
+## Build and run the compiler
+
+Run the following commands from the repository root. If you opened a mise or Pixi shell in `dev/`, run `cd ..` first.
+
+```sh
+go run ./cmd/llgo version
+go build -o llgo ./cmd/llgo
+LLGO_ROOT="$PWD" ./llgo run ./_demo/c/hello
+```
+
+The first command prints the compiler identity. The last compiles and runs the checkout's C hello-world demo through the newly built compiler. `LLGO_ROOT` selects this checkout's target profiles and runtime. In PowerShell, use `go build -o llgo.exe ./cmd/llgo`, set `$env:LLGO_ROOT = (Get-Location).Path`, and invoke `.\llgo.exe run ./_demo/c/hello`.
+
+In an unlocked shell, repeated Bash work can use `./dev/llgo.sh version` or pass another LLGo command to that wrapper. That script supplies `-tags=dev`, which overrides the locked shell's `GOFLAGS=-tags=byollvm`. When you need the pinned LLVM configuration, use the already-built checkout binary or `go run ./cmd/llgo version` inside the locked mise or Pixi shell. The wrapper locates the checkout, builds its CLI, sets `LLGO_ROOT`, and invokes the command from your working directory. To exercise the configured compiler and native dependencies together, run `bash dev/check_devenv.sh` or, on PowerShell, `.\dev\check_devenv.ps1`.
+
+If your fix changes behavior, add a regression test that covers the change. Open a focused pull request from your fork against `xgo-dev/llgo:main`. [Choose checks for your change](/docs/llgo/reference-and-internals/contributing/validation)

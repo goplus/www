@@ -1,0 +1,21 @@
+---
+title: Python support
+description: Choose a Python binding and set up the CPython environment for an LLGo program.
+---
+
+An LLGo executable can embed CPython and call Python modules in the same process. Upstream labels Python library support a technical preview. The tutorials here use LLGo `v1.0.10`.
+
+| I want to | Start here | Expected result |
+| --- | --- | --- |
+| Call a Python standard-library function | [Call Python from Go](/docs/llgo/tutorials/python#call-pythons-standard-library) | Call Python's `math.sqrt` and print the result. |
+| Pass a list and manage Python references | [Use goplus/lib](/docs/llgo/bindings-and-examples/ecosystem/lib) | Compute the mean of three numbers and release the owned Python references. |
+| Use a third-party module | [Add NumPy from a virtual environment](/docs/llgo/tutorials/python#add-numpy-from-a-virtual-environment) | Make NumPy visible to the embedded interpreter and add two matrices. |
+| Call the CPython C API directly | [Find and use LLAR Hub bindings](/docs/llgo/bindings-and-examples/ecosystem/llarhub) | Identify the `github.com/llarhub/py` binding and its CPython linker inputs. |
+
+## Keep the interpreter and modules aligned
+
+Use CPython 3.12 or newer with a matching embeddable library. Compare the interpreter version with the version of `python3-embed` reported by `pkg-config`. A module such as NumPy needs both the Go wrapper and a Python installation visible to the embedded interpreter. Check the linker inputs if the build cannot find Python. If the program starts and reports `ModuleNotFoundError`, check the embedded interpreter's search path. [Python setup and troubleshooting](/docs/llgo/tutorials/python)
+
+## Generate a binding
+
+The `llpyg` generator reads Python module information with `pydump` and uses `pysigfetch` for signatures it could not find. Review the generated declarations and test the calls you need with the intended Python package version. The generated code uses `github.com/goplus/lib/py` for Python objects. [Python linkname rules](/docs/llgo/reference-and-internals/reference/linknames)

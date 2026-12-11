@@ -1,0 +1,81 @@
+---
+title: "Branches and loops"
+description: "Choose a switch branch and compare traditional Go loops with XGo iteration."
+---
+
+Choose a shipping fee and visit the items you need to pack. Save each example in the file named above its code block. Run it with `xgo run filename.xgo`, substituting the actual filename.
+
+The [control-flow lesson](/docs/tutorials/control-flow) covers `if`, `else`, `continue`, and `break`.
+
+## Switch on a value
+
+Use `switch` to choose a shipping fee. A case can list multiple matching values. Execution leaves the switch at the end of the matching case unless you explicitly use `fallthrough`.
+
+```xgo title="shipping.xgo" playground
+zone := "nearby"
+switch zone {
+case "local", "nearby":
+    echo 4
+case "remote":
+    echo 9
+default:
+    echo "unknown zone"
+}
+```
+
+```text
+4
+```
+
+## Loop forms
+
+Use a three-part `for` loop for a fixed number of steps and a condition-only loop for a countdown. The Go `range` form and XGo `in` form can both visit a slice. Use `for value in items` when you only need each value. In Go-style `for index := range items`, the single variable holds the index.
+
+```xgo title="loop-forms.xgo" playground
+total := 0
+for i := 1; i <= 3; i++ {
+    total += i
+}
+echo total
+
+remaining := 2
+for remaining > 0 {
+    echo remaining
+    remaining--
+}
+
+items := ["label", "tape"]
+for index, item := range items {
+    echo index, item
+}
+for item in items {
+    echo item
+}
+```
+
+```text
+6
+2
+1
+0 label
+1 tape
+label
+tape
+```
+
+### Filter a numeric range
+
+Generate odd numbers in the half-open range from 1 to 8, then print the ones greater than 3. In `1:8:2`, the last number is the step and the end is excluded.
+
+```xgo title="range-filter.xgo"
+for number in 1:8:2 if number > 3 {
+    echo number
+}
+```
+
+```text
+5
+7
+```
+
+[Work with collections and pointers](/docs/tutorials/by-example/collections-and-pointers).

@@ -1,0 +1,94 @@
+---
+title: Calculate with large integers and exact fractions
+sidebarTitle: "06 Calculate with large integers and exact fractions"
+description: Use the r suffix, bigint, and bigrat for exact integer and rational arithmetic in XGo.
+---
+
+Calculate an integer larger than a 64-bit value and add two fractions without rounding. Save each program in the file shown and run it with XGo.
+
+## Increment a large integer
+
+A literal such as `1r` defaults to `bigint`, an arbitrary-precision integer. Shift it left by 80 bits and add one.
+
+```xgo title="big-count.xgo"
+count := 1r << 80
+echo count
+echo count + 1
+```
+
+Run `xgo run big-count.xgo`.
+
+```text
+1208925819614629174706176
+1208925819614629174706177
+```
+
+The first value is 2 to the power of 80. Both lines preserve the exact integer.
+
+## Add fractions and control division
+
+A literal such as `1/3r` is a rational constant. You can also convert an integer to `bigrat` explicitly to perform rational division.
+
+```xgo title="fractions.xgo"
+total := 1/3r + 1/6r
+whole := 1r
+echo total
+echo whole / 3
+echo bigrat(whole) / 3
+```
+
+Run `xgo run fractions.xgo`.
+
+```text
+1/2
+0
+1/3
+```
+
+The second line comes from integer division. Converting `whole` before division produces the exact rational value on the third line.
+
+## Compare 128-bit and arbitrary-precision integers
+
+Save this program as `int128.xgo`. Use `int128` for a signed 128-bit integer and `uint128` for an unsigned 128-bit integer.
+
+```xgo title="int128.xgo"
+var count int128 = 1 << 80
+var maxCount int128 = (1 << 127) - 1
+var allBits uint128 = (1 << 128) - 1
+echo count
+echo maxCount
+echo allBits
+```
+
+Run `xgo run int128.xgo`.
+
+```text
+1208925819614629174706176
+170141183460469231731687303715884105727
+340282366920938463463374607431768211455
+```
+
+The last two lines show the largest value for each type. Change the first initializer to `1 << 127` and run again. The compiler rejects the assignment because the constant exceeds the range of `int128`. For counts beyond a fixed range, use `bigint` as in the first example.
+
+## Count true readings
+
+Save the following program as `bool-number.xgo`. The conversion `int(report)` yields `0` for `false` and `1` for `true`. Adding the converted values counts how many readings are true.
+
+```xgo title="bool-number.xgo"
+reports := [true, false, true]
+count := 0
+for report in reports {
+    count += int(report)
+}
+echo int(false), int(true)
+echo count
+```
+
+Run `xgo run bool-number.xgo`.
+
+```text
+0 1
+2
+```
+
+Continue with [Model readings with structs and methods](/docs/tutorials/structs-and-methods).

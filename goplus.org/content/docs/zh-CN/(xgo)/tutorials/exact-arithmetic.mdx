@@ -1,0 +1,94 @@
+---
+title: 计算大整数和精确分数
+sidebarTitle: "06 计算大整数和精确分数"
+description: 用 r 后缀、bigint 和 bigrat 进行精确的整数和有理数运算。
+---
+
+计算一个超出 64 位整数范围的值，再精确地相加两个分数。将下面的程序分别保存为对应的文件，用 XGo 运行。
+
+## 给大整数加一
+
+`1r` 这样的字面量默认具有 `bigint` 类型，表示任意精度整数。将它左移 80 位，再加一。
+
+```xgo title="big-count.xgo"
+count := 1r << 80
+echo count
+echo count + 1
+```
+
+运行 `xgo run big-count.xgo`。
+
+```text
+1208925819614629174706176
+1208925819614629174706177
+```
+
+第一行是 2 的 80 次幂。两行都保留了精确的整数值。
+
+## 相加分数并控制除法结果
+
+`1/3r` 这样的字面量是有理数常量。也可以先将整数显式转换为 `bigrat` 再做除法。
+
+```xgo title="fractions.xgo"
+total := 1/3r + 1/6r
+whole := 1r
+echo total
+echo whole / 3
+echo bigrat(whole) / 3
+```
+
+运行 `xgo run fractions.xgo`。
+
+```text
+1/2
+0
+1/3
+```
+
+第二行是整数除法的结果。在除法前转换 `whole` 的类型，就得到第三行的精确分数。
+
+## 比较 128 位整数与任意精度整数
+
+将下面的程序保存为 `int128.xgo`。用 `int128` 表示有符号 128 位整数，用 `uint128` 表示无符号 128 位整数。
+
+```xgo title="int128.xgo"
+var count int128 = 1 << 80
+var maxCount int128 = (1 << 127) - 1
+var allBits uint128 = (1 << 128) - 1
+echo count
+echo maxCount
+echo allBits
+```
+
+运行 `xgo run int128.xgo`。
+
+```text
+1208925819614629174706176
+170141183460469231731687303715884105727
+340282366920938463463374607431768211455
+```
+
+最后两行分别显示这两种类型的最大值。将第一个初始值改成 `1 << 127` 后再运行。编译器会拒绝赋值，因为这个常量超出了 `int128` 的范围。要处理超出固定范围的计数，可以采用第一个示例中的 `bigint`。
+
+## 统计值为 true 的测量项
+
+将下面的程序保存为 `bool-number.xgo`。转换 `int(report)` 时，`false` 得到 `0`，`true` 得到 `1`。把转换结果相加，就可以统计有多少项为真。
+
+```xgo title="bool-number.xgo"
+reports := [true, false, true]
+count := 0
+for report in reports {
+    count += int(report)
+}
+echo int(false), int(true)
+echo count
+```
+
+运行 `xgo run bool-number.xgo`。
+
+```text
+0 1
+2
+```
+
+下一课学习[用结构体和方法表示测量值](/zh-CN/docs/tutorials/structs-and-methods)。

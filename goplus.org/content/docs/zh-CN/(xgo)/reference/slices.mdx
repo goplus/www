@@ -1,0 +1,829 @@
+---
+title: 切片类型
+description: XGo 上游参考文档中的切片类型。
+---
+
+切片（`slice`，也称 `list`）是底层数组中一段元素的视图，长度可变。它是 XGo 中最常用的数据结构之一，适合高效地处理元素序列。
+
+**术语**：在 XGo 中，`slice` 与 `list` 表示同一数据结构。“切片”沿用 Go 的术语，“列表”与 Python 的命名习惯一致。
+
+## 认识切片
+
+切片由三部分构成。
+
+1. **指针**：指向该切片在底层数组中的第一个元素。
+2. **长度**：切片当前包含的元素数。
+3. **容量**：从切片起点到底层数组末尾的元素数。
+
+数组大小固定，而切片可以动态增长或缩短，适用于大多数集合操作。
+
+## 创建切片
+
+可以使用切片字面量直接填入初始数据，可以用 `make` 指定类型和容量，也可以从已有数组或切片截取一段。
+
+### 切片字面量
+
+在 XGo 中可以用方括号 `[]` 创建切片。
+
+```xgo
+a := [1, 2, 3]    // []int
+b := [1, 2, 3.4]  // []float64
+c := ["Hi"]       // []string
+d := ["Hi", 10]   // []any - mixed types
+e := []           // []any - empty slice
+```
+#### 自动类型推断
+
+使用 `:=` 且未显式指定类型时，XGo 根据字面量中的值推断完整的切片类型 `[]ElementType`。
+
+**类型推断规则**
+
+1. **相同类型**：所有元素类型相同时，使用该类型。
+2. **混合类型**：元素类型不兼容时，推断为 `any`。
+3. **空切片** `[]`：默认推断为 `[]any`，可容纳不同类型的值。
+
+也可以显式指定切片类型来覆盖默认推断。
+
+```xgo
+// Explicit type declaration
+var a []float64 = [1, 2, 3]     // Values converted to float64
+var c []any = ["x", 1, true]    // Explicit any type
+```
+显式声明类型时，字面量中的值需要转换为声明的元素类型。
+
+### 使用 `make` 创建切片
+
+需要空切片或希望预留容量以减少内存分配时，可以使用 `make`。
+
+#### `make` 的基本语法
+
+```xgo
+// Create slice with specified length (initialized to zero values)
+s1 := make([]int, 5)        // [0, 0, 0, 0, 0]
+s2 := make([]string, 3)     // ["", "", ""]
+
+// Access and modify
+s1[0] = 100
+s1[2] = 300
+echo s1  // Output: [100 0 300 0 0]
+```
+#### 预留容量
+
+可以同时指定长度与容量，以减少后续分配。
+
+```xgo
+// Create slice with length 0 and capacity 100
+s := make([]int, 0, 100)
+
+// This doesn't limit the slice size, but helps reduce allocations
+for i := 0; i < 150; i++ {
+    s <- i
+}
+
+echo len(s)  // Output: 150
+echo cap(s)  // Output: likely > 150
+```
+容量提示不会限制切片最终可以容纳的元素数。预先知道大致数量时，运行时可以据此更有效地分配内存。
+
+#### 选择 `make` 或字面量
+
+**使用切片字面量**（`[]`）的场景：
+- 已有初始数据。
+- 希望编译器自动推断类型。
+- 希望代码简洁、易读。
+
+**显式指定切片类型**（`var s []T = []`）的场景：
+- 初始数据需要遵循特定类型要求。
+- 希望兼顾类型安全与简洁语法。
+- 需要确保字面量的值按指定类型转换。
+
+**使用 `make`** 的场景：
+- 需要包含若干零值的切片。
+- 希望预留容量以改善性能。
+- 需要先建空切片再追加元素。
+- 项目统一使用 `make`。
+
+### 从已有切片创建切片
+
+使用区间语法 `[start:end]` 可以从已有数组或切片创建新切片。
+
+```xgo
+arr := [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+
+// Basic slicing
+slice1 := arr[2:5]   // [3, 4, 5] - from index 2 to 5 (exclusive)
+slice2 := arr[:3]    // [1, 2, 3] - from start to index 3
+slice3 := arr[5:]    // [6, 7, 8, 9, 10] - from index 5 to end
+slice4 := arr[:]     // [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] - full slice (shallow copy)
+```
+**注意**：以这种方式得到的切片共享底层数组。修改其中一个切片的元素，可能影响另一个切片。
+
+```xgo
+arr := [1, 2, 3, 4, 5]
+slice1 := arr[1:4]  // [2, 3, 4]
+slice2 := arr[2:5]  // [3, 4, 5]
+
+slice1[1] = 100     // Modifies the shared underlying array
+echo slice1         // Output: [2 100 4]
+echo slice2         // Output: [100 4 5] - also affected!
+echo arr            // Output: [1 2 100 4 5] - original array modified
+```
+## 切片操作
+
+### 修改元素
+
+可以通过索引直接修改对应的元素。
+
+```xgo
+nums := [1, 2, 3, 4, 5]
+nums[0] = 100
+nums[2] = 300
+
+echo nums  // Output: [100 2 300 4 5]
+```
+### 追加元素
+
+XGo 支持通过 `<-` 运算符和内置函数 `append` 追加元素。
+
+#### 使用 `<-` 运算符
+
+使用 `<-` 向切片变量追加元素。向映射键对应的切片追加元素时，调用 `append`，再将结果赋回该映射项。
+
+```xgo
+nums := [1, 2, 3]
+nums <- 4           // Append single element
+nums <- 5, 6, 7     // Append multiple elements
+
+more := [8, 9, 10]
+nums <- more...     // Append another slice
+
+echo nums  // Output: [1 2 3 4 5 6 7 8 9 10]
+```
+#### 使用 `append` 函数
+
+`append` 返回追加后的切片，也可以配合切片操作实现删除。
+
+```xgo
+// Adding elements
+nums := [1, 2, 3]
+nums = append(nums, 4)        // Append single element
+nums = append(nums, 5, 6, 7)  // Append multiple elements
+
+more := [8, 9, 10]
+nums = append(nums, more...)  // Append another slice
+
+echo nums  // Output: [1 2 3 4 5 6 7 8 9 10]
+```
+**注意**：`append` 会返回更新后的切片，需要将返回值赋给变量。
+
+#### 使用 `append` 删除元素
+
+把待删除区间之前与之后的两段切片拼接起来，可以删除连续元素。
+
+```xgo
+nums := [1, 2, 3, 4, 5]
+
+// Remove element at index 2 (value 3)
+nums = append(nums[:2], nums[3:]...)
+echo nums  // Output: [1 2 4 5]
+
+// Remove multiple consecutive elements (indices 1-2)
+nums = [1, 2, 3, 4, 5]
+nums = append(nums[:1], nums[3:]...)
+echo nums  // Output: [1 4 5]
+```
+`nums[:start]` 选取区间之前的部分，`nums[end:]` 选取区间之后的部分。拼接后，原先 `nums[start:end]` 中的元素就被移除了。
+
+### 访问元素
+
+索引从 `0` 开始，有效范围为 `0` 到 `len(slice) - 1`。
+
+```xgo
+nums := [10, 20, 30, 40, 50]
+
+echo nums[0]   // 10 - first element
+echo nums[1]   // 20 - second element
+echo nums[4]   // 50 - last element
+```
+**注意**：不支持负索引。索引越界会触发运行时错误。
+
+### 获取切片长度和容量
+
+`len` 返回切片长度，`cap` 返回容量。
+
+```xgo
+nums := [1, 2, 3, 4, 5]
+
+echo len(nums)  // 5 - number of elements
+echo cap(nums)  // 5 - capacity (may be larger)
+```
+### 提取子切片
+
+可以使用区间语法提取切片的一部分。
+
+```xgo
+nums := [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+echo nums[2:5]   // [2 3 4] - from index 2 to 5 (exclusive)
+echo nums[:3]    // [0 1 2] - from start to index 3
+echo nums[5:]    // [5 6 7 8 9] - from index 5 to end
+echo nums[:]     // [0 1 2 3 4 5 6 7 8 9] - full slice (shallow copy)
+```
+**注意**：子切片与原切片共享底层数组，具体行为见前文关于从已有数组或切片创建切片的说明。
+
+### 遍历切片
+
+可以使用以下几种 `for` 循环遍历切片。
+
+#### 遍历索引和值
+
+```xgo
+nums := [10, 20, 30, 40, 50]
+
+for i, v in nums {
+    echo "Index:", i, "Value:", v
+}
+```
+#### 仅遍历值
+
+```xgo
+nums := [10, 20, 30, 40, 50]
+
+for v in nums {
+    echo v
+}
+```
+#### 仅遍历索引
+
+```xgo
+nums := [10, 20, 30, 40, 50]
+
+for i, _ in nums {
+    echo "Index:", i
+}
+```
+## 列表推导式
+
+列表推导式通过转换或筛选已有序列来构造新列表，语法与 Python 的列表推导式相似。
+
+### 基本语法
+
+列表推导式的一般形式如下。
+
+```xgo
+[expression for vars in iterable]
+```
+`iterable` 中的每个元素经过 `expression` 转换后，组成新的列表。
+
+#### 转换元素
+
+```xgo
+// Square all numbers
+numbers := [1, 2, 3, 4, 5]
+squares := [v * v for v in numbers]
+echo squares  // Output: [1 4 9 16 25]
+
+// Convert to strings
+words := ["hello", "world"]
+upper := [v.toUpper for v in words]
+echo upper  // Output: ["HELLO" "WORLD"]
+
+// Extract from index-value pairs
+doubled := [v * 2 for i, v in numbers]
+echo doubled  // Output: [2 4 6 8 10]
+```
+#### 从范围生成列表
+
+```xgo
+// Generate sequence
+nums := [i for i in 1:11]
+echo nums  // Output: [1 2 3 4 5 6 7 8 9 10]
+
+// With transformation
+evens := [i * 2 for i in :5]
+echo evens  // Output: [0 2 4 6 8]
+
+// With step
+odds := [i for i in 1:10:2]
+echo odds  // Output: [1 3 5 7 9]
+```
+### 带条件的推导式
+
+可以添加过滤条件来选择需要的元素。
+
+```xgo
+[expression for vars in iterable if condition]
+```
+#### 筛选元素
+
+```xgo
+numbers := [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+
+// Only even numbers
+evens := [v for v in numbers if v % 2 == 0]
+echo evens  // Output: [2 4 6 8 10]
+
+// Only numbers greater than 5
+large := [v for v in numbers if v > 5]
+echo large  // Output: [6 7 8 9 10]
+
+// Filter and transform
+evenSquares := [v * v for v in numbers if v % 2 == 0]
+echo evenSquares  // Output: [4 16 36 64 100]
+```
+#### 按索引筛选
+
+```xgo
+numbers := [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+
+// Elements at even indices
+evenIndexValues := [v for i, v in numbers if i % 2 == 0]
+echo evenIndexValues  // Output: [10 30 50 70 90]
+```
+### 嵌套推导式
+
+列表推导式可以嵌套使用，以处理多维数据。
+
+```xgo
+// Flatten a 2D list
+matrix := [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+flattened := [num for row in matrix for num in row]
+echo flattened  // Output: [1 2 3 4 5 6 7 8 9]
+
+// Create multiplication table
+table := [[i * j for j in 1:6] for i in 1:6]
+echo table
+// Output: [[1 2 3 4 5] [2 4 6 8 10] [3 6 9 12 15] [4 8 12 16 20] [5 10 15 20 25]]
+
+// Extract diagonal elements
+diagonal := [matrix[i][i] for i in :len(matrix)]
+echo diagonal  // Output: [1 5 9]
+```
+### 编写推导式的建议
+
+1. **简单转换适合使用推导式**：逻辑直接时最容易阅读。
+2. **复杂逻辑可以改用循环**：需要多条语句或复杂条件时，普通循环可能更清楚。
+3. **避免过度嵌套**：嵌套超过两层后往往不易阅读。
+4. **保持表达式简短**：过长或过于复杂的表达式会影响可读性。
+5. **使用有意义的变量名**：即使推导式很短，也应明确每个变量的含义。
+
+### 选择推导式或循环
+
+**适合使用列表推导式的情形**
+- 对每个元素做简单转换。
+- 根据明确条件筛选元素。
+- 逻辑可以自然地写成一个表达式。
+- 希望采用简洁的函数式写法。
+
+**适合使用普通循环的情形**
+- 每次迭代需要执行多条语句。
+- 条件逻辑复杂。
+- 需要根据条件提前退出或跳过本次迭代。
+- 需要修改外部状态或产生其他副作用。
+- 把逻辑放进推导式会影响可读性。
+
+```xgo
+// Good use of comprehension
+squares := [x * x for x in :10]
+
+// Better as a traditional loop (side effects, complex logic)
+results := []
+for x in :10 {
+    result := complexCalculation(x)
+    if result > threshold {
+        results <- result
+        updateGlobalState(result)
+    }
+}
+```
+## 常见用法
+
+### 筛选切片
+
+```xgo
+nums := [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+evens := []
+
+for v in nums {
+    if v % 2 == 0 {
+        evens <- v
+    }
+}
+
+echo evens  // Output: [2 4 6 8 10]
+```
+### 转换切片元素（映射操作）
+
+```xgo
+nums := [1, 2, 3, 4, 5]
+squared := []
+
+for v in nums {
+    squared <- v * v
+}
+
+echo squared  // Output: [1 4 9 16 25]
+```
+### 查找元素
+
+```xgo
+nums := [10, 20, 30, 40, 50]
+target := 30
+found := false
+index := -1
+
+for i, v in nums {
+    if v == target {
+        found = true
+        index = i
+        break
+    }
+}
+
+if found {
+    echo "Found", target, "at index", index
+} else {
+    echo target, "not found"
+}
+```
+### 反转切片
+
+```xgo
+nums := [1, 2, 3, 4, 5]
+reversed := []
+
+for i := len(nums) - 1; i >= 0; i-- {
+    reversed <- nums[i]
+}
+
+echo reversed  // Output: [5 4 3 2 1]
+```
+### 去除重复元素
+
+```xgo title="deduplicate.xgo"
+nums := [1, 2, 2, 3, 3, 3, 4, 5, 5]
+unique := []
+seen := make(map[int]bool)
+
+for v in nums {
+    if !seen[v] {
+        unique <- v
+        seen[v] = true
+    }
+}
+
+echo unique
+```
+
+```text
+[1 2 3 4 5]
+```
+### 合并多个切片
+
+```xgo title="merge-slices.xgo"
+a := [1, 2, 3]
+b := [4, 5, 6]
+c := [7, 8, 9]
+
+merged := []int{}
+merged <- a...
+merged <- b...
+merged <- c...
+
+echo merged
+```
+
+```text
+[1 2 3 4 5 6 7 8 9]
+```
+### 求元素之和
+
+```xgo
+nums := [1, 2, 3, 4, 5]
+sum := 0
+
+for v in nums {
+    sum += v
+}
+
+echo sum  // Output: 15
+```
+### 查找最大值和最小值
+
+```xgo
+nums := [34, 12, 67, 23, 89, 45]
+
+max := nums[0]
+min := nums[0]
+
+for v in nums {
+    if v > max {
+        max = v
+    }
+    if v < min {
+        min = v
+    }
+}
+
+echo "Max:", max  // Output: 89
+echo "Min:", min  // Output: 12
+```
+### 检查切片是否包含某个元素
+
+```xgo
+nums := [10, 20, 30, 40, 50]
+target := 30
+contains := false
+
+for v in nums {
+    if v == target {
+        contains = true
+        break
+    }
+}
+
+echo contains  // Output: true
+```
+### 按条件分组
+
+```xgo
+nums := [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+evens := []
+odds := []
+
+for v in nums {
+    if v % 2 == 0 {
+        evens <- v
+    } else {
+        odds <- v
+    }
+}
+
+echo evens  // Output: [2 4 6 8 10]
+echo odds   // Output: [1 3 5 7 9]
+```
+### 展开嵌套切片
+
+```xgo title="flatten-slices.xgo"
+nested := [[1, 2], [3, 4], [5, 6]]
+flat := []int{}
+
+for subslice in nested {
+    flat <- subslice...
+}
+
+echo flat
+```
+
+```text
+[1 2 3 4 5 6]
+```
+### 用切片实现栈
+
+```xgo
+stack := []
+
+// Push elements
+stack <- 1
+stack <- 2
+stack <- 3
+
+echo stack  // Output: [1 2 3]
+
+// Pop element
+if len(stack) > 0 {
+    top := stack[len(stack) - 1]
+    stack = stack[:len(stack) - 1]
+    echo "Popped:", top  // Output: Popped: 3
+    echo stack           // Output: [1 2]
+}
+```
+### 用切片实现队列
+
+```xgo
+queue := []
+
+// Enqueue elements
+queue <- 1
+queue <- 2
+queue <- 3
+
+echo queue  // Output: [1 2 3]
+
+// Dequeue element
+if len(queue) > 0 {
+    front := queue[0]
+    queue = queue[1:]
+    echo "Dequeued:", front  // Output: Dequeued: 1
+    echo queue               // Output: [2 3]
+}
+```
+### 滑动窗口
+
+```xgo
+nums := [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+windowSize := 3
+
+for i := 0; i <= len(nums) - windowSize; i++ {
+    window := nums[i:i + windowSize]
+    echo "Window:", window
+}
+// Output:
+// Window: [1 2 3]
+// Window: [2 3 4]
+// Window: [3 4 5]
+// ...
+```
+### 对数据分组
+
+将首字母用作映射的键。键不存在时，取到的是 `nil` 切片，因此添加每组的第一个元素时也可以使用 `append`。
+
+```xgo title="group-items.xgo"
+items := ["apple", "banana", "carrot", "date", "eggplant", "apricot"]
+groups := make(map[string][]string)
+
+for item in items {
+    firstLetter := item[0:1]
+    groups[firstLetter] = append(groups[firstLetter], item)
+}
+
+echo "a:", groups["a"]
+echo "b:", groups["b"]
+```
+
+```text
+a: [apple apricot]
+b: [banana]
+```
+## 使用建议
+
+1. **已知大致规模时预留容量**：用 `make([]T, 0, size)` 减少重复分配。
+2. **使用 `len(slice)` 和 `cap(slice)`** 获取长度与容量。
+3. **访问前检查范围**：有效索引为 `[0, len(slice)-1]`。
+4. **留意底层数组共享**：通过切片操作得到的新切片共享原数组。
+5. **使用 `<-` 向切片变量追加元素**。更新映射项时，调用 `append` 后将结果赋回该项。
+6. **使用含义清晰的变量名**，让代码本身说明用途。
+7. **避免遍历时修改切片**：可以用新切片收集结果。
+8. **说明修改行为**：函数是否会修改传入的切片应交代清楚。
+9. **需要独立数据时复制内容**：可以使用 `copy` 或手动复制；嵌套数据需要相应地复制。
+10. **留意容量对性能的影响**：对大切片预留容量可以明显减少开销。
+
+## 性能
+
+### 切片扩容
+
+追加元素超过当前容量时，XGo 会分配容量更大的底层数组。
+
+```xgo
+s := []
+echo len(s), cap(s)  // Output: 0 0
+
+s <- 1
+echo len(s), cap(s)  // Output: 1 1
+
+s <- 2
+echo len(s), cap(s)  // Output: 2 2
+
+s <- 3
+echo len(s), cap(s)  // Output: 3 4 (capacity doubled)
+
+s <- 4, 5
+echo len(s), cap(s)  // Output: 5 8 (capacity doubled again)
+```
+扩容策略可能随实现和大小变化，常见情况是容量翻倍。
+
+### 内存利用率
+
+预留容量可以避免多次重新分配。
+
+```xgo
+// Inefficient - multiple reallocations
+inefficient := []
+for i := 0; i < 1000; i++ {
+    inefficient <- i
+}
+
+// Efficient - single allocation
+efficient := make([]int, 0, 1000)
+for i := 0; i < 1000; i++ {
+    efficient <- i
+}
+```
+### 避免长期占用内存
+
+从大切片中截取一小段时，只要小切片仍引用底层数组，整个数组就仍然占用内存。
+
+```xgo
+// May cause memory leak
+func getFirstThree(data []int) []int {
+    return data[:3]  // Still references the entire underlying array
+}
+
+// Better approach - create independent slice
+func getFirstThree(data []int) []int {
+    result := make([]int, 3)
+    copy(result, data[:3])
+    return result
+}
+```
+## 常见问题
+
+### 1. 索引越界
+
+```xgo
+nums := [1, 2, 3]
+
+// This will cause a runtime error
+// echo nums[10]  // Error: index out of range
+
+// Always check bounds
+index := 10
+if index >= 0 && index < len(nums) {
+    echo nums[index]
+} else {
+    echo "Index out of bounds"
+}
+```
+### 2. 使用负索引
+
+```xgo
+nums := [1, 2, 3, 4, 5]
+
+// This is NOT valid in XGo
+// echo nums[-1]  // Error: invalid slice index
+
+// To access last element, use:
+echo nums[len(nums) - 1]  // Output: 5
+```
+### 3. 意外共享数据
+
+```xgo
+a := [1, 2, 3]
+b := a       // b references same underlying array
+b[0] = 100
+
+echo a  // Output: [100 2 3] - a is also modified!
+
+// To avoid this, make a copy
+c := make([]int, len(a))
+copy(c, a)
+c[0] = 200
+echo a  // Output: [100 2 3] - a is not affected
+```
+### 4. 嵌套切片共享底层数据
+
+将同一个切片追加两次时，两个行条目共享同一个底层数组。用不同的行字面量可以让它们各用一个数组。
+
+```xgo title="slice-rows.xgo"
+var matrix [][]int
+row := [1, 2, 3]
+
+matrix <- row
+matrix <- row
+
+row[0] = 100
+echo matrix
+
+var independent [][]int
+independent <- [1, 2, 3]
+independent <- [1, 2, 3]
+independent[0][0] = 100
+echo independent
+```
+
+```text
+[[100 2 3] [100 2 3]]
+[[100 2 3] [1 2 3]]
+```
+### 5. 在遍历期间修改切片
+
+```xgo
+// Avoid this - may cause unexpected behavior
+nums := [1, 2, 3, 4, 5]
+for i, v in nums {
+    if v % 2 == 0 {
+        nums <- v * 2  // Modifying during iteration - risky!
+    }
+}
+
+// Better approach - create new slice
+result := []
+for v in nums {
+    if v % 2 == 0 {
+        result <- v * 2
+    } else {
+        result <- v
+    }
+}
+```
+## 小结
+
+XGo 的切片可以灵活地处理元素序列，主要特性如下。
+
+1. **字面量简洁**：使用 `[]` 即可创建切片。
+2. **自动推断类型**：大多数情况下不必显式指定元素类型。
+3. **支持追加**：可以使用 `<-` 或 `append` 添加元素。
+4. **方便截取区间**：使用范围语法即可创建子切片。
+5. **多种遍历方式**：可以访问索引、元素值，或两者一起访问。
+
+了解上述操作、共享规则和容量规划，有助于编写高效且易维护的切片处理代码。

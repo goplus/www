@@ -1,0 +1,64 @@
+---
+title: LLGo compiler
+description: Learn the LLVM-based Go compiler, from the first native executable to C, Python, WebAssembly, and embedded targets.
+---
+
+LLGo is a Go compiler based on LLVM in order to better integrate Go with the C ecosystem, including Python and JavaScript. It's a subproject of the XGo project.
+
+LLGo aims to expand the boundaries of Go/XGo, providing limitless possibilities such as:
+
+- Game development
+- AI and data science
+- WebAssembly
+- Embedded development
+- ...
+
+How can these be achieved?
+
+```yaml
+LLGo := Go * C ecosystem
+```
+
+LLGo is compatible with the C ecosystem through the C **Application Binary Interface (ABI)**, while LLGo is compatible with Go at the **source-code level**. The C ecosystem includes languages that expose C-compatible interfaces (e.g. C/C++, Python, JavaScript, Objective-C, and Swift).
+
+## Compile and run
+
+Follow [your first LLGo program](/docs/llgo/getting-started/first-program) to create a module, build it with LLGo, and run the native executable.
+
+## Choose a path
+
+Follow the [tutorial paths](/docs/llgo/tutorials) for ordered lessons, or choose a topic below.
+
+<Cards>
+  <Card title="Go support" href="/docs/llgo/language-support/go-support" description="Compare language compatibility, standard-library coverage, and runtime behavior before migrating a Go module." />
+  <Card title="C/C++ support" href="/docs/llgo/language-support/c-cpp-support" description="Call a local C function, reuse or generate a binding, or export a shared library to a C caller." />
+  <Card title="Python support" href="/docs/llgo/language-support/python-support" description="Select a CPython environment, call Python modules, and manage Python objects from Go." />
+  <Card title="WebAssembly" href="/docs/llgo/compilation-targets/webassembly" description="Choose a browser, Node.js, or WASI host and deploy the matching module and loader." />
+  <Card title="Embedded development" href="/docs/llgo/compilation-targets/embedded" description="Select a board or emulator, build firmware, and check startup through serial output." />
+</Cards>
+
+## What LLGo provides
+
+- LLVM code generation for native, WebAssembly, and selected embedded targets.
+- A native runtime with conservative BDWGC on hosted platforms and a TinyGo-derived collector on bare-metal targets.
+- Direct C and C++ ABI calls through `go:linkname`, without a cgo stack transition for ordinary linked calls.
+- Python bindings through the `github.com/goplus/lib/py` packages and the llpyg binding layer.
+- A Go-compatible package workflow with an explicit compatibility contract for commands and flags.
+
+The standard Go library is supported on the documented native platforms. Other targets can have different operating-system services and runtime limits. Read [target support](/docs/llgo/compilation-targets/targets) before choosing a deployment profile.
+
+## Version and runtime model
+
+The stable tutorial pages in this section use LLGo `v1.0.10` and Go 1.27. LLGo's source compatibility target starts at Go 1.20, while the compiler runtime and command surface are versioned independently from the Go toolchain.
+
+Native goroutines map one-to-one to operating-system threads and use native stacks. The default native collector is BDWGC. Build with the `nogc` tag only when the program and its libraries satisfy the resulting memory-management contract.
+
+## Next steps
+
+- [Find a C or Python binding](/docs/llgo/bindings-and-examples/ecosystem)
+- [Install LLGo](/docs/llgo/getting-started/installation)
+- [Compile your first program](/docs/llgo/getting-started/first-program)
+- [Call C, C++, and Python](/docs/llgo/language-support/interoperability)
+- [Read the command reference](/docs/llgo/build-test-debug/toolchain/commands)
+- [Run tests and collect coverage](/docs/llgo/build-test-debug/testing)
+- [Contribute to LLGo](/docs/llgo/reference-and-internals/contributing)

@@ -1,0 +1,7 @@
+{
+  "title": "Go 宿主",
+  "pages": [
+    "../embedding",
+    "../adapters"
+  ]
+}
