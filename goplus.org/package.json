@@ -1,41 +1,62 @@
 {
-  "name": "xgo.dev",
+  "name": "xgo-website",
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "build:widgets": "tsc widgets/global/loader.ts && node widgets/build.js && rm widgets/global/loader.js",
-    "dev:widgets": "NODE_ENV=development npm run build:widgets && rm -rf out && mkdir out && mkdir out/_next && cp -r .next/static out/_next && cp -r public/widgets out && cp widgets/dev.html out/index.html",
+    "build": "next build",
     "dev": "next dev",
-    "build": "next build && npm run build:widgets",
     "start": "next start",
-    "lint": "next lint"
+    "types:check": "next typegen && tsc --noEmit",
+    "lint": "eslint",
+    "check:docs": "node scripts/check-docs.mjs",
+    "test:sync": "node --test scripts/sync-upstream.test.mjs",
+    "test:docs": "node --test scripts/check-docs.test.mjs",
+    "check:examples": "node scripts/check-examples.mjs",
+    "test:site": "vitest run",
+    "test:coverage:site": "vitest run --coverage",
+    "test:coverage:scripts": "c8 node --test scripts/*.test.mjs",
+    "test:coverage": "node tests/coverage/run.mjs"
   },
   "dependencies": {
-    "@monaco-editor/react": "^4.3.1",
-    "moveto": "^1.8.2",
-    "next": "^12.1.0",
-    "react": "^17.0.2",
-    "react-copy-to-clipboard": "^5.0.4",
-    "react-dom": "^17.0.2",
-    "react-markdown": "^7.1.0",
-    "react-syntax-highlighter": "^15.4.5",
-    "rehype-raw": "^6.1.0",
-    "trim": ">=0.0.3"
+    "@fumadocs/changelog": "^0.1.0",
+    "cn": "^0.5.2",
+    "fumadocs-core": "16.20.1",
+    "fumadocs-mdx": "16.0.1",
+    "fumadocs-ui": "npm:@fumadocs/base-ui@16.20.1",
+    "lucide-react": "^1.89.0",
+    "next": "16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@types/node": "^17.0.27",
-    "@types/react": "^17.0.27",
-    "@types/react-copy-to-clipboard": "^5.0.1",
-    "@types/react-dom": "^17.0.11",
-    "@types/react-syntax-highlighter": "^13.5.2",
-    "eslint": "^7.32.0",
-    "eslint-config-next": "^12.0.0",
-    "fs-extra": "^10.0.0",
-    "sass": "^1.43.4",
-    "sharp": "^0.34.3",
-    "typescript": "^4.4.3"
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/mdx": "^2.0.14",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@typescript/native": "npm:typescript@^7.0.2",
+    "@vitest/coverage-v8": "5.1.2",
+    "c8": "12.0.0",
+    "eslint": "^10.16.0",
+    "eslint-config-next": "16.5.1",
+    "github-slugger": "2.0.0",
+    "istanbul-lib-coverage": "3.2.2",
+    "istanbul-lib-report": "3.0.1",
+    "istanbul-reports": "3.2.0",
+    "postcss": "^8.5.34",
+    "remark-mdx": "3.1.1",
+    "remark-parse": "11.0.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "unified": "11.0.5",
+    "vitest": "5.1.2",
+    "yaml": "2.9.1"
   },
-  "engines": {
-    "node": ">=22.0.0"
+  "overrides": {
+    "cross-spawn": "7.1.2",
+    "test-exclude": {
+      "glob": "15.0.3",
+      "minimatch": "11.0.12"
+    }
   }
 }
