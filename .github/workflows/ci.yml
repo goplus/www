@@ -1,0 +1,134 @@
+name: Website CI
+
+on:
+  pull_request:
+    branches: [master]
+    paths: &website-paths
+      - 'goplus.org/**'
+      - '.github/workflows/**'
+  push:
+    branches: [master]
+    paths: *website-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+    working-directory: goplus.org
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    outputs:
+      example-revisions: ${{ steps.sources.outputs.revisions }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '26.x'
+          cache: npm
+          cache-dependency-path: goplus.org/package-lock.json
+      - run: npm ci
+      - name: List changed Go and XGo excerpts for technical review
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          echo '### Go and XGo excerpts outside the example runner' >> "$GITHUB_STEP_SUMMARY"
+          git diff --relative --name-only -z --diff-filter=ACMR "$BASE_SHA" HEAD -- ':(glob)content/docs/**/*.md' ':(glob)content/docs/**/*.mdx' |
+            xargs -0 -r node scripts/check-examples.mjs --review-files >> "$GITHUB_STEP_SUMMARY"
+      - name: Read the XGo revisions used by runnable examples
+        id: sources
+        run: |
+          revisions=$(node scripts/check-examples.mjs --revisions)
+          echo "revisions=$revisions" >> "$GITHUB_OUTPUT"
+      - run: npm run lint
+      - run: npm run types:check
+      - run: npm run check:docs
+      - run: npm run build
+      - name: Check production HTML and Markdown responses
+        run: |
+          node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 4173 &
+          site_pid=$!
+          trap 'kill "$site_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 --max-time 10 --output /dev/null http://127.0.0.1:4173/robots.txt
+          node tests/production-http.mjs http://127.0.0.1:4173
+
+  coverage:
+    runs-on: ubuntu-latest
+    env:
+      HAS_CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '26.x'
+          cache: npm
+          cache-dependency-path: goplus.org/package-lock.json
+      - run: npm ci
+      - run: npm run test:coverage
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: website-coverage
+          path: goplus.org/coverage/lcov.info
+          if-no-files-found: error
+      - name: Upload website coverage to Codecov
+        if: github.event_name == 'push' && github.repository == 'goplus/www' && github.ref == 'refs/heads/master' && env.HAS_CODECOV_TOKEN == 'true'
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          files: goplus.org/coverage/lcov.info
+          flags: website
+          disable_search: true
+          fail_ci_if_error: true
+          token: ${{ secrets.CODECOV_TOKEN }}
+
+  examples:
+    needs: validate
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        revision: ${{ fromJSON(needs.validate.outputs.example-revisions) }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '26.x'
+          cache: npm
+          cache-dependency-path: goplus.org/package-lock.json
+      - run: npm ci
+      - name: Check out the documented XGo revision
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: goplus/xgo
+          ref: ${{ matrix.revision }}
+          path: .ci/xgo
+          persist-credentials: false
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version-file: .ci/xgo/cmd/go.mod
+          cache-dependency-path: |
+            .ci/xgo/go.sum
+            .ci/xgo/cmd/go.sum
+      - name: Build the documented XGo compiler
+        working-directory: .ci/xgo/cmd
+        run: go build -o "$RUNNER_TEMP/xgo" ./xgo
+      - run: npm run check:examples
+        env:
+          XGOROOT: ${{ github.workspace }}/.ci/xgo
+          XGO_BIN: ${{ runner.temp }}/xgo
+          XGO_SOURCE_COMMIT: ${{ matrix.revision }}
