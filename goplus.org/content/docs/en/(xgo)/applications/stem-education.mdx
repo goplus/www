@@ -1,0 +1,38 @@
+---
+title: Make two sprites take turns speaking
+sidebarTitle: STEM education
+description: Learn how XGo and SPX turn events and messages into an observable learning loop, then trace the first three lines of a conversation and edit one reply.
+---
+
+XGo keeps one programming language across learning and engineering contexts. Its Specific Domain Friendliness principle lets a class framework add domain vocabulary and structure while the language stays the same. SPX uses that approach for Scratch-compatible games, giving a sprite a script and giving the script concepts such as events, speech, and messages. [How class frameworks work](/docs/toolchain/classfiles) · [Why XGo exists](/docs/concepts/why-xgo#keep-one-language-across-domains)
+
+## Why Weather is a classic first example
+
+The Weather project turns an abstract event system into a conversation that you can see, predict, and change.
+
+- A sprite starts with an event and says something visible.
+- `broadcast` names the next event, and a matching `onMsg` handler identifies the next speaker.
+- The speech bubbles let you compare your prediction with the running program.
+- Changing one `say` line changes the words while the message protocol keeps the turn order.
+
+Read this page as a learning loop. Predict who speaks next, find the event and message in the scripts, run the project, then edit one reply and predict the result again. The same XGo language can later carry the learner into an event-driven game or an engineering project.
+
+## Open the Weather project
+
+The XGo README illustrates this conversation with a link to SPX v1. For this exercise use the site's documented SPX v4.0.2 checkout and its matching runtime. After setting up SPX, open `tutorial/01-Weather` and run `xgo run .` there. The stage's `assets/index.json` lists both sprites, `Jaime` and `Kai`. Open their two `.spx` files side by side. [Set up SPX](/docs/spx) · [Original illustration](https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/README.md#spx-a-scratch-compatible-2d-game-engine) · [Weather stage in v4.0.2](https://github.com/goplus/spx/blob/f9af8b87b54c43ee8e3951bf5029310021db7dd1/tutorial/01-Weather/assets/index.json)
+
+## Trace the first three turns
+
+| Event | Sprite | What you see | How the next turn starts |
+| --- | --- | --- | --- |
+| Game starts | Kai | “Where do you come from?” | `broadcast "1"` sends a message. |
+| Message `"1"` arrives | Jaime | “I come from England.” | `broadcast "2"` sends another message. |
+| Message `"2"` arrives | Kai | “What's the climate like in your country?” | `broadcast "3"` cues Jaime's next reply. |
+
+The quoted numbers are message names. Look for the matching `onMsg` handler in the other file to find the next speaker. The spoken words come from `say`. For example, Jaime's `onMsg "1"` handler displays the reply for two seconds and then broadcasts `"2"`. [Kai's script](https://github.com/goplus/spx/blob/f9af8b87b54c43ee8e3951bf5029310021db7dd1/tutorial/01-Weather/Kai.spx) · [Jaime's script](https://github.com/goplus/spx/blob/f9af8b87b54c43ee8e3951bf5029310021db7dd1/tutorial/01-Weather/Jaime.spx)
+
+## Change one turn
+
+Close the game. In Jaime's first handler, change the text `I come from England.` to a reply of your choice. Predict what Kai will say after the new reply and run the same project again. You should see Jaime's new text followed by Kai's question about the climate. The message name in Jaime's script determines which handler runs next.
+
+For a second exercise, follow the exchange until you find the message that makes Jaime say “Bye!”. Trace that message back to the line in Kai's script that sends it. To explore another kind of event, move a rover across the stage and score when it touches a beacon. [Build a collision-scoring game](/docs/spx/tutorials/score-game)

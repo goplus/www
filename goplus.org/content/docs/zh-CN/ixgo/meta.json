@@ -1,0 +1,13 @@
+{
+  "title": "iXGo",
+  "description": "交互式运行 Go 和 XGo 脚本。",
+  "root": true,
+  "icon": "Terminal",
+  "pages": [
+    "index",
+    "getting-started",
+    "tutorials",
+    "(go-hosts)",
+    "(reference-and-development)"
+  ]
+}

@@ -1,0 +1,75 @@
+---
+title: How to analyze measurements with a Python library from XGo
+description: Generate Go source from an XGo program and use LLGo to calculate a mean with Python's statistics module.
+---
+
+Start with five measurements and use Python's standard-library `statistics.mean` function to calculate their arithmetic mean from an XGo program. You will use XGo to generate a Go package and LLGo to build and run it with an embedded CPython interpreter.
+
+## Prepare the module
+
+Use a Unix shell with [XGo installed](/docs/getting-started/installation), [LLGo v1.0.10 installed](/docs/llgo/getting-started/installation), and CPython 3.12 or newer with its development libraries and `pkg-config`.
+
+Check that the Python interpreter and the development library report the same major and minor version. If `pkg-config` cannot find `python3-embed`, follow the setup steps in [Call Python from Go](/docs/llgo/tutorials/python#call-pythons-standard-library).
+
+```sh
+xgo version
+llgo version
+python3 --version
+pkg-config --modversion python3-embed
+pkg-config --libs python3-embed
+mkdir measurements
+cd measurements
+```
+
+Create `go.mod` with the dependency version from the upstream XGo statistics demo. The comment after the `go` directive selects LLGo support for the XGo module.
+
+```text title="go.mod"
+module example.com/measurements
+
+go 1.18 // llgo 1.0
+
+require github.com/goplus/lib v0.2.0
+```
+
+```sh
+go mod download github.com/goplus/lib
+```
+
+## Calculate the mean
+
+Create `measurements.xgo`. XGo resolves `py`, `py/statistics`, and `c` to binding packages under `github.com/goplus/lib`.
+
+```xgo title="measurements.xgo" verify="xgo go . && llgo run ."
+import (
+    "c"
+    "py"
+    "py/statistics"
+)
+
+list := py.list(1.0, 2.0, 3.0, 4.0, 4.0)
+mean := statistics.mean(list)
+c.printf c"mean(1, 2, 3, 4, 4) = %f\n", mean.float64
+```
+
+```text
+mean(1, 2, 3, 4, 4) = 2.800000
+```
+
+Generate the Go package, then compile and run it. The generation step creates `xgo_autogen.go`.
+
+```sh
+xgo go .
+llgo run .
+```
+
+`py.list` builds a Python list. `statistics.mean` calls the standard-library function in the embedded interpreter, so this example needs only CPython and the Go binding. `mean.float64` converts the result for `c.printf`. The sum is `14`, so dividing by `5` gives `2.8`. The pinned binding may print a deprecation warning for `//llgo:type C` during compilation.
+
+## Check a changed input
+
+Change the last measurement from `4.0` to `5.0` and the output label from `mean(1, 2, 3, 4, 4)` to `mean(1, 2, 3, 4, 5)`. Generate the Go package again and rerun it. This time the sum is `15` and the mean is `3`.
+
+```text
+mean(1, 2, 3, 4, 5) = 3.000000
+```
+
+To use third-party Python packages or diagnose a Python linker or import error, see [Call Python from Go](/docs/llgo/tutorials/python). The XGo generation and LLGo build steps also apply to these [C, C++, and Python examples](/docs/llgo/bindings-and-examples/examples).

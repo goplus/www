@@ -1,0 +1,39 @@
+---
+title: Sprite assets, input, and collisions
+description: Locate a sprite’s costume and starting position, read player input, and choose a contact check for the behavior your game needs.
+---
+
+Open `tutorial/00-Hello` in the [SPX v4.0.2 checkout](/docs/spx). Follow the name `Calf` from the stage to its image. You can use the same sequence to diagnose a sprite that appears in the wrong place or fails to register a hit.
+
+## Find a sprite and its costume
+
+| File in Hello | What to look for |
+| --- | --- |
+| `assets/index.json` | `map` defines a 480 × 360 stage. `zorder` includes `"Calf"`. |
+| `Calf.spx` | The sprite’s `onStart` handler sets its speech bubble. |
+| `assets/sprites/Calf/index.json` | `costumeIndex: 0` selects the first costume. Its `path` names `1.png` in this directory. |
+| `assets/index_pack.json` | The example also ships a combined index. Its `sprites.Calf` entry takes precedence over the individual sprite index when both are present. |
+
+The `x` and `y` on the sprite itself place Calf at `(-59, 2)` in the world. The `x` and `y` inside its first costume locate the pivot at `(55, 50)` in the image. Change the first pair to reposition the sprite and the second pair to change how its image aligns with the same world position. In a checkout that includes a combined index, keep the edited sprite entry in sync there. [Coordinate systems](/docs/spx/coordinate-systems)
+
+A costume can also use a static WebP image. The upstream `test/CI/assets/sprites/Calf/index.json` uses two separate WebP files as frames of one animation. Encode each image as WebP and set the frame range and speed in the sprite configuration. [Create a hit animation](/docs/spx/tutorials/clones-and-animation)
+
+## Share an image between sprites
+
+On the SPX development revision `8d5aa543`, store a shared image in `assets/shared/image.png`. In `assets/sprites/Hero/index.json`, set the costume's `path` to `"../../shared/image.png"`. If you use `assets/index_pack.json`, use the same path in the `sprites.Hero` costume entry. The packed entry resolves references from the same directory as the individual sprite index. Keep the target inside `assets/`.
+
+To reuse an image previously stored outside the asset root through `extasset`, move it into `assets/` and update the costume path. Use forward slashes in project indexes.
+
+## Read input and choose a contact check
+
+| In a sprite script | When to use it |
+| --- | --- |
+| `keyPressed(KeyRight)` | Read whether the right arrow is currently down. In a movement loop, advance the sprite and call `waitNextFrame` before polling again. |
+| `mouseX` and `mouseY` | Read the pointer in stage coordinates. In the Bullet demo the plane passes both values to `setXYpos`. |
+| `touching("Beacon")` | Check whether the sprites overlap at the instant the script asks. In the scoring game the rover then returns to its starting point. |
+| `onTouchStart "Bullet"` | Handle the start of an overlap, for example to deduct one life when a projectile hits an enemy. |
+| `isOnFloor` | Check whether the physics body is grounded, for example before accepting a jump. |
+
+By default, sprite-to-sprite sensing uses visible costume pixels even when physics is enabled. A transparent margin can leave two sprites visibly close without registering a hit. If the project enables `touchByShape`, sensing uses the sprites’ trigger shapes. Check the trigger’s size and offset when a hit registers too early. A sprite with `triggerShapeType: "none"` supplies no trigger geometry for this mode. Body colliders control physical movement and blocking.
+
+For a project with a visible score and a reset after each contact, follow the [collision-scoring tutorial](/docs/spx/tutorials/score-game).

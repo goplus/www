@@ -1,0 +1,72 @@
+---
+title: Cobra xcmd command-line tools
+sidebarTitle: Cobra xcmd
+description: Define a version subcommand and a Boolean flag with Cobra xcmd classfiles.
+---
+
+Create a command-line program with a `version` command. Cobra xcmd registers a command for each `_cmd.gox` classfile.
+
+## Create the command
+
+Install XGo and run these commands in an empty directory.
+
+```sh
+xgo mod init hellocli
+go get github.com/goplus/cobra@v1.10.8
+```
+
+In `go.mod`, set the comment on the Cobra dependency to `//xgo:class` so XGo loads its class framework.
+
+Save this as `version_cmd.gox`. The `flag` field tag defines `--verbose` with `-v` as its short form. The `short` directive sets the help text.
+
+```xgo title="version_cmd.gox" verify="xgo mod tidy && xgo run . version -v"
+var Verbose bool `flag:"verbose, short: v, usage: print verbose information"`
+
+short "print the example version"
+
+run => {
+    echo "version 1.0", "verbose:", Verbose
+}
+```
+
+Run the command.
+
+```sh
+xgo mod tidy
+xgo run . version -v
+```
+
+```text
+version 1.0 verbose: true
+```
+
+Use `xgo run . --help` to see the registered command. Use `xgo install .` to install the module's executable and run `hellocli version` from another directory. Keep the Go executable directory on `PATH`.
+
+## Add arguments and subcommands
+
+Write `run args => { ... }` when the handler needs positional arguments. To make `mod init` a nested command, define the parent in `mod_cmd.gox` and its child in `mod_init_cmd.gox`.
+
+Check the [Cobra xcmd release notes](/changelog?project=goplus/cobra) for changes to subcommands and flag handling.
+
+## Follow nested commands and forwarded flags
+
+Run the bundled `godemo` from a fresh checkout using XGo `c70869bd`. Each line invokes a different handler.
+
+```sh
+git clone https://github.com/goplus/cobra.git
+cd cobra
+git checkout --detach 8eb28b24b21808ca3ceef1f9b80a7e03fd5f5647
+xgo run ./xcmd/demo/godemo mod tool list
+xgo run ./xcmd/demo/godemo backward -v
+xgo run ./xcmd/demo/godemo mod init -v example.org/sample
+```
+
+```text
+list tools ...
+args: [-v]
+call go mod init [example.org/sample]: llgo=true, verbose=true
+```
+
+The first two commands write to standard output. The `mod init` command writes its line to standard error.
+
+`mod_cmd.gox`, `mod_tool_cmd.gox`, and `mod_tool_list_cmd.gox` name the three levels of the first command. Running the parent with no child displays its help. In `backward_cmd.gox`, `flagOff` passes `-v` to the handler as a positional argument. In `mod_init_cmd.gox`, the flag parser consumes `-v`, and the `llgo` flag defaults to true. The handler prints its arguments without creating a module.

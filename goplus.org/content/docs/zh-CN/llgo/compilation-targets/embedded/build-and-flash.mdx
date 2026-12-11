@@ -1,0 +1,52 @@
+---
+title: 构建、烧录并监控固件
+description: 在 QEMU 中运行 ESP32-C3 串口程序，或烧录到开发板并查看输出。
+---
+
+在模拟器或兼容的 ESP32-C3 开发板上运行串口程序，查看 `Hello World` 输出。请从包含程序及对应 `hello.elf` 的 `esp32c3-hello` 目录开始操作。[创建并构建 ESP32-C3 程序](/zh-CN/docs/llgo/compilation-targets/embedded)
+
+## 在 QEMU 中运行
+
+Espressif 为 macOS 和 Linux 提供的预编译 QEMU 需要宿主机上的动态库。在使用 Homebrew 的 macOS 上，运行以下命令安装依赖。
+
+```sh
+brew install libgcrypt glib pixman sdl2 libslirp
+```
+
+在 Debian 或 Ubuntu 上，运行以下命令。
+
+```sh
+sudo apt-get install libgcrypt20 libglib2.0-0 libpixman-1-0 libsdl2-2.0-0 libslirp0
+```
+
+构建程序并使用目标配置指定的模拟器启动。
+
+```sh
+llgo run -target=esp32c3-basic -emulator .
+```
+
+如果 `PATH` 中的 `qemu-system-riscv32` 支持 `esp32c3` 机型，LLGo 会直接使用它。否则，在 amd64 或 arm64 的 macOS 和 Linux 宿主机上，LLGo 可以自动下载 Espressif QEMU，校验并缓存。离线使用时，将 Espressif QEMU 的 `bin` 目录加入 `PATH`，并用 `qemu-system-riscv32 -machine help` 确认列表包含 `esp32c3`。启动信息之后，固件会输出下面这行。
+
+```text
+Hello World
+```
+
+## 烧录开发板并打开串口监视器
+
+连接闪存布局与 `esp32c3-basic` 匹配的 ESP32-C3 开发板。该配置使用 `PATH` 中的 `esptool.py` 将二进制文件写入闪存偏移地址 `0x0`。如需安装 esptool，可在 POSIX shell 中运行以下命令，使用独立的 Python 虚拟环境。
+
+```sh
+python3 -m venv .esptool
+. .esptool/bin/activate
+python -m pip install esptool==5.1.0
+esptool.py version
+```
+
+将 `/dev/ttyUSB0` 替换为开发板的实际串口。第一条命令构建并烧录程序，第二条命令以默认的 115200 波特率打开串口监视器。
+
+```sh
+llgo install -target=esp32c3-basic -port /dev/ttyUSB0 .
+llgo monitor -port /dev/ttyUSB0 ./hello.elf
+```
+
+打开监视器后重置开发板，即可再次看到 `Hello World`。可选的 ELF 参数提供解析 panic 地址所需的符号，请使用构建该固件时生成的 ELF。要让 LLGo 自动检测串口，运行 `llgo monitor -target=esp32c3-basic ./hello.elf`。如果固件采用其他波特率，用 `-baudrate` 指定匹配的数值。按 Ctrl+C 关闭监视器。

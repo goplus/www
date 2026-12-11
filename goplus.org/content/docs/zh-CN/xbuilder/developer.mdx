@@ -1,0 +1,24 @@
+---
+title: 接入 XBuilder 游戏播放器
+description: 找到浏览器播放器的入口与示例，了解编辑器和账号应用各自负责的集成工作。
+---
+
+## 在页面中嵌入已有游戏
+
+Builder 仓库提供了名为 `spx-runner` 的浏览器自定义元素，适合在其他页面里运行已发布的 SPX 项目。先准备项目拥有者的用户名和项目内部名称。手头如果是 XBP 下载文件，可以通过编辑器的导入菜单打开。
+
+1. 打开上游源码中的控件开发示例页。页面导入的模块会注册播放器和编辑器元素。在自己的开发构建中沿用播放器示例。[控件示例页](https://github.com/goplus/builder/blob/d95a46c26870e526c51cc44b00e9463da9b259a3/gui/src/apps/xbuilder/widgets/dev.html)
+2. 在元素的 `owner` 属性填拥有者的用户名，`name` 填项目内部名称。选一个目标读者有权限查看的项目。播放器会先读取项目已发布的内容，加载完成后启用**运行**按钮。
+3. 在元素中点**运行**，点**停止**即可结束这次运行。如果项目加载失败，先核对用户名、项目名和发布状态，再检查脚本。
+
+同一示例还注册了供嵌入编辑器试验的 `unstable-xgo-code-editor`，上游将其公开接口标为实验性。[编辑器组件入口](https://github.com/goplus/builder/blob/d95a46c26870e526c51cc44b00e9463da9b259a3/gui/src/apps/xbuilder/widgets/xgo-code-editor/index.ts)
+
+## 找到对应的开发入口
+
+| 任务 | 上游入口 |
+| --- | --- |
+| 修改编辑器或社区行为 | 产品应用在 `gui/src/apps/xbuilder/`。编辑器面板与项目模型分别在 `gui/src/components/editor/`、`gui/src/models/`。 |
+| 开发托管登录界面 | `gui/src/apps/account/` 有独立的浏览器入口、路由和 Vite 配置。两个应用共享 UI 和 API 辅助模块。 |
+| 给第一方应用接入账号服务 | 先确认应用注册信息、OAuth 客户端类型、回调地址和授权范围。根据所需权限查阅用户委托或应用自身的授权流程。 |
+
+[前端应用结构](https://github.com/goplus/builder/blob/d95a46c26870e526c51cc44b00e9463da9b259a3/docs/develop/gui-apps.md) · [第一方应用接入](https://github.com/goplus/builder/blob/d95a46c26870e526c51cc44b00e9463da9b259a3/docs/develop/account-app-integration.md)

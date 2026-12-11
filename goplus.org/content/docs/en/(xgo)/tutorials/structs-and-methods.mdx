@@ -1,0 +1,135 @@
+---
+title: Model readings with structs and methods
+sidebarTitle: "07 Model readings with structs and methods"
+description: Create a struct from context, inspect a struct type tag, and implement a custom iterator.
+---
+
+Store sensor readings in a struct, format them with a method, then expose a sequence of readings to `for ... in`. Save each program in separate files.
+
+## Construct and label a reading
+
+```xgo title="readings.xgo"
+type Reading struct {
+    Name  string
+    Value int
+}
+
+func (r *Reading) Label() string {
+    return "${r.Name}: ${r.Value}"
+}
+
+func makeReading(value int) *Reading {
+    return {Name: "wind", Value: value}
+}
+
+func printReading(r *Reading) {
+    echo r.label
+}
+
+printReading {Name: "rain", Value: 3}
+printReading makeReading(12)
+```
+
+Run `xgo run readings.xgo`.
+
+```text
+rain: 3
+wind: 12
+```
+
+The parameter to `printReading` and the result of `makeReading` both have type `*Reading`. In those contexts XGo infers the type of the keyed literal. You could write `&Reading{Name: "rain", Value: 3}` explicitly. Use the explicit type when supplying positional fields, as in `&Reading{"rain", 3}`.
+
+Reading `r.label` calls `r.Label()`. XGo calls this shorthand for eligible zero-argument methods an *auto property*.
+
+## Call a method or save it for later
+
+Save this program as `method-value.xgo`. On its own line, `reading.Report` calls the parameterless method. In the assignment to `report`, the same selector binds the method to `reading` and yields a `func()` value.
+
+```xgo title="method-value.xgo"
+type Reading struct {
+    Name string
+}
+
+func (r *Reading) Report() {
+    echo r.Name
+}
+
+reading := &Reading{Name: "rain"}
+reading.Report
+
+var report func() = reading.Report
+reading.Name = "wind"
+report()
+```
+
+Run `xgo run method-value.xgo`.
+
+```text
+rain
+wind
+```
+
+The first call prints `rain`. The saved function still refers to the same `Reading` through its pointer receiver, so the later call prints `wind`. See [Method values](https://go.dev/ref/spec#Method_values) for the shared Go rule. The lowercase `r.label` in the previous exercise is the XGo auto-property form and produces the result of calling `r.Label()`.
+
+## Attach and read a type tag
+
+```xgo title="tagged.xgo"
+import "reflect"
+
+type Reading struct {
+    _ "Daily reading"
+    Value int `json:"value"`
+}
+
+kind := reflect.TypeOf(Reading{})
+tag := kind.Field(0).Tag
+echo tag.Get("_")
+field := kind.Field(1)
+echo field.Tag.Get("json")
+```
+
+Run `xgo run tagged.xgo`.
+
+```text
+Daily reading
+value
+```
+
+XGo represents the type tag `_ "Daily reading"` as a Go blank field of type `struct{}` with an `_` tag key. An ordinary Go struct field tag such as `json:"value"` belongs to its named field.
+
+## Iterate over readings
+
+```xgo title="iterator.xgo" localOnly
+type Readings struct {
+    values []int
+}
+
+func (r *Readings) XGo_Enum() func(func(int) bool) {
+    return func(yield func(int) bool) {
+        for value in r.values {
+            if !yield(value) {
+                return
+            }
+        }
+    }
+}
+
+readings := &Readings{values: [12, 18, 24, 30]}
+for value in readings {
+    if value > 20 {
+        break
+    }
+    echo value
+}
+```
+
+In a local terminal, run `xgo run iterator.xgo`.
+
+```text
+12
+18
+```
+
+`XGo_Enum` supplies values to the loop through `yield`. When the loop breaks, `yield` returns `false`. The iterator must then stop calling it. See [For statements](/docs/reference/for-loops) for other iterator signatures.
+
+Continue with [Run and build a multi-file project](/docs/tutorials/organize-projects).

@@ -1,0 +1,9 @@
+{
+  "title": "Reference and development",
+  "pages": [
+    "../cli-reference",
+    "../web-playgrounds",
+    "../troubleshooting",
+    "../contributing"
+  ]
+}

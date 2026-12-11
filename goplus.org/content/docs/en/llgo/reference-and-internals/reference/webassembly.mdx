@@ -1,0 +1,56 @@
+---
+title: WebAssembly profiles
+description: Choose a WebAssembly host and match it to LLGo's build outputs and runner.
+---
+
+Choose a profile based on the host that will load your program. Memory32 and Memory64 refer to the width of WebAssembly memory addresses.
+
+| Build selection | Profile | Host and runner in v1.0.10 |
+| --- | --- | --- |
+| `-target=wasi` or `-target=wasip1` | W32, Memory32 | Threaded WASI Preview 1 on LLGo's Wasmer fork |
+| `-target=emscripten` or `-target=wasm` | J32, Memory32 | Emscripten ES module with the LLGo Node.js runner |
+| `-target=emscripten-memory64` | J64, Memory64 | Emscripten ES module with the LLGo Memory64 runner |
+| `GOOS=js GOARCH=wasm` | J32, Memory32 | Go-compatible JavaScript APIs with LLGo's browser loader or Node.js runner |
+| `GOOS=wasip1 GOARCH=wasm` | W32, Memory32 | Go's WASI source selection with LLGo's threaded Wasmer runner |
+
+Inspect a named profile with `llgo env -json -target=wasi`. Use `-emulator` with `llgo run` or `llgo test` to select a named profile's runner. With raw `GOOS` and `GOARCH`, LLGo selects the host adapter from the environment when running the program. [Build and run a WebAssembly program](/docs/llgo/tutorials/webassembly)
+
+## Match Go and C layouts
+
+LLGo v1.0.10 uses Go's 64-bit word model on all three profiles. The C compiler uses the address width of the selected Wasm target. This matters when a binding takes a pointer to a struct or passes an array to C.
+
+| Size in bytes | J32 and W32 | J64 |
+| --- | ---: | ---: |
+| Go `int`, `uint`, `uintptr`, or ordinary Go pointer | 8 | 8 |
+| C `int` | 4 | 4 |
+| C `long`, `size_t`, or data pointer | 4 | 8 |
+
+For example, a C struct with a `void *data` field followed by a `size_t size` field places `size` at byte 4 on Memory32 and byte 8 on Memory64. An ordinary Go struct with `Data unsafe.Pointer` and `Size uintptr` places its second field at byte 8 on both. Adding a leading `structs.HostLayout` marker preserves those Go field widths. For a Memory32 record that uses this marker, represent the C address and size as two 32-bit fields and convert them at the boundary.
+
+Existing bindings may use the older struct-level `//llgo:cdecl` directive. Such records use C storage widths for pointer and `uintptr` fields, so the same two fields occupy four bytes each on Memory32 and eight each on Memory64. When migrating a binding to `structs.HostLayout`, compare the Go field offsets with C's `offsetof` on each target.
+
+## JavaScript hosts
+
+The named Emscripten profiles produce an ES module and a sibling `.wasm` file. Keep the files together and use the runner for that profile.
+
+For `-target=emscripten-memory64`, LLGo uses Clang from the LLVM installation that built LLGo to compile its generated LLVM IR. Emscripten compiles the C and C++ sources and performs the final link. If Clang rejects `-enable-emscripten-sjlj`, check which `clang` is on `PATH`.
+
+A build with `GOOS=js GOARCH=wasm` selects the Go `syscall/js` API and publishes an LLGo `wasm_exec.js` loader beside the WebAssembly file. The loader exposes Go's browser API, including `new Go()`, `go.importObject`, and `go.run()`. Use the generated loader with its matching module because LLGo's binary has Emscripten-generated imports. When several builds share a directory, the loader may be named after the output stem, such as `app_wasm_exec.js`.
+
+On Emscripten builds, `-goroutine-stack-size=2MB` sets the fixed goroutine stack and Asyncify buffer sizes. The main stack has a separate limit. `-pthread-stack-size` is an alias. Emscripten's browser runtime can opt into a bounded worker pool with `LLGO_WASM_WORKERS=2` through `16`.
+
+### Filesystem access
+
+In a browser, Go and C code in the same Emscripten module share the runtime's virtual filesystem, including open file descriptors and the working directory. The default in-memory filesystem (MEMFS) stores files for the lifetime of the module. For persistence, configure a persistent mount in the application. The generated module includes the browser filesystem host for Memory32 and Memory64. Custom loaders can still use the generated `wasm_fs.js` attachment API.
+
+Both the single-worker scheduler and the bounded worker pool forward filesystem operations to the Emscripten runtime thread. Changes to the working directory or a shared file descriptor are visible to other workers in the module. Use application-level coordination when goroutines depend on the order of these changes.
+
+In Node.js, Go file operations use `node:fs` and resolve paths on the host. C file operations still use Emscripten's virtual filesystem. Test Go and C filesystem interoperability in the host where you will ship the application.
+
+## Threaded WASI
+
+W32 uses wasi-libc's POSIX thread startup, shared linear memory, and LLGo's threaded garbage collector. It runs without Binaryen Asyncify. The module imports shared `env.memory` and `wasi.thread-spawn` in addition to WASI Preview 1. LLGo's Wasmer fork provides the thread, exception, and compiled-module-cache support required by this profile.
+
+Each WASI goroutine uses a host thread, so host thread and memory limits constrain concurrency. The process stack, individual goroutine stacks, and Wasmer's host stack have separate budgets. A custom W32 profile can inherit `wasi` and set `wasm-initial-memory`, `wasm-max-memory`, and `wasm-stack-size` in bytes. Memory sizes must be multiples of 64 KiB. The process stack must be 16-byte aligned.
+
+LLGo v1.0.10's coverage implementation supports native execution. Wasm and emulator targets reject coverage flags. [LLGo coverage](/docs/llgo/build-test-debug/testing/coverage)

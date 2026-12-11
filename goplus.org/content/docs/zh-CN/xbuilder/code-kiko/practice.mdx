@@ -1,0 +1,33 @@
+---
+title: CodeKiko 综合练习
+description: 完成两条路线，用启动事件和按键控制收获，再制作自己的游戏。
+---
+
+学完[第一至第四章](/zh-CN/docs/xbuilder/code-kiko/movement-and-loops)后练习路线，学完[第五至第八章](/zh-CN/docs/xbuilder/code-kiko/decisions-and-input)后练习收获。保留每个项目自带的舞台和精灵。
+
+## 综合一 路线和循环
+
+1. 打开[项目 26](https://x.qiniu.com/editor/curator/Coding-Course-26/sprites/Kiko/code)。用初始值 `d = 60` 运行一次，观察五次前进各走了多远。对照石板路，确定距离和转向需要在哪里调整。用变量保存共用的距离，把重复的转向和前进放进 `repeat`。
+2. 打开[项目 27](https://x.qiniu.com/editor/curator/Coding-Course-27/sprites/Kiko/code)。将已给出的 `d = 320` 用在合适的路段，再按需要补上较短的移动。对照摆好的石板检查路线。
+
+两个项目都要让 Kiko 到达萝卜的位置。每改好一段就预览一次，逐段检查。
+
+## 综合二 启动事件和按键
+
+| 项目 | 补全代码并检查结果 |
+| --- | --- |
+| [37. 一个启动处理器](https://x.qiniu.com/editor/curator/Coding-Course-37/sprites/Kiko/code) | 在萝卜成熟且尚未收获的分支填入 `turnTo v` 和 `stepTo v`。运行预览，确认收齐九个萝卜后循环停止。 |
+| [38. 手动浇水](https://x.qiniu.com/editor/curator/Coding-Course-38/sprites/Kiko/code) | 沿用项目 37 的收获循环，保留已有的 `onKey KeyW`。还有未成熟的萝卜时按 W，检查处理器给第一个未成熟的萝卜浇水后退出循环。 |
+| [39. 监控体力](https://x.qiniu.com/editor/curator/Coding-Course-39/sprites/Kiko/code) | 保留第一个 `onStart` 中的收获流程，补全第二个里的恢复循环。恢复时将 `isRest` 设为真，恢复后清除它。初始脚本需要 `power > 20` 才能浇水，可以在 `power <= 20` 时开始恢复，让体力恰好为 20 时也能继续。检查休息后能否继续收获。 |
+| [40. 按键休息](https://x.qiniu.com/editor/curator/Coding-Course-40/sprites/Kiko/code) | 在两个启动处理器里补全收获与自动恢复。体力较低时按 R，检查独立的 `onKey KeyR` 播完休息动画后增加 20 点体力，最高加到 100。 |
+
+两个 `onStart` 处理器让收获和体力监控独立运行。`isRest` 告诉收获循环何时暂停发起下一步动作。
+
+## 综合三 制作完整游戏
+
+学完[第九、十章](/zh-CN/docs/xbuilder/code-kiko/multiple-sprites)后新建项目。选定一个目标，例如让玩家在倒计时结束前到达检查点，再添加实现目标所需的舞台和精灵。
+
+1. 让一个精灵响应按键，在预览里检查移动。
+2. 用变量记录进度，再用条件判断游戏何时结束。
+3. 让第二个精灵响应一条消息，或使用一个共用的舞台函数。先完成并测试一个行为，再添加下一个。
+4. 分别测试达成目标和未达成目标的情况。再次运行项目，确认游戏以预期的状态开始。

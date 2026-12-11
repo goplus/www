@@ -1,0 +1,10 @@
+{
+  "title": "Compilation targets",
+  "collapsible": true,
+  "defaultOpen": true,
+  "pages": [
+    "targets",
+    "webassembly",
+    "embedded"
+  ]
+}

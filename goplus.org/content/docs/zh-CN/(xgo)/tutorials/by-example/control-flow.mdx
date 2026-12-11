@@ -1,0 +1,81 @@
+---
+title: "分支和循环"
+description: "选择 switch 分支，比较传统的 Go 循环和 XGo 的迭代写法。"
+---
+
+选择运费并遍历需要包装的物品。 把每个示例分别保存为代码块标注的文件名，然后运行 `xgo run filename.xgo`，把命令中的文件名换成实际保存的文件名。
+
+[控制流教程](/zh-CN/docs/tutorials/control-flow)介绍 `if`、`else`、`continue` 和 `break`。
+
+## 按值选择分支
+
+用 `switch` 决定运费。一个分支可以列出多个匹配值。匹配分支执行完后会退出 `switch`，显式使用 `fallthrough` 时会继续执行下一个分支。
+
+```xgo title="shipping.xgo" playground
+zone := "nearby"
+switch zone {
+case "local", "nearby":
+    echo 4
+case "remote":
+    echo 9
+default:
+    echo "unknown zone"
+}
+```
+
+```text
+4
+```
+
+## 循环写法
+
+用三段式 `for` 循环执行固定次数的操作，再用只带条件的循环倒计时。Go 的 `range` 写法和 XGo 的 `in` 写法都可以遍历切片。只需要元素的值时可用 `for value in items`。Go 风格的 `for index := range items` 只有一个变量，它保存的是下标。
+
+```xgo title="loop-forms.xgo" playground
+total := 0
+for i := 1; i <= 3; i++ {
+    total += i
+}
+echo total
+
+remaining := 2
+for remaining > 0 {
+    echo remaining
+    remaining--
+}
+
+items := ["label", "tape"]
+for index, item := range items {
+    echo index, item
+}
+for item in items {
+    echo item
+}
+```
+
+```text
+6
+2
+1
+0 label
+1 tape
+label
+tape
+```
+
+### 筛选数值范围
+
+从 1 开始生成小于 8 的奇数，再打印其中大于 3 的数。`1:8:2` 的最后一个数是步长，范围不包含结束值。
+
+```xgo title="range-filter.xgo"
+for number in 1:8:2 if number > 3 {
+    echo number
+}
+```
+
+```text
+5
+7
+```
+
+继续[练习集合和指针](/zh-CN/docs/tutorials/by-example/collections-and-pointers)。

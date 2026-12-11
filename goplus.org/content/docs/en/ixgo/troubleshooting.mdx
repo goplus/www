@@ -1,0 +1,16 @@
+---
+title: Troubleshoot iXGo commands and hosts
+description: Diagnose installation, build output, test flags, and generated package registration.
+---
+
+Record the working directory, `go version`, and `ixgo version` first. The paths below use the [reading converter module](/docs/ixgo/tutorials/test-a-package).
+
+| Symptom | What to check |
+| --- | --- |
+| The shell cannot find `ixgo` after installation | Check `go env GOBIN`. If empty, look in the `bin` directory under `go env GOPATH`. Add the installation directory to `PATH`. |
+| `ixgo build .` succeeds but there is no executable | The command prepares an interpreter in memory. Run `ixgo run .` and check that the program prints `6`. |
+| A test reports `flag provided but not defined: -cover` or `-fuzz` | These two options are unsupported at this revision. Run `ixgo test ./reading` to check package behavior in the interpreter. |
+| `ixgo export .` reports `not found packages` at the module root | The exporter skips packages named `main`. Give it the library directory, `./reading`. |
+| The host fails to compile its generated registration import | Run `ixgo export -outdir bindings ./reading` from the module root. Check that `bindings/example.com/readings/reading/export.go` exists and compare its location with the host's blank import. |
+
+For an import that behaves differently across hosts, run `ixgo run -x .` and look for `example.com/readings/reading`. The import trace identifies packages loaded from source and packages already registered. See [Validate an interpreter change](/docs/ixgo/contributing) to report a reproduction.

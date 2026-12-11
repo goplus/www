@@ -1,0 +1,46 @@
+---
+title: XGo for New Programmers
+sidebarTitle: New to programming?
+description: Run your first XGo program, change its inputs, and learn how XGo builds on Go. No programming experience needed.
+---
+
+Use XGo to count how many seeds fit in a set of planting trays. Change the number of trays and see the result change. You can do this in your browser without installing anything.
+
+## Run a program
+
+A program is a set of instructions a computer can follow. This one counts the spaces in three trays with six spaces per tray. Open **Try this example** below the code and select **Run**.
+
+```xgo title="trays.xgo"
+trays := 3
+spacesPerTray := 6
+spaces := trays * spacesPerTray
+println "Seeds needed:", spaces
+```
+
+```text
+Seeds needed: 18
+```
+
+The program runs these instructions from top to bottom. The first line creates a **variable** named `trays` and gives it the value `3`. The next line does the same for `spacesPerTray`. The third line uses `*` to multiply the two values and stores the result in `spaces`. The last line uses `println` to show the text in quotation marks followed by the result.
+
+To run it on your computer, follow the setup guide, save the code as `trays.xgo`, and open a terminal in the folder where you saved it. A terminal is an app where you type commands. [Install Go and XGo](/docs/getting-started/installation).
+
+```bash
+xgo run trays.xgo
+```
+
+## Change one value and predict the result
+
+In the browser example or your saved file, change `trays := 3` to `trays := 5`. Work out what the program will print before you run it again. You should see `Seeds needed: 30`. Try setting the number of trays to zero. What happens?
+
+Now put quotation marks around the `5`. Run it again. XGo reports an error at the multiplication because `"5"` represents text and the program needs a number there. The kind of value, such as a number or a piece of text, is called its **type**. Remove the quotation marks and run it once more to get `Seeds needed: 30` again.
+
+## How XGo builds on Go
+
+Go is the programming language that XGo extends. XGo lets you start with the instructions you want to run, as you did with the tray counter. With the default toolchain, the XGo compiler translates those instructions to Go code, and the Go tools build the program. You can keep writing XGo while using existing **Go packages**, collections of code you can reuse. Go and XGo files can also work together in one package as a project grows. [Call a Go package in the language tour](/docs/tutorials/language-tour#call-a-go-package).
+
+## Keep learning
+
+- Print and personalize a greeting in [Your first XGo program](/docs/getting-started/hello-world).
+- Practice variables in the first of nine lessons, [Build a small XGo program](/docs/tutorials/first-program).
+- If you’ve worked with Scratch sprites, see how an XGo game responds to events. [Build a scoring game with SPX](/docs/spx/tutorials/score-game).

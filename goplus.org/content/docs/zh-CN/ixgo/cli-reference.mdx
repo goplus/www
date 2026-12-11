@@ -1,0 +1,33 @@
+---
+title: iXGo 命令参考
+description: 查询解释执行、构建、测试和导出命令及其诊断选项。
+---
+
+下表的包名和文件名来自[读数模块教程](/zh-CN/docs/ixgo/tutorials/test-a-package)。请在模块根目录使用这些命令。
+
+| 命令 | 结果 |
+| --- | --- |
+| `ixgo version` | 输出解释器版本、构建所用的 Go 版本和宿主平台。 |
+| `ixgo` 或 `ixgo repl` | 启动交互终端。用 `ixgo repl -go` 切换为 Go 语法。 |
+| `ixgo build .` | 加载并检查包，在内存中创建解释器。构建本身不生成独立可执行文件。 |
+| `ixgo run .` | 运行当前包的主函数。也可以用 `ixgo run main.go` 运行单个文件。程序参数放在包或文件名之后。 |
+| `ixgo test ./reading` | 运行库的包测试。该版本不接受 `-cover` 和 `-fuzz`。 |
+| `ixgo export -outdir bindings ./reading` | 在输出目录中按完整导入路径生成注册代码。省略 `-outdir` 时将代码写至标准输出。 |
+
+独立的 `qexp` 命令复用 `ixgo export` 的实现。按[导出包教程](/zh-CN/docs/ixgo/tutorials/export-a-package)操作只需安装 `ixgo`。
+
+## 运行选项
+
+把选项写在 `ixgo run` 与源文件或包之间。例如，`ixgo run -x .` 列出导入的包及其加载来源，再运行程序。
+
+| 选项 | 用途 |
+| --- | --- |
+| `-mod readonly`、`-mod vendor`、`-mod mod` | 选择模块加载模式。 |
+| `-tags` | 传入逗号分隔的构建标签。 |
+| `-v` | 在程序输出前显示已加载包的路径。 |
+| `-x` | 查看导入项来自已注册的包还是源文件。 |
+| `-ssa` | 查看静态单赋值（SSA）中间表示的指令。 |
+| `-ssa-trace` | 跟踪解释执行的指令。 |
+| `-exp-gc=false` | 关闭默认启用的实验性 `runtime.GC` 支持。 |
+
+使用 `ixgo help run`、`ixgo help build` 和 `ixgo help export` 查看对应命令的用法。各命令支持的选项有差异。

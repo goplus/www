@@ -1,0 +1,65 @@
+---
+title: 写给 Go 开发者的 XGo 入门
+sidebarTitle: Go 开发者入门
+description: 把一个 Go 小程序改写成 XGo，看看 Go 的函数、类型和包如何继续使用。
+---
+
+如果你已经会写 Go，可以从一个小程序开始，把保存构建步骤的切片拼成一行文字。运行 Go 和 XGo 两个版本，对比源码。XGo 扩展了 Go，你可以继续使用熟悉的标准库和包结构。要在本地动手，请先准备两个命令行工具。[安装 Go 和 XGo](/zh-CN/docs/getting-started/installation)
+
+## 先用 Go 实现
+
+在空目录中把程序保存为 `pipeline.go`，执行 `go run pipeline.go`。辅助函数把一个 `[]string` 和分隔符传给 `strings.Join`。
+
+```go title="pipeline.go" verify="go run pipeline.go"
+package main
+
+import (
+	"fmt"
+	"strings"
+)
+
+func pipelineLabel(stages []string) string {
+	return strings.Join(stages, " -> ")
+}
+
+func main() {
+	stages := []string{"build", "test", "deploy"}
+	fmt.Println(pipelineLabel(stages))
+}
+```
+
+```text
+build -> test -> deploy
+```
+
+## 改写成 XGo
+
+在同一个目录中把下面的版本保存为 `pipeline.xgo`，使用标准 Go 后端执行 `xgo run pipeline.xgo`。
+
+```xgo title="pipeline.xgo"
+import "strings"
+
+func pipelineLabel(stages []string) string {
+    return strings.Join(stages, " -> ")
+}
+
+stages := ["build", "test", "deploy"]
+echo pipelineLabel(stages)
+```
+
+```text
+build -> test -> deploy
+```
+
+- **程序入口。** 在这个可执行程序中，XGo 会补上 `package main`，并把顶层语句放进生成的 `main` 函数。辅助函数仍然是普通函数。
+- **切片字面量。** XGo 根据 `["build", "test", "deploy"]` 的三个字符串元素推断出 `[]string`。辅助函数显式声明的参数类型和返回类型沿用 Go 版本。[切片字面量](/zh-CN/docs/reference/slices)
+- **函数调用。** 内置函数 `echo` 的参数可以用空格直接跟在函数名后。内层调用 `pipelineLabel(stages)` 保留圆括号，其返回值就是要打印的内容。[命令与函数调用](/zh-CN/docs/reference/function-calls)
+- **导入。** 两个版本都使用 Go 标准库中的 `strings.Join`。[strings.Join 的函数签名和行为](https://pkg.go.dev/strings#Join)
+
+把 `pipeline.xgo` 中的切片改为 `["lint", "test"]`，再执行同一条命令。现在输出为 `lint -> test`。构建步骤的数量变了，辅助函数接收的类型仍然是 `[]string`。
+
+## 在现有 Go 包中使用 XGo
+
+你可以从一个文件开始把 XGo 引入 Go 代码库。同一个包内的 Go 和 XGo 源文件可以互相调用函数。接下来，试着在 Go 包里添加一个 XGo 函数，再构建一个使用该包的 Go 程序。[Go 互操作](/zh-CN/docs/interoperability/go)
+
+想先了解其他 XGo 写法，可以继续阅读 [XGo 语言导览](/zh-CN/docs/tutorials/language-tour)。查找两门语言共用的 Go API 和工具时，可以参考 [XGo 开发者的 Go 资源](/zh-CN/docs/interoperability/go-resources)。

@@ -1,0 +1,84 @@
+---
+title: Go 语言与标准库支持
+sidebarTitle: Go 支持
+description: 检查 Go 源码、标准库和运行时行为能否满足你的 LLGo 目标要求。
+---
+
+LLGo v1.0.10 接受 Go 1.20 及以上版本的源码，语言语法支持到 Go 1.27。所选的 Go 工具链决定可用的标准库 API 和版本构建标签。LLGo 使用自己的后端和运行时，应用能用哪些库功能还取决于目标平台提供的系统服务。
+
+## 阅读兼容性测试结果
+
+- **Go 语言。** LLGo 从所选 Go 工具链的 `GOROOT/test` 中运行适用的用例。测试运行器分别记录通过和预期失败，并区分只适用于标准 Go 编译器内部实现的用例与因宿主环境而跳过的用例。
+- **标准库。** 上游常规的本机检查覆盖一组核心包。兼容性测试套件使用实际的 Go 1.20 至 1.27 工具链。Go 1.20 至 1.26 在 Linux 上分别运行代表性包。Go 1.27 运行完整的本机套件，其中 Windows 分别测试 MSVC 和 MinGW。应用自己的测试应在部署目标上覆盖实际使用的 API。
+- **Go 命令。** `fmt`、`mod`、`work` 等命令由 LLGo 转交给 Go 执行。LLGo 自行实现 `build`、`run` 和 `test`，并规定支持哪些参数。需要 `-race`、`-pgo` 或执行跟踪的工作流，仍须使用标准 Go 工具链完成这些步骤。[Go 命令兼容性](/zh-CN/docs/llgo/build-test-debug/toolchain/go-compatibility)
+
+## 各目标上的标准库测试实例
+
+在下表中查找贴近你应用的测试。每项结果对应特定目标和用例或套件。例如，JSON 测试验证内存中的编解码。网络访问、文件访问和进程执行还取决于目标环境的系统服务。
+
+| 目标 | 包或能力 | v1.0.10 的验证结果 |
+| --- | --- | --- |
+| 本机 macOS amd64 | `encoding/binary` 字节序往返 | 本地使用 Go 1.27.4 验证。`TestEndianUintRoundTrip` 在大端和小端字节序下均通过 16、32 和 64 位无符号整数的写入与读回测试。 |
+| 本机 Linux、macOS 和 Windows | `bytes`、`encoding/json`、`fmt`、`io`、`strings`、`sync` 等核心包 | 上游 CI 在发行版提交上运行了 Go 1.27 核心套件。Windows 分别验证 MSVC 和 MinGW。 |
+| WASI、Emscripten Memory32 和 Memory64 | `bytes`、`strings`、`encoding/json` | 上游标准库测试任务在三个目标配置上均通过这三个包的测试。脚本会确认每个包都执行完毕，并检查是否有失败或跳过的用例。 |
+| GoJS（`GOOS=js GOARCH=wasm`） | `runtime`，包括调用者信息 | 上游测试命令任务在 GoJS 宿主下通过了运行时套件。 |
+| 裸机 | 板卡配置，包括 Cortex-M QEMU | 上游 CI 在发行版提交上为测试矩阵中的板卡编译了空程序和 `defer` 程序，并在模拟器中运行了 Cortex-M 调试用例。先查看目标配置提供的服务，再用实机验证外设和设备行为。[嵌入式目标](/zh-CN/docs/llgo/compilation-targets/embedded/targets) |
+
+要运行本机字节序测试，请创建空目录，运行 `go mod init example.com/endian`，将以下测试保存为 `endian_test.go`。
+
+```go title="endian_test.go" verify="llgo test -v ."
+package endian_test
+
+import (
+	"encoding/binary"
+	"math"
+	"testing"
+)
+
+func TestEndianUintRoundTrip(t *testing.T) {
+	orders := []struct {
+		name  string
+		order binary.ByteOrder
+	}{
+		{"little", binary.LittleEndian},
+		{"big", binary.BigEndian},
+	}
+
+	values16 := []uint16{0, 1, 0x1234, math.MaxUint16}
+	values32 := []uint32{0, 1, 0x89abcdef, math.MaxUint32}
+	values64 := []uint64{0, 1, 0x0102030405060708, math.MaxUint64}
+
+	buf := make([]byte, 8)
+	for _, order := range orders {
+		for _, v := range values16 {
+			order.order.PutUint16(buf[:2], v)
+			if got := order.order.Uint16(buf[:2]); got != v {
+				t.Fatalf("%s Uint16 round-trip mismatch: got 0x%x want 0x%x", order.name, got, v)
+			}
+		}
+		for _, v := range values32 {
+			order.order.PutUint32(buf[:4], v)
+			if got := order.order.Uint32(buf[:4]); got != v {
+				t.Fatalf("%s Uint32 round-trip mismatch: got 0x%x want 0x%x", order.name, got, v)
+			}
+		}
+		for _, v := range values64 {
+			order.order.PutUint64(buf, v)
+			if got := order.order.Uint64(buf); got != v {
+				t.Fatalf("%s Uint64 round-trip mismatch: got 0x%x want 0x%x", order.name, got, v)
+			}
+		}
+	}
+}
+```
+
+运行 `llgo test -v .`，输出中应包含 `--- PASS: TestEndianUintRoundTrip` 和 `PASS`。
+
+如果依赖会打开文件或套接字，在目标平台上运行能触发对应代码的实际任务。让运行器和权限与部署环境一致。[WebAssembly 宿主要求](/zh-CN/docs/llgo/reference-and-internals/reference/webassembly) · [检查嵌入式目标](/zh-CN/docs/llgo/compilation-targets/embedded/targets)
+
+## 检查项目的 Go 兼容性
+
+1. 在模块根目录用 `llgo list -json ./...` 检查所选的包源码。依赖使用构建约束时，与 `go list -json ./...` 的 `GoFiles`、`CgoFiles` 和 `SFiles` 比对。LLGo 默认使用的源码构建标签包括 `llgo` 和 `purego`。指定命名目标也会改变源码选择。[迁移 Go 项目](/zh-CN/docs/llgo/tutorials/from-go)
+2. 使用 LLGo 构建并运行包测试，再在目标环境中运行代表性任务。本机环境尤其要检查高并发和深层递归。每个本机 goroutine 对应一个操作系统线程，使用固定大小的本机栈。`runtime.GOMAXPROCS` 保留并返回设置值，LLGo 调度器的并发上限独立于该设置。[运行时模型](/zh-CN/docs/llgo/reference-and-internals/compiler/runtime)
+3. 对使用 `import "C"` 的包，准备所需的头文件、库和 C 工具链，在本机目标上验证。上游本机 cgo 测试覆盖 `C.` 调用、C 结构体和 `errno`。有宿主的 Wasm 目标通过 `LLGoFiles`、`go:linkname` 等 LLGo 机制编译原生源码并调用 C 接口。[加入原生源码文件](/zh-CN/docs/llgo/reference-and-internals/native-files)
+4. 如果依赖包含 `.s` 文件、用 `unsafe` 检查数据布局，或链接到运行时内部符号，请单独测试。LLGo 可将所选架构和包中适用的 Go 汇编翻译为 LLVM 代码。依赖标准 Go 编译器栈布局、寄存器约定或运行时内部入口的代码可能需要适配。用 LLGo 从源码构建 Go 依赖，并在受支持的共享库边界使用 C ABI。[导出 C 库](/zh-CN/docs/llgo/tutorials/export-c-library)

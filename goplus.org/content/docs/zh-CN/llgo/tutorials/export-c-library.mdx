@@ -1,0 +1,80 @@
+---
+title: 导出供 C 调用的 LLGo 库
+description: 构建共享库，在 C 可执行程序中调用导出的 Go 函数。
+---
+
+用 LLGo 构建 macOS 共享库，再从 C 可执行程序调用 `Add32` 并打印 `42`。本教程使用 LLGo `v1.0.10`、Go 1.27 和 Xcode Command Line Tools 提供的 Apple Clang。先确认 `llgo version` 和 `xcrun --find clang` 都能成功执行。[安装 LLGo](/zh-CN/docs/llgo/getting-started/installation)
+
+## 创建共享库
+
+在空目录中初始化 Go 模块，再为 C 程序创建目录。
+
+```sh
+go mod init example.com/exportadd
+mkdir caller
+```
+
+将以下代码保存到模块根目录的 `main.go` 中。`//export Add32` 指令让 LLGo 导出名为 `Add32` 的 C 入口。
+
+```go title="main.go" verify='llgo build -buildmode=c-shared -ldflags="-extldflags=$(pkg-config --libs-only-L bdw-gc)" -o libadd.dylib . && xcrun clang -I. caller/main.c -L. -ladd -o caller/demo && ./caller/demo'
+package main
+
+//export Add32
+func Add32(a, b int32) int32 {
+	return a + b
+}
+
+func main() {}
+```
+
+共享库会链接 LLGo 运行时，运行时使用 BDWGC（Boehm 垃圾回收器）。先运行 `pkg-config --libs bdw-gc`，确认能找到该库。如果检查失败，且 BDWGC 安装在自定义位置，请将 `bdw-gc.pc` 所在目录加入 `PKG_CONFIG_PATH`。
+
+在模块根目录构建共享库，将 `pkg-config` 返回的库搜索路径传给外部链接器。
+
+```sh
+llgo build -buildmode=c-shared -ldflags="-extldflags=$(pkg-config --libs-only-L bdw-gc)" -o libadd.dylib .
+```
+
+LLGo 生成 `libadd.dylib` 和 `libadd.h`。生成的头文件声明了 `int32_t Add32(int32_t a, int32_t b)`。编译 C 程序时包含这个头文件，使调用方使用 LLGo 生成的函数签名。[调用约定和类型映射](/zh-CN/docs/llgo/reference-and-internals/reference/calling-conventions)
+
+## 从 C 调用共享库
+
+将程序保存为 `caller/main.c`。使用独立的目录存放 C 程序，让 Go 模块根目录只包含 Go 源码。
+
+```c title="caller/main.c"
+#include "libadd.h"
+#include <inttypes.h>
+#include <stdio.h>
+
+int main(void) {
+    printf("%" PRId32 "\n", Add32(19, 23));
+    return 0;
+}
+```
+
+在模块根目录编译并运行 C 程序。`xcrun clang` 选用能够找到 macOS SDK 头文件的 Apple 编译器。`-I.` 查找生成的头文件，`-L. -ladd` 链接共享库。
+
+```sh
+xcrun clang -I. caller/main.c -L. -ladd -o caller/demo
+./caller/demo
+```
+
+```text
+42
+```
+
+如果可执行程序加载共享库失败，运行 `otool -L caller/demo` 查看链接时写入的路径。本示例需要将共享库保留在该路径。
+
+在 macOS 上，还可以让同一份 C 程序链接静态归档。LLGo 为两种格式生成的头文件都是 `libadd.h`。使用静态归档时，需要将原生运行时依赖传给 C 链接器，并确保 `llvm-ar` 已加入 `PATH`，这样 LLGo 才能创建归档文件。
+
+```sh
+llgo build -buildmode=c-archive -o libadd.a .
+xcrun clang -I. caller/main.c libadd.a \
+  $(pkg-config --libs bdw-gc) $(pkg-config --libs libffi 2>/dev/null || echo -lffi) \
+  -lpthread -lm -lresolv -o caller/static-demo
+./caller/static-demo
+```
+
+```text
+42
+```

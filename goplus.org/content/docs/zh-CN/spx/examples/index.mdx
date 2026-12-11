@@ -1,0 +1,52 @@
+---
+title: SPX 游戏示例
+description: 运行 SPX v4.0.2 随附的七个示例，并在早期版本的完整游戏中跟踪具体功能。
+---
+
+运行 SPX `v4.0.2` 源码仓库中的示例，观察舞台代码、精灵脚本和素材如何配合。按[第一个 SPX 游戏](/zh-CN/docs/spx)安装运行环境，从该仓库的根目录执行以下命令。
+
+## SPX v4.0.2 随附示例
+
+`make list-demos` 会列出七个示例的目录和序号。用表中的命令启动对应示例。启动下一个示例前，先关闭游戏窗口。
+
+| 启动命令 | 观察什么 | 在哪里查看 |
+| --- | --- | --- |
+| `spx run --path tutorial/00-Blank` | 打开一个 480 × 360 的空舞台。 | `main.spx` 起初为空。`assets/index.json` 设置舞台尺寸。[添加舞台事件](#添加舞台事件) |
+| `spx run --path tutorial/00-Hello` | 游戏开始时，小牛显示一句问候。 | `Calf.spx` 注册 `onStart`。[修改问候语](/zh-CN/docs/spx#运行-hello-并修改-calf-的对白) |
+| `spx run --path tutorial/01-Weather` | Kai 提问，Jaime 回答，然后 Kai 继续提问。 | `Kai.spx` 的首次 `broadcast` 触发 `Jaime.spx` 的 `onMsg` 处理函数。[在精灵之间传递消息](/zh-CN/docs/spx/tutorials/messages-and-state#让下一个精灵接话) |
+| `spx run --path tutorial/02-Dragon` | 龙随机移动，碰到鲨鱼后计分监视器上的值增加。 | `Dragon.spx` 增加 `score`，`assets/index.json` 将计分监视器绑定到它。[修改计分增量](/zh-CN/docs/spx/tutorials/messages-and-state#改变监视器显示的得分) |
+| `spx run --path tutorial/03-Clone` | 点击小牛创建带编号的克隆。还有克隆时，点击箭头撤销最近一次克隆。 | `Calf.spx` 保存各自的 `id`，`main.spx` 保存共用计数器 `gid`。`Arrow.spx` 广播撤销消息。[跟踪克隆编号](/zh-CN/docs/spx/tutorials/clones-and-animation#找出最后创建的克隆) |
+| `spx run --path tutorial/04-Bullet` | 移动指针控制持续射击的飞机。子弹到达舞台边缘时消失。 | `MyAircraft.spx` 创建子弹克隆。`Bullet.spx` 移动子弹，在到达边缘时销毁它。[改变射击间隔](/zh-CN/docs/spx/tutorials/clones-and-animation#调整发射间隔) |
+| `spx run --path tutorial/05-Animation` | 瞄准下落敌人的下方。命中同一个敌人三次后，会播放它的死亡动画。 | `SmallEnemy.spx` 统计命中次数并调用 `die`。敌人素材的配置定义了动画帧。[调整动画速度](/zh-CN/docs/spx/tutorials/clones-and-animation#放慢命中动画) |
+
+## 添加舞台事件
+
+用空舞台示例检查一个舞台事件，再添加精灵。将下面的代码保存到 `tutorial/00-Blank/main.spx`。
+
+```xgo title="main.spx" verify="spx run --path tutorial/00-Blank --headless"
+onStart => {
+    println "Stage started"
+}
+```
+
+从仓库根目录运行，过程不会打开游戏窗口。
+
+```sh
+spx run --path tutorial/00-Blank --headless
+```
+
+```text
+Stage started
+```
+
+按 Ctrl+C 结束。接下来可沿 [SPX 学习路径](/zh-CN/docs/spx/tutorials)添加精灵、消息和碰撞。
+
+## 早期版本的完整游戏
+
+选一个游戏，从舞台脚本逐步跟进精灵的处理逻辑。每篇解读都链接到固定的源码提交，并注明对应版本的启动命令。
+
+| 游戏 | `go.mod` 中的 SPX 版本 | 可跟踪的行为 |
+| --- | --- | --- |
+| [AircraftWar](/zh-CN/docs/spx/examples/aircraft-war) | v1.0.0 | 从战斗消息找到全局得分和获胜条件。 |
+| [FlappyCalf](/zh-CN/docs/spx/examples/flappy-calf) | v1.1.0 | 从输入事件看到小牛怎样移动，以及管道怎样克隆。 |
+| [MazePlay](/zh-CN/docs/spx/examples/maze-play) | v1.1.0 | 沿方向键输入，跟踪角色在迷宫中的碰撞检查。 |

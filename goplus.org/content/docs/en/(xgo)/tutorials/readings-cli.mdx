@@ -1,0 +1,92 @@
+---
+title: Build a CLI that summarizes a data file
+sidebarTitle: "Final project: Summarize a data file"
+description: Combine the introductory lessons to read a local file, validate its numbers, and distribute an executable.
+---
+
+Build a tool that counts integer readings and prints their sum. It takes the path as its only argument. This project brings together [functions](/docs/tutorials/functions), [loops](/docs/tutorials/control-flow), [collections](/docs/tutorials/process-collections), and [error handling](/docs/tutorials/error-handling).
+
+## Prepare the input
+
+With XGo and Go installed, create an empty module.
+
+```sh
+mkdir readings
+cd readings
+xgo mod init example.com/readings
+```
+
+Save the following as `readings.txt`. Each whitespace-separated value is one reading.
+
+```text title="readings.txt"
+12 15
+9
+```
+
+## Read and validate the file
+
+Save `main.xgo` alongside the input. The function returns three values so the caller can distinguish an empty file from invalid input. Each failed conversion includes the position of the reading, starting at one.
+
+```xgo title="main.xgo" verify="xgo run . readings.txt"
+import (
+    "fmt"
+    "math"
+    "os"
+    "strconv"
+    "strings"
+)
+
+func summarize(path string) (int, int, error) {
+    data, err := os.ReadFile(path)
+    if err != nil {
+        return 0, 0, err
+    }
+    fields := strings.Fields(string(data))
+    total := 0
+    for i, field := range fields {
+        n, err := strconv.Atoi(field)
+        if err != nil {
+            return 0, 0, fmt.Errorf("reading %d: invalid integer %q", i+1, field)
+        }
+        if (n > 0 && total > math.MaxInt-n) || (n < 0 && total < math.MinInt-n) {
+            return 0, 0, fmt.Errorf("reading %d: running sum is out of range for int", i+1)
+        }
+        total += n
+    }
+    return len(fields), total, nil
+}
+
+if len(os.Args) != 2 {
+    fmt.Fprintln(os.Stderr, "usage: readings FILE")
+    os.Exit(2)
+}
+count, total, err := summarize(os.Args[1])
+if err != nil {
+    fmt.Fprintln(os.Stderr, err)
+    os.Exit(1)
+}
+echo "count:", count, "sum:", total
+```
+
+```text
+count: 3 sum: 36
+```
+
+`math.MinInt` and `math.MaxInt` are the limits of `int` on the target platform. The check rejects a reading if adding it would put the running sum outside those limits.
+
+## Run it and check a failure
+
+Run the first command in the module directory. Append `21` on a new line and run it again. The result becomes `count: 4 sum: 57`. Then replace the contents with `12 bad 9`. The program writes `reading 2: invalid integer "bad"` to standard error and exits with a failure.
+
+```sh
+xgo run . readings.txt
+xgo build -o readings .
+```
+
+Restore the original data and run `./readings readings.txt` on macOS or Linux. On Windows, build with `xgo build -o readings.exe .` and run `.\readings.exe readings.txt`. The executable prints the original count and sum. An empty input file produces `count: 0 sum: 0`.
+
+On a 64-bit target, replace the input with `9223372036854775807 1` and run the executable again. Both readings fit in `int`, but their sum exceeds `math.MaxInt`. The program writes `reading 2: running sum is out of range for int` to standard error and exits with status 1.
+
+## Take the next step
+
+Split `summarize` into a second source file using the [multi-file project lesson](/docs/tutorials/organize-projects). To keep the bad-input case reproducible after the split, follow the [package testing guide](/docs/toolchain/test-package) and test the function's returned error.

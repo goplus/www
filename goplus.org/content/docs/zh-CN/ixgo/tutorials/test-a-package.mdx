@@ -1,0 +1,80 @@
+---
+title: 用 iXGo 运行并测试 Go 模块
+description: 编写一个将读数翻倍的小程序，用 iXGo 运行它，再用包测试核对计算结果。
+---
+
+编写一个能将读数翻倍的程序。完成后，程序会打印 `6`，包测试也会核对同一项计算。下一课继续使用这个模块。先按 [iXGo 入门](/zh-CN/docs/ixgo/getting-started)安装命令。
+
+## 创建模块
+
+在一个空目录中初始化模块，为计算函数建立目录。
+
+```sh
+go mod init example.com/readings
+mkdir reading
+```
+
+将计算函数保存为 `reading/reading.go`。单独放在一个可导入的包中，主程序、测试和下一课的解释器宿主就能共用它。
+
+```go title="reading/reading.go" verify="ixgo run ."
+package reading
+
+func Double(n int) int {
+	return 2 * n
+}
+```
+
+在模块根目录创建 `main.go`。
+
+```go title="main.go" verify="ixgo run ."
+package main
+
+import (
+	"fmt"
+
+	"example.com/readings/reading"
+)
+
+func main() {
+	fmt.Println(reading.Double(3))
+}
+```
+
+## 检查并运行程序
+
+```sh
+ixgo build .
+ixgo run .
+```
+
+构建命令在内存中准备待解释的包，成功时静默退出。运行命令执行 `main` 并打印计算结果。
+
+```text
+6
+```
+
+## 测试计算结果
+
+在函数旁边创建 `reading/reading_test.go`。
+
+```go title="reading/reading_test.go" verify="ixgo test ./reading"
+package reading
+
+import "testing"
+
+func TestDouble(t *testing.T) {
+	if got := Double(3); got != 6 {
+		t.Fatalf("Double(3) = %d, want 6", got)
+	}
+}
+```
+
+在模块根目录运行测试。
+
+```sh
+ixgo test ./reading
+```
+
+看到 `PASS` 后，下一行应以 `ok` 开头并列出测试包。把 `2 * n` 改成 `3 * n` 并重跑测试，此时会出现 `Double(3) = 9, want 6`。将函数恢复为 `2 * n`，再次确认测试通过。
+
+下一课沿用这个模块，[导出包并从 Go 宿主调用它](/zh-CN/docs/ixgo/tutorials/export-a-package)。

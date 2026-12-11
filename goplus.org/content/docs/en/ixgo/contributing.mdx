@@ -1,0 +1,19 @@
+---
+title: Validate an interpreter change
+description: Run a focused exporter test at the documented revision and locate the optional Go runtime workflow.
+---
+
+For a package registration issue, start with the generator test in the iXGo source checkout. It checks generated adapters when direct-call generation is requested.
+
+```sh
+git clone https://github.com/goplus/ixgo.git
+cd ixgo
+git checkout --detach 61dfa28e05d30b5e60b3cfa83b3c79e870cd629e
+go test ./cmd/internal/export -run '^TestGenerateDirectCalls$'
+```
+
+On success, look for `ok` followed by `github.com/goplus/ixgo/cmd/internal/export` and the elapsed time. When reporting an issue, include the commit, `go version`, operating system, minimal input, and actual output. See [the CI workflow at this revision](https://github.com/goplus/ixgo/blob/61dfa28e05d30b5e60b3cfa83b3c79e870cd629e/.github/workflows/go.yml) for the wider test matrix.
+
+## Optional Go runtime
+
+The interpreter, export, and adapter tutorials use the standard Go toolchain. Contributors investigating interface method dispatch can also examine the `goplus.ifacefuncval` build tag. The upstream `Test-IfaceFuncval` CI job patches a separate Go source checkout, rebuilds Go, and runs tagged tests with that toolchain. The tag alone cannot supply the required runtime changes. See the [pinned workflow](https://github.com/goplus/ixgo/blob/61dfa28e05d30b5e60b3cfa83b3c79e870cd629e/.github/workflows/go.yml) and [upstream runtime notes](https://github.com/goplus/ixgo/blob/61dfa28e05d30b5e60b3cfa83b3c79e870cd629e/README.md#ifacefuncval-optional) for the matching Go versions, patch utility, and tests.

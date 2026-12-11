@@ -1,0 +1,28 @@
+{
+  "title": "XGo",
+  "description": "学习 XGo 语言和工具链。",
+  "root": true,
+  "icon": "XGoMark",
+  "pages": [
+    "index",
+    "concepts/why-xgo",
+    "xgo-from-scratch",
+    "xgo-for-go-developers",
+    "---应用方向---",
+    "applications/engineering",
+    "applications/stem-education",
+    "applications/data-science",
+    "---学习 XGo---",
+    "getting-started",
+    "tutorials",
+    "interoperability",
+    "reference",
+    "(class-frameworks)",
+    "toolchain",
+    "examples",
+    "ecosystem/index",
+    "resources",
+    "ai",
+    "contributing"
+  ]
+}

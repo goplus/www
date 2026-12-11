@@ -1,0 +1,44 @@
+---
+title: 在本地运行第一个 SPX 游戏
+description: 启动 Hello 游戏，修改精灵的对白，并从教程中学习消息、克隆与动画。
+---
+
+在本机运行 SPX 的 Hello 游戏，修改 Calf 精灵显示的对白。SPX 是兼容 Scratch 的二维游戏引擎，项目由 `.spx` 类文件和素材目录组成。
+
+## 准备运行时
+
+安装 Git、Make、Go 和 XGo CLI，并确保 Go 的可执行文件目录在 `PATH` 中。Windows 使用 Git Bash 并安装 MinGW-w64。以下命令使用 SPX `v4.0.2` 及其配套运行时，该发行版锁定的构建工具链包含 Go 1.26.5 和 XGo 1.7.5。
+
+```sh
+git clone --branch v4.0.2 --depth 1 https://github.com/goplus/spx.git
+cd spx
+make setup
+make doctor
+```
+
+`make setup` 下载当前平台的运行时并安装 `spx` 命令。`make doctor` 可查看项目识别到的平台、运行时和工具链配置。
+
+## 运行 Hello 并修改 Calf 的对白
+
+从源码根目录进入 Hello 教程。
+
+```sh
+cd tutorial/00-Hello
+xgo run .
+```
+
+游戏窗口会显示 Calf 以及对白 `Hello XGo`。在 `assets/index.json` 的 `zorder` 中可以找到 Calf 的绘制顺序。打开 `Calf.spx` 找到启动事件。
+
+```xgo title="Calf.spx"
+onStart => {
+    say "Hello XGo"
+}
+```
+
+关闭游戏窗口，修改引号里的文字，重新运行 `xgo run .` 即可查看变化。要使用浏览器编辑，参阅 [XBuilder 游戏预览](/zh-CN/docs/xbuilder)。
+
+## 运行事件、状态与动画教程
+
+打开下一个游戏前，先回到源码根目录。从 Weather 和 Dragon 开始，让精灵互发消息并更新分数。接着动手制作自己的计分游戏，再学习克隆、子弹和命中动画。[SPX 学习路径](/zh-CN/docs/spx/tutorials)
+
+新建项目时可参阅[命令行工作流](/zh-CN/docs/spx/cli)。要看精灵脚本怎样与舞台和造型对应，参阅[精灵素材、输入与碰撞](/zh-CN/docs/spx/guides/assets-and-collisions)。精灵文件遵循的语言规则见[类文件规范](/zh-CN/docs/toolchain/classfile-specification)。

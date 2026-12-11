@@ -1,0 +1,80 @@
+---
+title: Export an LLGo library to C
+description: Build a shared library and call an exported Go function from a C executable.
+---
+
+Build a macOS shared library with LLGo and call `Add32` from a C executable that prints `42`. This tutorial uses LLGo `v1.0.10`, Go 1.27, and Apple Clang from the Xcode Command Line Tools. Check that `llgo version` and `xcrun --find clang` succeed. [Install LLGo](/docs/llgo/getting-started/installation)
+
+## Create the library
+
+In an empty directory, initialize a Go module and create a directory for the C program.
+
+```sh
+go mod init example.com/exportadd
+mkdir caller
+```
+
+Save this file as `main.go` in the module root. The `//export Add32` directive asks LLGo to publish a C entry point named `Add32`.
+
+```go title="main.go" verify='llgo build -buildmode=c-shared -ldflags="-extldflags=$(pkg-config --libs-only-L bdw-gc)" -o libadd.dylib . && xcrun clang -I. caller/main.c -L. -ladd -o caller/demo && ./caller/demo'
+package main
+
+//export Add32
+func Add32(a, b int32) int32 {
+	return a + b
+}
+
+func main() {}
+```
+
+The shared library links the LLGo runtime, which uses BDWGC (the Boehm garbage collector). Run `pkg-config --libs bdw-gc` to check that it can find the library. If the check fails and BDWGC is installed in a custom location, add the directory containing `bdw-gc.pc` to `PKG_CONFIG_PATH`.
+
+Build the library from the module root. Pass the library search path from `pkg-config` to the external linker.
+
+```sh
+llgo build -buildmode=c-shared -ldflags="-extldflags=$(pkg-config --libs-only-L bdw-gc)" -o libadd.dylib .
+```
+
+LLGo produces `libadd.dylib` and `libadd.h`. The generated header declares `int32_t Add32(int32_t a, int32_t b)`. Use that header in the C build so it sees the exact signature LLGo generated. [Calling conventions and type mappings](/docs/llgo/reference-and-internals/reference/calling-conventions)
+
+## Call the library from C
+
+Save this program as `caller/main.c`. Keep it in its own directory so the Go module root contains only Go source.
+
+```c title="caller/main.c"
+#include "libadd.h"
+#include <inttypes.h>
+#include <stdio.h>
+
+int main(void) {
+    printf("%" PRId32 "\n", Add32(19, 23));
+    return 0;
+}
+```
+
+Compile and run the C program from the module root. `xcrun clang` selects the Apple compiler with access to the macOS SDK headers. `-I.` locates the generated header and `-L. -ladd` links the library.
+
+```sh
+xcrun clang -I. caller/main.c -L. -ladd -o caller/demo
+./caller/demo
+```
+
+```text
+42
+```
+
+If the executable cannot load the library, run `otool -L caller/demo` to find the path recorded at link time. Keep the library at that path for this example.
+
+On macOS, you can also link the same caller against a static archive. LLGo generates `libadd.h` for both formats. When linking the archive, supply the native runtime libraries to the C linker. Ensure `llvm-ar` is available on `PATH` so LLGo can create the archive.
+
+```sh
+llgo build -buildmode=c-archive -o libadd.a .
+xcrun clang -I. caller/main.c libadd.a \
+  $(pkg-config --libs bdw-gc) $(pkg-config --libs libffi 2>/dev/null || echo -lffi) \
+  -lpthread -lm -lresolv -o caller/static-demo
+./caller/static-demo
+```
+
+```text
+42
+```

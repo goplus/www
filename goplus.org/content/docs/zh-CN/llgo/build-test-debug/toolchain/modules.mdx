@@ -1,0 +1,87 @@
+---
+title: 使用 LLGo 管理模块
+description: 让两种编译器共用 Go 模块，检查 LLGo 选中的源码，并用构建覆盖文件试运行修改后的程序。
+---
+
+同一个 Go 模块可以分别为 LLGo 和标准 Go 编译器提供实现。用构建约束指定每种实现的适用条件，再用 `llgo list` 检查包加载器选中了哪些文件。示例使用 POSIX shell 和[第一个 LLGo 程序](/zh-CN/docs/llgo/getting-started/first-program)中的原生工具链。
+
+## 用 llgo 构建标签选择文件
+
+创建模块，将下面两个文件保存在模块根目录。
+
+```sh
+mkdir selector
+cd selector
+llgo mod init example.com/selector
+```
+
+```go title="standard.go" verify="go run ."
+//go:build !llgo
+
+package main
+
+import "fmt"
+
+func main() { fmt.Println("standard Go") }
+```
+
+```go title="native.go" verify="llgo run ."
+//go:build llgo
+
+package main
+
+import "fmt"
+
+func main() { fmt.Println("LLGo") }
+```
+
+分别列出两个编译器构建该包时会使用的 Go 源文件。
+
+```sh
+go list -f '{{.GoFiles}}' .
+llgo list -f '{{.GoFiles}}' .
+```
+
+```text
+[standard.go]
+[native.go]
+```
+
+LLGo 自动启用 `llgo` 构建标签。给 `llgo list` 传入 `-tags` 时，驱动会将指定的标签与默认标签合并。用 `-target` 选择目标配置后，驱动还会采用该配置的操作系统、架构和构建标签。
+
+## 维护共用的依赖
+
+用 `llgo mod tidy` 整理模块依赖，用 `llgo mod vendor` 将依赖复制到 `vendor/`。LLGo 将这两条命令交给 Go 工具链执行。两者都会检查带有 `//go:build llgo` 约束的文件，因此即使某个依赖只由 `native.go` 导入，`tidy` 也会保留它，`vendor` 也会复制它。请将 Go 可执行文件所在目录的绝对路径加入 `PATH`。
+
+使用原生构建命令时，可以通过 `-mod` 选择模块解析模式，通过 `-modfile` 指定其他模块文件。
+
+## 通过构建覆盖试运行源码改动
+
+构建覆盖（overlay）允许编译器读取修改后的源码，同时保留磁盘上的原文件。在 `selector/` 中创建一个副本，更改程序打印的消息。
+
+```sh
+sed 's/"LLGo"/"preview"/' native.go > preview.txt
+```
+
+在同一目录将下面的路径映射保存为 `overlay.json`。
+
+```json title="overlay.json"
+{
+  "Replace": { "native.go": "preview.txt" }
+}
+```
+
+先用覆盖文件运行程序，再用原始源码运行一次。
+
+```sh
+cd ..
+llgo run -C selector -overlay=overlay.json .
+llgo run -C selector .
+```
+
+```text
+preview
+LLGo
+```
+
+将 `-C` 放在子命令之后、其他参数之前。LLGo 以所选工作目录为基准，解析覆盖文件的路径以及映射中的两个路径。在映射中使用新的 `.go` 路径作键，可以向本次构建添加源文件。将值设为空字符串，可以从本次构建中移除对应文件。LLGo v1.0.10 只接受 Go 源文件路径作为键。原生头文件、嵌入资源以及程序运行时打开的文件仍从文件系统读取。

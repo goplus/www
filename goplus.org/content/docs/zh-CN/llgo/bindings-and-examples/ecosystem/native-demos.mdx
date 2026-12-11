@@ -1,0 +1,106 @@
+---
+title: 运行原生库绑定案例
+description: 使用 LLAR Hub 绑定计算校验和、查询 SQLite，并读取嵌套的 JSON 字段。
+---
+
+使用 LLGo v1.0.10 在本机运行绑定仓库自带的程序。从空目录开始，准备 Git、`pkg-config`、[LLGo 原生编译环境](/zh-CN/docs/llgo/getting-started/first-program)和所选案例对应的原生库。Go 模块提供声明，链接器和运行中的程序还需要找到对应的原生库。
+
+## 计算校验和与查询数据库
+
+安装 zlib 后，对案例中的固定字符串 `Hello world` 计算 CRC-32。
+
+```sh
+git clone https://github.com/llarhub/zlib.git
+git -C zlib checkout --detach 44c80f0307faa58af7840c2894323fba4f8fe30c
+(cd zlib && llgo run ./demo/crc32demo)
+```
+
+```text
+8bd69e52
+```
+
+安装 SQLite 后，执行仓库里的预编译语句案例。它为同一条插入语句先后绑定两组参数，再从内存数据库中读出两行。`demo/sqlitedemo` 在两次插入之间重置语句，退出时释放语句。
+
+```sh
+git clone https://github.com/llarhub/sqlite.git
+git -C sqlite checkout --detach e7a56d29fc83c7de52912bf2cc80ed2f554f0dc6
+(cd sqlite && llgo run ./demo/sqlitedemo)
+```
+
+```text
+==> id=100, name=Hello World
+==> id=200, name=This is llgo
+```
+
+## 用 cJSON 读取嵌套字段
+
+安装 cJSON 1.7.19，包含可选的工具库。`pkg-config --modversion libcjson libcjson_utils` 应输出两行 `1.7.19`。从源码构建时开启 `ENABLE_CJSON_UTILS=ON`。如果安装在自定义目录，确保链接时和运行时都能找到这些库。
+
+创建模块并保存 `main.go`。`Pointer` 接收 JSON Pointer 路径，返回的子节点属于根节点。程序先读取字符串，再由 `defer` 删除整棵树。
+
+```sh
+mkdir json-pointer
+cd json-pointer
+go mod init example.com/json-pointer
+go get github.com/llarhub/cjson@c972463e2931d62f56d176a509c2a3243a5ca305
+```
+
+```go title="main.go" verify="llgo run ."
+package main
+
+import (
+    "fmt"
+
+    "github.com/goplus/lib/c"
+    "github.com/llarhub/cjson"
+)
+
+func main() {
+    root := cjson.Parse(c.Str(`{"user":{"name":"Ada"}}`))
+    if root == nil {
+        panic("invalid JSON")
+    }
+    defer root.Delete()
+
+    name := root.Pointer(c.Str("/user/name"))
+    if name == nil || name.IsString() == 0 {
+        panic("missing name")
+    }
+    fmt.Println(c.GoString(name.StringValue()))
+}
+```
+
+```sh
+export LDFLAGS="$(pkg-config --libs-only-L bdw-gc libcjson libcjson_utils) ${LDFLAGS:-}"
+llgo run .
+```
+
+```text
+Ada
+```
+
+## 通过 libuv 读取文件
+
+安装 libuv 并用 `pkg-config --modversion libuv` 确认可以找到它。从案例目录运行原版异步文件示例。程序会在当前目录打开 `example.txt`。请在空目录中检出仓库。
+
+```sh
+git clone https://github.com/llarhub/libuv.git
+git -C libuv checkout --detach 52e1dae3a4abc28a0f1676046170a17826d46d3b
+(cd libuv/demo/async_fs && printf '%s\n' 'LLGo fixture' > example.txt && llgo run .)
+```
+
+输出包含 `Read content: LLGo fixture` 和 `File closed successfully.`。第一行显示程序加载的 libuv 版本。
+
+## 各绑定仓库中的其他案例
+
+检出表中指定的修订，安装对应的原生库，从仓库根目录执行 `llgo run ./demo/NAME`。把 `NAME` 替换为表中的目录名。图形案例需要交互环境。
+
+| 仓库与修订 | `demo/` 下的目录 | 可观察的行为 |
+| --- | --- | --- |
+| `llarhub/zlib` `44c80f03` | `normal`, `efficiency` | 压缩、解压示例段落，再比较不同压缩级别下的原始长度和压缩长度。 |
+| `llarhub/cjson` `c972463e` | `mkjson` | 创建含两个数组元素的对象，序列化并打印，再解析所得文本并重新打印。两行 JSON 相同。 |
+| `llarhub/openssl` `2124461f` | `cbigintdemo`, `chmacdemo`, `cmd5demo`, `cranddemo`, `cshademo` | 观察大整数运算、带密钥的消息摘要、MD5、随机字节以及不同的 SHA 摘要。每次运行得到的两行随机十六进制数可能不同。 |
+| `llarhub/libuv` `52e1dae3` | `async`, `async_fs`, `echo_server` | `async` 从工作线程发送事件，执行回调后结束。`async_fs` 从进程工作目录打开 `example.txt`，可观察读文件和关闭回调。TCP 示例监听 8080 端口，向客户端回送收到的字节。 |
+| `llarhub/raylib` `1f5d7e3a` | `raylibdemo`, `tetris` | 准备 raylib 6.0.0 和图形显示环境。第一个案例绘制蓝色正方形。第二个实现 10 × 20 的方块棋盘，左右方向键移动方块，空格旋转。 |
+
+Lua 栈、续延回调与字节码示例见[运行 Lua C API 案例](/zh-CN/docs/llgo/bindings-and-examples/ecosystem/lua)。

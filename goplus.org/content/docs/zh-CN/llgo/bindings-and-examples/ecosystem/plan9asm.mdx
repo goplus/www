@@ -1,0 +1,98 @@
+---
+title: 测试和转换 Go Plan 9 汇编
+description: 检查包选中的汇编文件，用 LLGo 运行汇编函数，并查看翻译生成的 LLVM IR。
+---
+
+构建一个调用 Plan 9 汇编函数的 Go 包，再查看翻译生成的 LLVM 中间表示（IR）。LLGo `v1.0.10` 使用 `github.com/xgo-dev/plan9asm` `v0.6.2` 进行转换。
+
+## 运行汇编函数
+
+在 amd64 架构的 macOS 或 Linux 宿主机上使用 Go 1.27 和 LLGo `v1.0.10`。在空目录中创建模块。[安装 LLGo](/zh-CN/docs/llgo/getting-started/installation)
+
+```sh
+go mod init example.com/plan9-answer
+```
+
+将函数声明和调用代码保存为 `main.go`。
+
+```go title="main.go" verify="go run . && llgo build -o answer . && ./answer"
+package main
+
+import "fmt"
+
+func addOne(value int64) int64
+
+func main() {
+    fmt.Println(addOne(41))
+}
+```
+
+在同一目录将汇编实现保存为 `add_amd64.s`。`_amd64.s` 文件名后缀用于选择架构。`value+0(FP)` 和 `ret+8(FP)` 分别是 Go 汇编声明中的参数槽和返回值槽。
+
+```text title="add_amd64.s" verify="go run . && llgo build -o answer . && ./answer"
+#include "textflag.h"
+
+TEXT ·addOne(SB), NOSPLIT, $0-16
+    MOVQ value+0(FP), AX
+    ADDQ $1, AX
+    MOVQ AX, ret+8(FP)
+    RET
+```
+
+先用 Go 运行程序，再用 LLGo 构建并运行。如果链接器需要 Boehm 垃圾收集器的库路径，请参阅[编译第一个 Go 程序](/zh-CN/docs/llgo/getting-started/first-program)。
+
+```sh
+go run .
+llgo build -o answer .
+./answer
+```
+
+```text
+42
+42
+```
+
+查看 LLGo 加载这个包时选中的汇编文件。
+
+```sh
+llgo list -f '{{.SFiles}}' .
+```
+
+```text
+[add_amd64.s]
+```
+
+## 查看生成的 LLVM IR
+
+构建独立工具需要 Go 1.27、LLVM 22 及其开发头文件和库。在检出 `plan9asm` `v0.6.2` 标签的仓库根目录运行以下命令。目标选项指定了 Linux 汇编，即使工具运行在其他系统上也是如此。
+
+在 macOS 上，Go 的 LLVM 绑定默认使用 Homebrew 的 `llvm@22` 安装目录。确认该安装目录包含 `include/llvm-c/Core.h`。
+
+列出标准库选中的汇编，再分别转换一个包和一个文件。单文件模式会读取文件所属包中的 Go 声明来解析函数签名。
+
+```sh
+out=$(mktemp -d)
+go run -C cmd/plan9asm . list -goos=linux -goarch=amd64 std
+go run -C cmd/plan9asm . transpile -goos=linux -goarch=amd64 -dir "$out/math" math
+go run -C cmd/plan9asm . transpile -goos=linux -goarch=amd64 \
+  -i "$(go env GOROOT)/src/math/floor_amd64.s" -o "$out/floor.ll"
+```
+
+在 `"$out/math"` 中查看整包转换得到的 `.ll` 文件，在 `"$out/floor.ll"` 中查看单文件转换结果。
+
+使用 `cmd/plan9asmll` 可以只列出待转换的文件，也可以编译成目标文件并保留 JSON 报告。使用 `-compile` 时，将 LLVM 22 的 `llc` 放入 `PATH`，或用 `-llc` 指定其路径。
+
+```sh
+go run -C cmd/plan9asmll . -patterns=math -goos=linux -goarch=amd64 -list-only
+go run -C cmd/plan9asmll . -patterns=math -goos=linux -goarch=amd64 \
+  -compile -keep-obj -out "$out/objects" -report "$out/report.json"
+```
+
+报告记录每次转换的成功和失败。遇到失败时，检查报告中的文件、指令和操作数形式。用 `-targets=linux/386,windows/386` 指定一组目标，用 `-all-targets` 选择内置目标组合，用 `-h` 查看参数。可用的标准库源码取决于 Go 工具链版本。已测试的指令形式见仓库中的 `doc/plan9asm-corpus.md`。
+
+## 检查构建和 ABI 边界
+
+- 独立转换器支持 `386`、`amd64`、`arm`、`arm64` 和 `wasm`。对于适用的包，LLGo `v1.0.10` 默认在 `386`、`amd64`、`arm64` 和 `wasm` 启用转换。包可能采用目标专用的替代实现，请以实际构建为准。
+- `LLGO_PLAN9ASM_PKGS` 会覆盖默认选择。`all` 为所有包启用转换，`off` 关闭转换，逗号分隔的列表只为指定的导入路径启用转换。这会影响依赖，包括标准库。如果选中的 `.s` 含可执行汇编而该包没有替代实现，关闭转换可能报 `selected .s files require plan9asm translation`。
+- 检查操作数形式，并在目标环境中运行测试。依赖 Go 内部寄存器、栈布局或运行时私有符号的汇编可能需要适配。
+- 独立的原生物理寄存器后端支持 Darwin 和 Linux 上 amd64 与 arm64 的一部分外部函数。调用方和源代码要遵守目标的应用二进制接口（ABI），包括寄存器的用法和栈的对齐规则。寄存器和调用约定见仓库中的 `doc/native-arm64.md`。

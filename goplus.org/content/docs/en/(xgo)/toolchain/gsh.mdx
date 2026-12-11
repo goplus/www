@@ -1,0 +1,51 @@
+---
+title: How to run a command, read its output, and handle failure with GSH
+description: Run a shell command from an XGo GSH file, check failures, and capture output.
+---
+
+Create a directory, capture the output of `ls`, and handle a command that exits with status 7. GSH uses the built-in `.gsh` classfile extension, so you can run these scripts with XGo from a new directory without a module file. Use a Unix-like environment with `mkdir`, `ls`, and `sh` installed.
+
+## Run a script
+
+In a new empty directory, save this as `example.gsh`.
+
+```xgo title="example.gsh" verify="xgo run ./example.gsh"
+mkdir! "testgsh"
+capout => { ls "-d", "testgsh" }
+echo output.fields
+```
+
+```sh
+xgo run ./example.gsh
+```
+
+```text
+[testgsh]
+```
+
+The script creates the `testgsh` directory. The `!` suffix makes a command failure stop the script. Run in another empty directory when you repeat the example. After `capout` returns, `output` holds the captured standard output. Its `fields` property splits the result on whitespace.
+
+## Call programs and inspect errors
+
+Save the following as `recover.gsh`. The child shell exits with status 7 so you can see how GSH handles a failed command.
+
+```xgo title="recover.gsh" verify="xgo run ./recover.gsh"
+sh "-c", "exit 7"
+if lastErr != nil {
+    echo "Command failed with status", exitCode
+}
+echo "Continuing"
+```
+
+Run `xgo run ./recover.gsh` to see the following output.
+
+```text
+Command failed with status 7
+Continuing
+```
+
+Check `lastErr` and `exitCode` before running another external command. Without the `!` suffix, the script can report the failure and continue.
+
+Use `exec "go", "version"` for a program whose name is an XGo keyword, and `exec "./tool.sh"` for a path. Use ``${HOME}`` or `$HOME` to get the value of an environment variable.
+
+See [GSH and classfile examples](/docs/examples/gsh-and-classfiles) for more examples from the XGo repository.

@@ -1,0 +1,42 @@
+---
+title: Validate a compiler or runtime change
+description: Choose focused tests for LLVM lowering, native execution, Go compatibility, or a target runtime.
+---
+
+Run checks from a configured [LLGo development environment](/docs/llgo/reference-and-internals/contributing/development). Start with the package that owns the behavior, then run a linked program or test when the change affects execution.
+
+## Run a focused native check
+
+From the compiler repository root, run a compiler test package and a standard-library package through the checkout's LLGo driver.
+
+```sh
+go test ./cl
+./dev/llgo.sh test ./test/std/runtime
+```
+
+The first command checks compiler behavior, including LLVM IR assertions in the lowering tests. The second builds and executes the repository's standard-library runtime tests under LLGo. Use `-run` to select individual tests when narrowing a failure.
+
+| Area | Command or test suite |
+| --- | --- |
+| Go-to-LLVM lowering | `go test ./cl ./ssa` |
+| Build graph, linking, or instrumentation | `go test ./internal/build` with the relevant test selected |
+| Public commands or flag behavior | `go test ./cmd/llgo` and `go test ./cmd/internal/compat` |
+| Runtime source or traceback code | Run the affected host tests in the `runtime/` module and exercise the associated `test/go/` or `test/std/` packages with `./dev/llgo.sh test` |
+| A standard-library package | Compare `go test ./test/std/bytes` and `./dev/llgo.sh test ./test/std/bytes`, substituting the affected package |
+| A specific Go toolchain version | `./dev/test_go_version.sh 1.24 ./test/std/bytes` |
+| GOROOT compiler cases | `go test ./test/goroot -count=1 -args -goroot "$(go env GOROOT)" -dirs . -case '^helloworld\.go$'` |
+
+The root module and `runtime/` have separate `go.mod` files. For example, use `go -C runtime test ./internal/traceback` to run the host tests for traceback code. The root `go test ./...` only walks the root module.
+
+## Check the affected target
+
+WebAssembly, embedded images, and debugger sessions need their own toolchains and runners. Use the checks that match the affected path.
+
+| Workflow | Command and prerequisites |
+| --- | --- |
+| WebAssembly target selection, Go layouts, and native boundaries | Build the checkout compiler with `go build -o llgo ./cmd/llgo`, then run `LLGO="$PWD/llgo" bash dev/test_wasm_target_profiles.sh` with the target toolchains and runners on `PATH` |
+| WASI threads and garbage collection | Build the checkout compiler with `go build -o llgo ./cmd/llgo`, then run `LLGO="$PWD/llgo" python3 dev/test_wasm_wasi_threads.py` with the pinned LLGo Wasmer runner |
+| Embedded debugger on Cortex-M | Run `bash test/debug/embedded/runtest.sh` with `qemu-system-arm`, GDB with ARM support, LLDB, LLVM 22 tools, Python 3, and the checkout’s `llgo` on `PATH`. |
+| Native source debugging | `bash test/debug/native/runtest.sh` with the checkout's `llgo` and a supported LLDB on `PATH` |
+
+Record the Go version, host, and target. State whether you compiled the program, ran it in an emulator, or ran it on hardware. For GOROOT cases, `-dirs` selects directories under `GOROOT/test` and `-case` matches relative paths. The runner executes known failures listed in `test/goroot/xfail.yaml` and skips cases outside LLGo’s scope listed in `test/goroot/notapplicable.yaml`.

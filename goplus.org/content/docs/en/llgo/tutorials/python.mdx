@@ -1,0 +1,146 @@
+---
+title: Call Python from Go
+description: Use LLGo's Python bindings with an explicit CPython environment.
+---
+
+Call Python's `math.sqrt` from a Go program, then add two matrices with NumPy. The compiled program embeds CPython and loads Python modules at run time.
+
+Use a Unix shell with LLGo `v1.0.10`, CPython 3.12 or newer, the matching Python development libraries, and `pkg-config`. Use the same Python installation for the embedding library and the modules you import. [Install LLGo](/docs/llgo/getting-started/installation)
+
+## Call Python's standard library
+
+Create one Go module for both programs. The standard library example lives in the module root and the NumPy example in the `matrix` subdirectory. Check that the Python interpreter and its embedding library agree on the major and minor version.
+
+```sh
+mkdir -p llgo-python-demo/matrix
+cd llgo-python-demo
+python3 --version
+pkg-config --modversion python3-embed
+pkg-config --libs python3-embed
+```
+
+If `pkg-config` cannot find `python3-embed`, install the development package for the interpreter you selected. For a custom installation, add the directory containing its `python3-embed.pc` file to `PKG_CONFIG_PATH`. Check that `pkg-config --libs python3-embed` points to the same CPython installation before proceeding.
+
+Save this module file in `llgo-python-demo`.
+
+```text title="go.mod"
+module example.com/llgo-python-demo
+
+go 1.20
+
+require github.com/goplus/lib v0.5.1
+```
+
+Add the Go entry point as `call_py.go`.
+
+```go title="call_py.go" verify="go mod tidy && llgo run ."
+package main
+
+import (
+	"github.com/goplus/lib/py"
+	"github.com/goplus/lib/py/math"
+	"github.com/goplus/lib/py/std"
+)
+
+func main() {
+	x := math.Sqrt(py.Float(2))
+	std.Print(py.Str("sqrt(2) ="), x)
+}
+```
+
+Fetch the binding and run the program with LLGo.
+
+```sh
+go mod tidy
+llgo run .
+```
+
+```text
+sqrt(2) = 1.4142135623730951
+```
+
+`py.Float(2)` creates a Python object. `math.Sqrt` refers to `sqrt` in Python's `math` module. `std.Print` calls Python's built-in `print`. The Go package declares these operations and LLGo supplies the Python-aware linknames.
+
+Change the input to `py.Float(9)` and the label to `sqrt(9) =`, then run `llgo run .` again. The result is `sqrt(9) = 3.0`.
+
+## Add NumPy from a virtual environment
+
+Use the interpreter you checked above to create a virtual environment. Install NumPy in that environment and print its version to confirm that Python can import it.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install numpy
+.venv/bin/python -c 'import numpy; print(numpy.__version__)'
+```
+
+Add the NumPy program as `matrix/matrix.go`.
+
+```go title="matrix/matrix.go" verify="llgo run ./matrix"
+package main
+
+import (
+	"github.com/goplus/lib/c"
+	"github.com/goplus/lib/py"
+	"github.com/goplus/lib/py/numpy"
+	"github.com/goplus/lib/py/std"
+)
+
+func main() {
+	a := py.List(
+		py.List(1.0, 2.0, 3.0),
+		py.List(4.0, 5.0, 6.0),
+		py.List(7.0, 8.0, 9.0),
+	)
+	b := py.List(
+		py.List(9.0, 8.0, 7.0),
+		py.List(6.0, 5.0, 4.0),
+		py.List(3.0, 2.0, 1.0),
+	)
+	x := numpy.Add(a, b)
+	rows := x.GetAttrString(c.Str("tolist")).CallObject(nil)
+	if rows == nil || rows.ListLen() != 3 {
+		panic("unexpected numpy.add row count")
+	}
+	for rowIndex := 0; rowIndex < 3; rowIndex++ {
+		row := rows.ListItem(rowIndex)
+		if row == nil || row.ListLen() != 3 {
+			panic("unexpected numpy.add column count")
+		}
+		for columnIndex := 0; columnIndex < 3; columnIndex++ {
+			if got := row.ListItem(columnIndex).Float64(); got != 10 {
+				panic("unexpected numpy.add value")
+			}
+		}
+	}
+	std.Print(py.Str("a+b ="), x)
+}
+```
+
+From the module root, pass the virtual environment’s package directories to embedded CPython for this run.
+
+```sh
+PYTHONPATH="$(.venv/bin/python -c 'import os, site; print(os.pathsep.join(site.getsitepackages()))')" llgo run ./matrix
+```
+
+```text
+a+b = [[10. 10. 10.]
+ [10. 10. 10.]
+ [10. 10. 10.]]
+```
+
+The matrix program imports `github.com/goplus/lib/py/numpy`, adds two 3-by-3 arrays with `numpy.Add`, converts the result to nested Python lists with `tolist`, and checks that each element is `10` before printing it. Installing a Go binding does not install the corresponding Python package.
+
+These examples were verified on Intel macOS with Go 1.27.4 and CPython 3.15.2. The matrix example used NumPy 2.5.5. The pinned binding may print a compile-time deprecation warning for `//llgo:type C`.
+
+The binding layers have different roles. `py` contains object conversion, `py/std` exposes Python built-ins, and packages such as `py/math`, `py/numpy`, and `py/torch` describe modules.
+
+## Classify failures
+
+- A Go compiler error points to a declaration, package, or LLGo binding issue.
+- A linker error about Python or `-lpython` points to the CPython development installation or `pkg-config` output.
+- `ModuleNotFoundError` happens after startup. Check `PYTHONPATH`, the Python version, and the module installation.
+- A dynamic-library loader error means the executable cannot find the CPython shared library. Check the platform's runtime library search path.
+
+For the `LLGoPackage` and `py.` linkname rules, read [linkname reference](/docs/llgo/reference-and-internals/reference/linknames).
+
+For direct access to the Python/C API or generating bindings for another module, see [Python support](/docs/llgo/language-support/python-support).
