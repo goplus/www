@@ -72,6 +72,18 @@ For production, connect the team's Vercel project to `goplus/www` through the Gi
 Production builds use `https://xgo.dev` for canonical URLs, social previews, and the sitemap.
 Vercel appends `Accept` to the final `Vary` header for documentation, blog and changelog URLs. The local Next.js server uses the same route pattern. To verify a running build, run `node tests/production-http.mjs http://localhost:3000`. The route rule lives in [vercel.json](vercel.json).
 
+### Retire the standalone Tutorial site
+
+The bilingual language tour at `/docs/tutorials/language-tour` and
+`/zh-CN/docs/tutorials/language-tour` replaces the standalone Tutorial.
+Before retiring the old widget loader, verify the new pages on the preview
+and coordinate the domain cutover with the Tutorial host. Redirect the old
+home page to the language tour and individual lessons to their matching
+`siteUrls` under `projects["goplus/tutorial"].files` in
+[the migration inventory](content/upstream-coverage.json). Use the tour for
+ambiguous matches. The new site serves no header, footer, or code widgets.
+The old `/download` link redirects permanently to `/docs/getting-started/installation`.
+
 ## Architecture
 
 The site is a TypeScript application built with Next.js and Fumadocs. Authors
@@ -108,12 +120,14 @@ goplus.org/
 | Command | What it checks |
 | --- | --- |
 | `npm run check:docs` | Page structure, navigation, links, terminology, and source records. |
-| `npm run check:examples` | Runs the tutorial programs with XGo and compares their output with the docs. Build XGo at the revision recorded in `content/sources.json` and set `XGO_BIN` to its executable. |
+| `npm run check:examples` | Runs the tutorial programs with XGo and compares their output with the docs. Set `XGO_SOURCE_COMMIT` to the full source SHA, `XGOROOT` to the matching XGo checkout, and `XGO_BIN` to the built executable. |
 | `npm run lint` and `npm run types:check` | ESLint rules and TypeScript types. |
 | `npm run test:coverage` | Site and maintenance script tests. Writes the combined report to `coverage/lcov.info`. |
-| `npm run test:sync` | Manual upstream synchronization and the draft PR file layout. |
+| `npm run test:sync` | Runs the upstream synchronization tests. It does not fetch upstream content or create a pull request. |
 
 See the [site instructions](AGENTS.md) for checks specific to your change.
+
+For the multi-repository source review workflow, see [the upstream synchronization guide](UPSTREAM-SYNC.md).
 
 The [website CI workflow](../.github/workflows/ci.yml) checks website changes on pull requests targeting `master`, including contributions from forks, and on pushes to `master`. You can also run it manually. It validates the site, runs the examples, and saves the LCOV report as the `website-coverage` artifact. Pushes to `goplus/www:master` also upload coverage to Codecov when `CODECOV_TOKEN` is available.
 

@@ -5,7 +5,9 @@ description: 找到浏览器播放器的入口与示例，了解编辑器和账�
 
 ## 在页面中嵌入已有游戏
 
-Builder 仓库提供了名为 `spx-runner` 的浏览器自定义元素，适合在其他页面里运行已发布的 SPX 项目。先准备项目拥有者的用户名和项目内部名称。手头如果是 XBP 下载文件，可以通过编辑器的导入菜单打开。
+Builder 仓库提供了名为 `spx-runner` 的浏览器自定义元素。要运行已发布的 SPX 项目，嵌入控件的页面与播放器的 iframe 必须同源，即协议、主机名和端口都相同。[项目播放器](https://github.com/goplus/builder/blob/d95a46c26870e526c51cc44b00e9463da9b259a3/gui/src/components/project/runner/ProjectRunner.vue) 在 iframe 窗口上监听 `runnerReady` 事件，并直接调用其中的引擎函数。只从其他站点引入控件脚本，播放器可能一直停在加载阶段。
+
+先准备项目拥有者的用户名和项目内部名称。手头如果是 XBP 下载文件，可以通过编辑器的导入菜单打开。
 
 1. 打开上游源码中的控件开发示例页。页面导入的模块会注册播放器和编辑器元素。在自己的开发构建中沿用播放器示例。[控件示例页](https://github.com/goplus/builder/blob/d95a46c26870e526c51cc44b00e9463da9b259a3/gui/src/apps/xbuilder/widgets/dev.html)
 2. 在元素的 `owner` 属性填拥有者的用户名，`name` 填项目内部名称。选一个目标读者有权限查看的项目。播放器会先读取项目已发布的内容，加载完成后启用**运行**按钮。

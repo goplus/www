@@ -7298,6 +7298,11 @@
         {
           "repository": "goplus/builder",
           "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/project/runner/ProjectRunner.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
           "path": "gui/src/apps/xbuilder/widgets/spx-runner/index.ts"
         },
         {
@@ -15720,6 +15725,11 @@
           "repository": "goplus/builder",
           "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
           "path": "gui/src/apps/xbuilder/widgets/spx-runner/SpxRunner.ce.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/project/runner/ProjectRunner.vue"
         },
         {
           "repository": "goplus/builder",

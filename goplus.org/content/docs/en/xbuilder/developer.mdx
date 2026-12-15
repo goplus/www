@@ -5,7 +5,9 @@ description: Find the browser player entry point and its example, and identify t
 
 ## Embed an existing game
 
-The Builder repository includes a browser custom element named `spx-runner`. Use it when another page should play a published SPX project. Have the owner's username and the project's internal name available. An XBP download serves a different workflow and can be opened through the editor's import menu.
+The Builder repository includes a browser custom element named `spx-runner`. To play a published SPX project, serve the page that hosts the element and the runner iframe from the same origin (scheme, host, and port). The [project runner](https://github.com/goplus/builder/blob/d95a46c26870e526c51cc44b00e9463da9b259a3/gui/src/components/project/runner/ProjectRunner.vue) listens for `runnerReady` on the iframe window and calls its engine functions directly. Loading the widget script from another site alone can leave the player waiting for the engine.
+
+Have the owner's username and the project's internal name available. An XBP download serves a different workflow and can be opened through the editor's import menu.
 
 1. Open the upstream widget development page in the source tree. Its module imports register the player and editor elements. Follow the sample for the player in your own development build. [Widget example](https://github.com/goplus/builder/blob/d95a46c26870e526c51cc44b00e9463da9b259a3/gui/src/apps/xbuilder/widgets/dev.html)
 2. Supply the owner's username in the element's `owner` attribute and the internal project name in `name`. Use a project visible to the intended audience. The element queries the project's published content and loads it before enabling **Run**.
