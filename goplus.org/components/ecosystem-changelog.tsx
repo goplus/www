@@ -1,17 +1,19 @@
 import type { ChangelogEntry } from '@fumadocs/changelog';
-import { createMarkdownRenderer } from 'fumadocs-core/content/md';
+import { toJsx } from 'fumadocs-core/utils/hast-to-jsx';
 import Link from 'fumadocs-core/link';
 import { rehypeCode } from 'fumadocs-core/mdx-plugins/rehype-code';
 import { remarkGfm } from 'fumadocs-core/mdx-plugins/remark-gfm';
 import { Accordion, Accordions } from 'fumadocs-ui/components/accordion';
 import defaultMdxComponents from 'fumadocs-ui/mdx';
+import type { Root } from 'hast';
 import { type ComponentProps, Suspense } from 'react';
+import { remark } from 'remark';
+import remarkRehype from 'remark-rehype';
 import { releaseNoteHref } from '@/lib/release-note-links';
 
-const { MarkdownServer } = createMarkdownRenderer({
-  remarkPlugins: [remarkGfm],
-  rehypePlugins: [[rehypeCode, { fallbackLanguage: 'plaintext', tab: false }]],
-});
+const processor = remark().use(remarkGfm).use(remarkRehype)
+  .use(rehypeCode, { fallbackLanguage: 'plaintext', tab: false });
+const highlighted = new WeakMap<ChangelogEntry, Root>();
 
 function linkLabel(url: URL, project: string, chinese: boolean) {
   const [owner, repo, kind, ref] = url.pathname.split('/').slice(1);
@@ -25,20 +27,33 @@ function linkLabel(url: URL, project: string, chinese: boolean) {
   return [name || 'GitHub', kind && url.pathname.split('/').filter(Boolean).at(-1)].filter(Boolean).join(' · ');
 }
 
-export function ReleaseNotes({ entry, project, chinese }: { entry: ChangelogEntry; project: string; chinese: boolean }) {
+type NoteProps = { entry: ChangelogEntry; project: string; chinese: boolean };
+
+async function NoteBody({ entry, project, chinese }: NoteProps) {
+  let tree = highlighted.get(entry);
+  if (!tree) {
+    tree = await processor.run(processor.parse(entry.content));
+    highlighted.set(entry, tree);
+  }
   function NoteLink({ href, children, ...props }: ComponentProps<typeof Link>) {
-    if (!href) return <Link {...props}>{children}</Link>;
+    if (!href) return <>{children}</>;
     const bare = typeof children === 'string' && (children === href || `http://${children}` === href);
     const url = bare ? URL.parse(href) : null;
-    return <Link {...props} href={releaseNoteHref(href, project, entry)}>
+    const resolved = releaseNoteHref(href, project, entry);
+    if (!resolved) return <>{children}</>;
+    return <Link {...props} href={resolved}>
       {url && /^https?:$/.test(url.protocol) ? linkLabel(url, project, chinese) : children}
     </Link>;
   }
+  return toJsx(tree, { components: { ...defaultMdxComponents, a: NoteLink, img: 'img' } });
+}
+
+export function ReleaseNotes({ entry, project, chinese }: NoteProps) {
   return (
     <div className="release-notes">
       {entry.title !== entry.id && <p className="mb-2 font-semibold">{entry.title}</p>}
       {entry.content && <div className="prose prose-sm">
-        <Suspense><MarkdownServer components={{ ...defaultMdxComponents, a: NoteLink, img: 'img' }}>{entry.content}</MarkdownServer></Suspense>
+        <Suspense><NoteBody entry={entry} project={project} chinese={chinese} /></Suspense>
       </div>}
       {entry.url && <Link className="mt-3 inline-block text-xs text-fd-primary underline" href={entry.url}>
         {chinese ? '在 GitHub 查看此版本' : 'View release on GitHub'} ↗

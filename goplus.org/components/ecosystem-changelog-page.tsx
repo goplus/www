@@ -2,7 +2,7 @@ import Link from 'fumadocs-core/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import { getReleasePage, projectDocumentation, releasePageUrl } from '@/lib/changelog-page';
-import { rankedRepositories, repositoryKey, type EcosystemRepository } from '@/lib/ecosystem-changelog';
+import { featuredProjectCount, rankedRepositories, repositoryKey, type EcosystemRepository } from '@/lib/ecosystem-changelog';
 import { ChangelogTimeline } from './ecosystem-changelog';
 import { ProjectDirectory } from './changelog-project-picker';
 
@@ -40,7 +40,7 @@ export async function EcosystemChangelogPage({ chinese, page, repository }: {
         </Link>
       </header>
       <div className="grid items-start gap-5 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-8 lg:gap-12">
-        <ProjectDirectory projects={projects} chinese={chinese} />
+        <ProjectDirectory projects={projects} chinese={chinese} featuredProjectCount={featuredProjectCount} />
         <div className="min-w-0">
           {failed && <p className="mb-4 text-sm text-fd-muted-foreground">{chinese
             ? '尚未获取完整的发布记录，当前显示可用的缓存。'

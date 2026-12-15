@@ -30,7 +30,7 @@ export async function GET(request: Request, { params }: RouteContext<'/api/relea
     sections.push(`## ${entry.id}`, entry.date.toISOString());
     if (entry.url) sections.push(`[GitHub Release](${entry.url})`);
     if (entry.title !== entry.id) sections.push(entry.title);
-    if (entry.content) sections.push(releaseNoteMarkdown(entry.content, key, entry));
+    if (entry.content) sections.push(releaseNoteMarkdown(key, entry));
   }
   if (number > 1) sections.push(`[${chinese ? '较新版本' : 'Newer releases'}](${href(key, number - 1)})`);
   if (hasOlder) sections.push(`[${chinese ? '较早版本' : 'Older releases'}](${href(key, number + 1)})`);

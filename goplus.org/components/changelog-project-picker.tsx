@@ -12,12 +12,12 @@ import { cn } from '@/lib/cn';
 interface DirectoryProps {
   projects: readonly { name: string; href: string; current: boolean }[];
   chinese: boolean;
+  featuredProjectCount: number;
 }
 
-const featuredCount = 5;
 const rowClass = cn(buttonVariants({ variant: 'ghost' }), 'flex min-h-11 w-full justify-between px-3 md:min-h-8 md:py-1');
 
-function ProjectLinks({ projects, chinese, onNavigate }: DirectoryProps & { onNavigate?: () => void }) {
+function ProjectLinks({ projects, chinese, featuredProjectCount, onNavigate }: DirectoryProps & { onNavigate?: () => void }) {
   const links = projects.map(({ name, href, current }) => (
     <Link
       key={href}
@@ -33,21 +33,22 @@ function ProjectLinks({ projects, chinese, onNavigate }: DirectoryProps & { onNa
   ));
 
   return <>
-    {links.slice(0, featuredCount)}
-    {links.length > featuredCount && (
+    {links.slice(0, featuredProjectCount)}
+    {links.length > featuredProjectCount && (
       <Collapsible className="mt-1 border-t pt-1">
         <CollapsibleTrigger className={cn(rowClass, 'group gap-2 text-start text-fd-muted-foreground')}>
           <span className="group-aria-expanded:hidden">{chinese ? '查看更多' : 'Show more projects'}</span>
           <span className="hidden group-aria-expanded:inline">{chinese ? '收起项目' : 'Show fewer projects'}</span>
           <ChevronDown aria-hidden className="size-3.5 shrink-0 group-aria-expanded:rotate-180" />
         </CollapsibleTrigger>
-        <CollapsibleContent className="motion-reduce:transition-none">{links.slice(featuredCount)}</CollapsibleContent>
+        <CollapsibleContent className="motion-reduce:transition-none">{links.slice(featuredProjectCount)}</CollapsibleContent>
       </Collapsible>
     )}
   </>;
 }
 
-function MobilePicker({ projects, chinese }: DirectoryProps) {
+function MobilePicker(props: DirectoryProps) {
+  const { projects, chinese } = props;
   const [open, setOpen] = useState(false);
   const selected = projects.find((project) => project.current);
 
@@ -60,22 +61,23 @@ function MobilePicker({ projects, chinese }: DirectoryProps) {
       </PopoverTrigger>
       <PopoverContent align="start" aria-label={chinese ? '选择项目' : 'Choose a project'}
         className="fd-scroll-container max-h-[min(24rem,var(--available-height))] min-w-0 overscroll-contain bg-fd-popover p-1">
-        <ProjectLinks projects={projects} chinese={chinese} onNavigate={() => setOpen(false)} />
+        <ProjectLinks {...props} onNavigate={() => setOpen(false)} />
       </PopoverContent>
     </Popover>
   );
 }
 
-export function ProjectDirectory({ projects, chinese }: DirectoryProps) {
+export function ProjectDirectory(props: DirectoryProps) {
+  const { projects, chinese } = props;
   const desktop = useMediaQuery('(min-width: 48rem)');
   const label = chinese ? '项目目录' : 'Projects';
 
   return (
     <nav aria-label={label} className="min-w-0 md:sticky md:top-20 md:max-h-[calc(100dvh-6rem)] md:overflow-y-auto md:border-e md:pe-4">
-      {desktop !== true && <MobilePicker projects={projects} chinese={chinese} />}
+      {desktop !== true && <MobilePicker {...props} />}
       <div className="hidden md:block noscript:hidden">
         <h2 className="mb-2 px-3 text-sm font-semibold">{label}</h2>
-        <ProjectLinks projects={projects} chinese={chinese} />
+        <ProjectLinks {...props} />
       </div>
       <noscript>
         <details>

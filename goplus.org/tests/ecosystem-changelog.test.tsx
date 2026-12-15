@@ -264,6 +264,60 @@ describe('ecosystem changelog', () => {
     expect(html).toContain('data-accordion-value="v1.0.10"');
   });
 
+  it('renders unsupported release-note protocols as inert text', async () => {
+    const body = '[script](javascript:alert(1)) [data](data:text/plain,hello) [custom](custom:sample) [mail](mailto:docs@example.com)';
+    serveReleases(() => Response.json([{ ...release(xgo, 10), body }]));
+    const html = await renderChangelog('en');
+    const response = await getReleaseMarkdown(new Request('http://localhost/changelog.md'), {
+      params: Promise.resolve({ lang: 'en', page: '1' }),
+    });
+    const markdown = await response.text();
+
+    expect(html).toContain('script');
+    expect(html).toContain('data');
+    expect(html).toContain('custom');
+    expect(html).toContain('href="mailto:docs@example.com"');
+    expect(html).not.toContain('href="javascript:');
+    expect(html).not.toContain('href="data:');
+    expect(html).not.toContain('href="custom:');
+    expect(markdown).toContain('script data custom');
+    expect(markdown).toContain('[mail](mailto:docs@example.com)');
+    expect(markdown).not.toContain('[script](javascript:');
+    expect(markdown).not.toContain('[data](data:');
+    expect(markdown).not.toContain('[custom](custom:');
+  });
+
+  it('keeps adjacent and referenced unsafe links inert without reformatting surrounding Markdown', async () => {
+    const body = '[first](jAvAsCrIpT:bad)[second][bad] ![logo][image] https://example.com\n\n[bad]: data:text/plain,bad\n[image]: https://example.com/logo.png';
+    serveReleases(() => Response.json([{ ...release(xgo, 1), body }]));
+    const html = await renderChangelog('en');
+    const response = await getReleaseMarkdown(new Request('http://localhost/changelog.md'), {
+      params: Promise.resolve({ lang: 'en', page: '1' }),
+    });
+    const markdown = await response.text();
+    expect(html.replaceAll('<!-- -->', '')).toContain('firstsecond');
+    expect(markdown).toContain('firstsecond ![logo](https://example.com/logo.png) https://example.com\n');
+    expect(markdown).not.toMatch(/javascript:|data:text|\[bad\]:/i);
+  });
+
+  it('localizes links on reuse and picks up edited notes when a tag is refreshed', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-01T00:00:00Z'));
+    let body = 'https://github.com/goplus/xgo/compare/v1...v2';
+    serveReleases(() => Response.json([{ ...release(xgo, 1), body }]));
+    const markdown = async () => (await getReleaseMarkdown(new Request('http://localhost/changelog.md'), {
+      params: Promise.resolve({ lang: 'en', page: '1' }),
+    })).text();
+    expect(await renderChangelog('en')).toContain('>Compare changes</a>');
+    expect(await renderChangelog('zh-CN')).toContain('>比较改动</a>');
+    expect(await markdown()).toContain(body);
+    body = 'Corrected [example](new.xgo)';
+    vi.setSystemTime(new Date('2026-12-01T01:00:01Z'));
+    const href = 'https://github.com/goplus/xgo/blob/v1.0.1/new.xgo';
+    expect(await renderChangelog('en')).toContain('href="' + href + '"');
+    expect(await markdown()).toContain('Corrected [example](' + href + ')');
+  });
+
   it('exports source links against each release tag and keeps Markdown examples literal', async () => {
     const tuple = 'demo/tupletype/tuple.xgo';
     const kwargs = 'demo/kwargs/run.xgo';
