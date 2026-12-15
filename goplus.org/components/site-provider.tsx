@@ -6,8 +6,8 @@ import { i18nProvider } from 'fumadocs-ui/i18n';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useParams, usePathname, useRouter } from 'next/navigation';
-import type { ReactNode } from 'react';
-import { blogRoute, changelogRoute, docsRoute, i18n, translations } from '@/lib/shared';
+import { useMemo, type ReactNode } from 'react';
+import { changelogRoute, i18n, translations } from '@/lib/shared';
 
 // Static English pages are rendered under /en, but their public URLs omit the locale.
 function usePublicPathname() {
@@ -17,16 +17,15 @@ function usePublicPathname() {
   return pathname.startsWith(prefix + '/') ? pathname.slice(prefix.length) : pathname;
 }
 
-export function SiteProvider({ locale, translatedPaths, children }: {
+export function SiteProvider({ locale, untranslatedPaths, children }: {
   locale: string;
-  translatedPaths: string[];
+  untranslatedPaths: readonly string[];
   children: ReactNode;
 }) {
   const pathname = usePublicPathname();
   const router = useRouter();
-  const missingChinese = locale === 'en' && [docsRoute, blogRoute].some((route) =>
-    pathname === route || pathname.startsWith(`${route}/`),
-  ) && !translatedPaths.includes(pathname);
+  const untranslated = useMemo(() => new Set(untranslatedPaths), [untranslatedPaths]);
+  const missingChinese = locale === 'en' && untranslated.has(pathname);
 
   const provider = i18nProvider(translations, locale);
   const path = locale === i18n.defaultLanguage ? pathname : pathname.slice(locale.length + 1);

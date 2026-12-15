@@ -1,10 +1,10 @@
 import { documentImage, documentImageParams } from '@/lib/docs-image';
 export const revalidate = false;
 export const dynamicParams = false;
-export async function GET(_req: Request, { params }: { params: Promise<{ lang?: string; slug: string[] }> }) {
-  const { slug, lang } = await params;
-  return documentImage(lang === 'zh-CN' ? 'zh-CN' : 'en', slug);
+export async function GET(_req: Request, { params }: RouteContext<'/[lang]/og/docs/[...slug]'>) {
+  const { slug } = await params;
+  return documentImage('zh-CN', slug);
 }
 export function generateStaticParams() {
-  return (['en', 'zh-CN'] as const).flatMap((lang) => documentImageParams(lang).map((params) => ({ lang, ...params })));
+  return documentImageParams('zh-CN').map((params) => ({ lang: 'zh-CN' as const, ...params }));
 }

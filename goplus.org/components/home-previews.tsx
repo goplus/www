@@ -1,7 +1,7 @@
 'use client';
 
 import { FileCode2, Play, Square } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { gameProject, type HomeLocale } from '@/lib/home-scenarios';
 import { XGoSource } from './runnable-xgo';
 
@@ -75,7 +75,12 @@ function LoadMeter({ label, percent }: { label: string; percent?: number }) {
   </label>;
 }
 
-export function GameWorkbench({ locale, selected, onStart }: { locale: HomeLocale; selected: boolean; onStart: () => void }) {
+export function GameWorkbench({ locale, selected, onStart, ref }: {
+  locale: HomeLocale;
+  selected: boolean;
+  onStart: () => void;
+  ref: Ref<{ stop: () => void }>;
+}) {
   const [state, setState] = useState<'idle' | 'loading' | 'starting' | 'playing' | 'stopping' | 'failed'>('idle');
   const [runnerDocument, setRunnerDocument] = useState('');
   const [progress, setProgress] = useState<LoadProgress | 'starting'>();
@@ -129,12 +134,12 @@ export function GameWorkbench({ locale, selected, onStart }: { locale: HomeLocal
     if (state === 'loading') {
       setRunnerDocument('');
       setState('idle');
-    } else {
+    } else if (active) {
       setState('stopping');
     }
   }
 
-  if (!selected && active) stopGame();
+  useImperativeHandle(ref, () => ({ stop: stopGame }));
 
   function toggleGame() {
     if (active) {

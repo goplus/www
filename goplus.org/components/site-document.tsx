@@ -6,8 +6,8 @@ import { i18n } from '@/lib/shared';
 import { SiteStyleScript } from './site-style';
 import { SiteProvider } from './site-provider';
 
-export function SiteDocument({ translatedPaths, children }: {
-  translatedPaths: string[];
+export function SiteDocument({ untranslatedPaths, children }: {
+  untranslatedPaths: string[];
   children: ReactNode;
 }) {
   const { lang } = useParams<{ lang: string }>();
@@ -16,7 +16,7 @@ export function SiteDocument({ translatedPaths, children }: {
     <html lang={locale} suppressHydrationWarning>
       <body className="flex flex-col min-h-screen">
         <SiteStyleScript />
-        <SiteProvider locale={locale} translatedPaths={translatedPaths}>{children}</SiteProvider>
+        <SiteProvider locale={locale} untranslatedPaths={untranslatedPaths}>{children}</SiteProvider>
       </body>
     </html>
   );

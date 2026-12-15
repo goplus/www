@@ -70,7 +70,7 @@
 @container (max-width: 22rem) {
   .hero-switch [role=tab] { font-size: .8125rem; }
 }
-.hero-plate { position: relative; }
+.hero-plate { position: relative; aspect-ratio: 1280 / 372; }
 .hero-plate img { width: 100%; height: auto; }
 .hero-plate figcaption { position: absolute; left: 4%; bottom: 12%; max-width: 36%; font-size: clamp(1rem, 1.8vw, 1.65rem); color: #233a32; }
 .home-shell .workbench { --color-fd-background: var(--paper); --color-fd-foreground: var(--ink); border: 0; border-radius: 0; margin: 0; background: transparent; }

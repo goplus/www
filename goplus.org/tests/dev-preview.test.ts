@@ -27,3 +27,14 @@ it('advertises the official sitemap on Vercel production even with a previous si
     vi.unstubAllEnvs();
   }
 });
+
+it('identifies the missing Vary rule when the Vercel route changes', async () => {
+  vi.resetModules();
+  vi.doMock('@/vercel.json', () => ({ default: { routes: [] } }));
+  try {
+    await expect(nextConfig(PHASE_DEVELOPMENT_SERVER)).rejects.toThrow('vercel.json must keep the Vary: Accept route');
+  } finally {
+    vi.doUnmock('@/vercel.json');
+    vi.resetModules();
+  }
+});

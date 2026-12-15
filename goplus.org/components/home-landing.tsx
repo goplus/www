@@ -3,7 +3,7 @@
 import { ArrowDownToLine, ArrowRight, Pause, Play } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { gameProject, homeSceneMotion, homeScenarios, type HomeLocale } from '@/lib/home-scenarios';
 import { GameWorkbench } from './home-previews';
 import { HomeWordRoll } from './home-word-roll';
@@ -14,11 +14,17 @@ export function HomeLanding({ locale, docs }: { locale: HomeLocale; docs: string
   const [active, setActive] = useState(0);
   const [cycling, setCycling] = useState(true);
   const hero = useRef<HTMLElement>(null);
+  const game = useRef<{ stop: () => void }>(null);
   const words = homeScenarios.map(scene => ({ id: scene.id, text: zh ? scene['zh-CN'].word : scene.en.tab }));
   const lead = zh ? '用 XGo' : 'XGo for';
   const cycleLabel = cycling
     ? (zh ? '暂停自动切换' : 'Pause rotation')
     : (zh ? '继续自动切换' : 'Resume rotation');
+
+  const selectScene = useCallback((index: number) => {
+    if (homeScenarios[index].id !== 'game') game.current?.stop();
+    setActive(index);
+  }, []);
 
   useEffect(() => {
     if (!cycling) return;
@@ -28,11 +34,11 @@ export function HomeLanding({ locale, docs }: { locale: HomeLocale; docs: string
       if (document.hidden || motion.matches || !section) return;
       const bounds = section.getBoundingClientRect();
       if (bounds.bottom > 0 && bounds.top < innerHeight) {
-        setActive(index => (index + 1) % homeScenarios.length);
+        selectScene((active + 1) % homeScenarios.length);
       }
     }, homeSceneMotion.intervalMs);
     return () => clearInterval(timer);
-  }, [cycling]);
+  }, [active, cycling, selectScene]);
 
   function navigate(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     const tabs = event.currentTarget.parentElement!.querySelectorAll('button');
@@ -43,7 +49,7 @@ export function HomeLanding({ locale, docs }: { locale: HomeLocale; docs: string
     if (!(event.key in next)) return;
     event.preventDefault();
     tabs[next[event.key]].focus();
-    setActive(next[event.key]);
+    selectScene(next[event.key]);
   }
 
   return (
@@ -67,7 +73,7 @@ export function HomeLanding({ locale, docs }: { locale: HomeLocale; docs: string
             {homeScenarios.map((item, index) => (
               <button key={item.id} id={'tab-' + item.id} role="tab" aria-selected={active === index}
                 aria-controls={'panel-' + item.id} tabIndex={active === index ? 0 : -1}
-                onKeyDown={event => navigate(event, index)} onClick={() => { setCycling(false); setActive(index); }}>
+                onKeyDown={event => navigate(event, index)} onClick={() => { setCycling(false); selectScene(index); }}>
                 {item[locale].tab}
               </button>
             ))}
@@ -80,12 +86,14 @@ export function HomeLanding({ locale, docs }: { locale: HomeLocale; docs: string
           <div className="hero-panel" key={item.id} role="tabpanel" inert={index !== active} id={'panel-' + item.id} aria-labelledby={'tab-' + item.id}
             onPointerDownCapture={() => setCycling(false)}>
             <figure className="hero-plate">
-              <Image src={'/home/' + item.id + '.webp'} alt="" width={1280} height={372}
-                loading="eager" fetchPriority={index === 0 ? 'high' : 'auto'} unoptimized />
+              {index === active && (
+                <Image src={'/home/' + item.id + '.webp'} alt="" width={1280} height={372}
+                  loading="eager" fetchPriority={index === 0 ? 'high' : 'auto'} unoptimized />
+              )}
               <figcaption>{item[locale].caption}</figcaption>
             </figure>
             {item.id === 'game'
-              ? <GameWorkbench locale={locale} selected={index === active} onStart={() => setCycling(false)} />
+              ? <GameWorkbench ref={game} locale={locale} selected={index === active} onStart={() => setCycling(false)} />
               : <RunnableXGo initialSource={item.source} locale={locale} workbench={{ ...item, active: index === active }} />}
             <div className="lab-caption">
               <p>{item[locale].hint}</p>

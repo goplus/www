@@ -222,6 +222,10 @@ export const featuredProjectCount = 5;
 
 type SnapshotEntry = Omit<ChangelogEntry, 'date'> & { date: string };
 const seed: Record<string, SnapshotEntry[]> = snapshot;
+export function snapshotPageCount(project: string) {
+  return Math.max(1, Math.ceil((seed[project]?.length ?? 0) / releasePageSize));
+}
+
 const refreshInterval = 60 * 60_000;
 const retryInterval = 60_000;
 const refreshWait = 2_000;

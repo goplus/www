@@ -12,7 +12,7 @@ import {
   MarkdownCopyButton,
 } from 'fumadocs-ui/layouts/notebook/page';
 import { getMDXComponents } from '@/components/mdx';
-import { appName, getPageImageUrl } from '@/lib/shared';
+import { appName, getPageImageUrl, siteOrigin } from '@/lib/shared';
 import { source } from '@/lib/source';
 import { getPageEditUrl, getPageGitHubUrl, getPageSources } from '@/lib/upstream';
 import { PageActions } from './page-actions';
@@ -38,7 +38,6 @@ export function DocumentationPage({ slug, locale }: { slug?: string[]; locale: '
 
   const chinese = locale === 'zh-CN';
   const MDX = page.data.body;
-  const markdownUrl = `${page.url}.md`;
   const editUrl = getPageEditUrl(page.path, locale);
   return (
     <DocsPage
@@ -61,7 +60,7 @@ export function DocumentationPage({ slug, locale }: { slug?: string[]; locale: '
           <TranslationNotice originalUrl={page.url} translatedUrl={source.getPage(slug, 'zh-CN')?.url} />
         </Suspense>
       )}
-      <ContentPageActions path={page.path} markdownUrl={markdownUrl} locale={locale} />
+      <ContentPageActions path={page.path} url={page.url} locale={locale} />
       <DocsBody>
         <MDX components={getMDXComponents({ a: createRelativeLink(source, page) })} />
       </DocsBody>
@@ -95,11 +94,12 @@ export function ContentPageFooter({ editUrl, lastModified, locale }: {
   );
 }
 
-export function ContentPageActions({ path, markdownUrl, locale }: { path: string; markdownUrl: string; locale: 'en' | 'zh-CN' }) {
+export function ContentPageActions({ path, url, locale }: { path: string; url: string; locale: 'en' | 'zh-CN' }) {
+  const markdownUrl = `${url}.md`;
   return (
     <div className="flex flex-wrap items-center gap-2 border-b pb-6">
       <MarkdownCopyButton markdownUrl={markdownUrl} />
-      <PageActions markdownUrl={markdownUrl} githubUrl={getPageGitHubUrl(path, locale)} locale={locale} />
+      <PageActions pageUrl={new URL(url, siteOrigin).href} markdownUrl={markdownUrl} githubUrl={getPageGitHubUrl(path, locale)} locale={locale} />
     </div>
   );
 }

@@ -54,7 +54,7 @@ export function BlogPage({ slug, locale }: { slug?: string[]; locale: Locale }) 
       )}
       {!isIndex && (
         <>
-          <ContentPageActions path={page.path} markdownUrl={`${page.url}.md`} locale={locale} />
+          <ContentPageActions path={page.path} url={page.url} locale={locale} />
           {page.data.toc.length > 0 && <InlineTOC className="mt-6" items={page.data.toc} />}
         </>
       )}

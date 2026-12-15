@@ -1,9 +1,10 @@
 import { subscribe } from 'node:diagnostics_channel';
 import config from '../vercel.json' with { type: 'json' };
 
-const varyRule = config.routes.find(({ transforms }) => transforms?.some(({ type, op, target, args }) =>
-  type === 'response.headers' && op === 'append' && target.key.toLowerCase() === 'vary' && args === 'Accept',
+const varyRule = config.routes?.find(({ transforms }) => transforms?.some(({ type, op, target, args }) =>
+  type === 'response.headers' && op === 'append' && target?.key?.toLowerCase() === 'vary' && args === 'Accept',
 ));
+if (!varyRule?.src) throw new Error('vercel.json must keep the Vary: Accept route');
 const pagePath = new RegExp(varyRule.src);
 
 // Next's App Router replaces Vary during rendering. Merge at the HTTP boundary.

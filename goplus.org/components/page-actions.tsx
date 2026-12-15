@@ -2,22 +2,20 @@
 
 import { Popover, PopoverContent, PopoverTrigger } from 'fumadocs-ui/components/ui/popover';
 import { buttonVariants } from 'fumadocs-ui/components/ui/button';
-import { usePathname } from 'fumadocs-core/framework';
 import { cn } from '@/lib/cn';
 import { ChevronDown, ExternalLinkIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 import { pageActionLogos } from './page-action-logos';
 
 type PageActionsProps = ComponentProps<typeof PopoverTrigger> & {
+  pageUrl: string;
   markdownUrl: string;
   githubUrl: string;
   locale: 'en' | 'zh-CN';
 };
 
-export function PageActions({ markdownUrl, githubUrl, locale, ...props }: PageActionsProps) {
-  const pathname = usePathname();
+export function PageActions({ pageUrl, markdownUrl, githubUrl, locale, ...props }: PageActionsProps) {
   const chinese = locale === 'zh-CN';
-  const pageUrl = typeof window === 'undefined' ? pathname : new URL(pathname, window.location.origin).href;
   const prompt = chinese
     ? `阅读 ${pageUrl}，我想就这篇文档提问。`
     : `Read ${pageUrl}, I want to ask questions about it.`;

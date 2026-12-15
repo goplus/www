@@ -10,5 +10,5 @@ export const SyntaxTokens = memo(function SyntaxTokens({ tokens }: { tokens: Syn
 });
 
 export function SourceBlock({ code, label }: { code: string | SyntaxHighlight; label?: string }) {
-  return <pre tabIndex={0} dir="ltr" aria-label={label}><code>{typeof code === 'string' ? code : <SyntaxTokens tokens={code} />}</code></pre>;
+  return <pre role="group" tabIndex={0} dir="ltr" aria-label={label}><code>{typeof code === 'string' ? code : <SyntaxTokens tokens={code} />}</code></pre>;
 }

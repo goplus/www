@@ -40,6 +40,7 @@ import { getMDXComponents, useMDXComponents } from '@/components/mdx';
 import { ContentPageFooter, ContentPageSources } from '@/components/docs-page';
 import { SiteProvider } from '@/components/site-provider';
 import manifest from '@/content/sources.json';
+import coverage from '@/content/upstream-coverage.json';
 import { homeSceneMotion, homeScenarios } from '@/lib/home-scenarios';
 import { getLayoutTabs } from 'fumadocs-ui/layouts/shared';
 import { useI18n } from 'fumadocs-ui/contexts/i18n';
@@ -139,12 +140,14 @@ function expectSiteFooter(html: string, locale: Locale, hasPagination = false) {
 
 describe('site navigation and metadata', () => {
   it.each([
-    ['/docs/tutorials/functions', ['zh-CN', '简体中文'], ['/docs/tutorials/functions'], '/zh-CN/docs/tutorials/functions'],
-    ['/zh-CN/docs/tutorials/functions', ['en', 'English'], ['/docs/tutorials/functions'], '/docs/tutorials/functions'],
-    ['/docs/tutorials/functions', ['zh-CN', '简体中文（此页暂无译文）'], [], '/docs/tutorials/functions?translation=zh-CN'],
+    ['/docs/tutorials/functions', ['zh-CN', '简体中文'], [], '/zh-CN/docs/tutorials/functions'],
+    ['/zh-CN/docs/tutorials/functions', ['en', 'English'], [], '/docs/tutorials/functions'],
+    ['/docs/tutorials/functions', ['zh-CN', '简体中文（此页暂无译文）'], ['/docs/tutorials/functions'], '/docs/tutorials/functions?translation=zh-CN'],
+    ['/en/docs', ['zh-CN', '简体中文（此页暂无译文）'], ['/docs'], '/docs?translation=zh-CN'],
+    ['/blog/post', ['zh-CN', '简体中文（此页暂无译文）'], ['/blog/post'], '/blog/post?translation=zh-CN'],
     ['/en/changelog/2?project=xgo-dev/llgo', ['zh-CN', '简体中文'], [], '/zh-CN/changelog/2?project=xgo-dev/llgo'],
     ['/zh-CN/changelog?project=goplus/llpyg', ['en', 'English'], [], '/changelog?project=goplus/llpyg'],
-  ] as const)('navigates from %s with the language control in the Next.js router', (address, [target, name], translatedPaths, destination) => {
+  ] as const)('navigates from %s with the language control in the Next.js router', (address, [target, name], untranslatedPaths, destination) => {
     const url = new URL(address, siteOrigin);
     const { pathname } = url;
     const push = vi.fn();
@@ -156,7 +159,7 @@ describe('site navigation and metadata', () => {
     }
 
     renderSite(
-      <SiteProvider locale={localeOf(pathname)} translatedPaths={[...translatedPaths]}><LanguageControl /></SiteProvider>,
+      <SiteProvider locale={localeOf(pathname)} untranslatedPaths={untranslatedPaths}><LanguageControl /></SiteProvider>,
       pathname,
       undefined,
       push,
@@ -403,9 +406,13 @@ describe('site navigation and metadata', () => {
       : ['Install XGo', 'What does the filename do?', 'Arithmetic mean', 'Demo output', 'Set up XGo with Python', 'Sprite movement', 'View game source', 'Expected output'];
     for (const label of labels) expect(html).toContain(label);
     expect(html.match(zh ? / 运行<\/button>/g : / Run<\/button>/g)).toHaveLength(2);
-    for (const text of ['XGo := C * Go * Python * JavaScript + Scratch', 'strings.ToUpper(name)', 'statistics.mean(list)', 'sum/float64(len(values))', '/home/game.webp']) {
+    for (const text of ['XGo := C * Go * Python * JavaScript + Scratch', 'strings.ToUpper(name)', 'statistics.mean(list)', 'sum/float64(len(values))']) {
       expect(html).toContain(text);
     }
+    const heroImages = [...html.matchAll(/<img\b[^>]*src="\/home\/(engineering|data|game)\.webp"[^>]*>/g)];
+    expect(heroImages.map(([, scene]) => scene)).toEqual(['engineering']);
+    expect(heroImages[0][0]).toContain('fetchPriority="high"');
+    expect(html).toMatch(/<pre\b[^>]*role="group"[^>]*tabindex="0"[^>]*aria-label="Kiko.spx"/i);
     expect(html.match(zh ? /对照 Go 版本/g : /Compare with Go/g)).toHaveLength(2);
     expect(html.match(/<textarea\b/g)).toHaveLength(1);
     for (const label of ['Calf.spx', 'get.yap', 'hello_cmd.gox', ...['SPX', 'YAP', 'Cobra'].map(name => name + ' · xgo_autogen.go')]) {
@@ -446,16 +453,47 @@ describe('site navigation and metadata', () => {
 
   it('lists every real document in the sitemap and the sitemap in robots', () => {
     expect(new URL(rootMetadata.metadataBase!).origin).toBe(siteOrigin);
-    expect(sitemap().map((entry) => entry.url).sort()).toEqual([
-      `${siteOrigin}/`,
-      `${siteOrigin}/zh-CN`,
-      ...source.getPages().map((page) => new URL(page.url, siteOrigin).href),
-    ].sort());
+    const entries = sitemap();
+    const urls = new Map(entries.map((entry) => [entry.url, entry]));
+    expect(urls.size).toBe(entries.length);
+    for (const page of source.getPages()) {
+      const url = new URL(page.url, siteOrigin).href;
+      expect(urls.has(url), url).toBe(true);
+      expect(urls.get(url)?.lastModified).toEqual(page.data.lastModified);
+    }
+    for (const prefix of ['', '/zh-CN']) {
+      const base = siteOrigin + prefix + '/changelog';
+      expect(urls.has(siteOrigin + (prefix || '/'))).toBe(true);
+      expect(urls.has(base)).toBe(true);
+      expect(urls.has(base + '/1')).toBe(false);
+      expect(urls.has(base + '/2')).toBe(true);
+      expect(urls.has(base + '?project=goplus/xgo')).toBe(false);
+      expect(urls.has(base + '?project=xgo-dev/llgo')).toBe(true);
+      expect(urls.has(base + '/2?project=xgo-dev/llgo')).toBe(true);
+      expect(urls.has(base + '/2?project=goplus/xai')).toBe(false);
+    }
     expect(robots()).toEqual({ rules: { userAgent: '*', allow: '/' }, sitemap: `${siteOrigin}/sitemap.xml` });
   });
 });
 
 describe('actual documentation content and provenance', () => {
+  it('maps every retired Tutorial lesson to existing pages and sections in both editions', () => {
+    const lessons = coverage.projects['goplus/tutorial'].files;
+    expect(lessons.length).toBeGreaterThan(0);
+    for (const { legacyUrl, siteUrls } of lessons) {
+      for (const prefix of ['/docs/', '/zh-CN/docs/']) {
+        expect(siteUrls.some((url) => url.startsWith(prefix)), legacyUrl).toBe(true);
+      }
+    }
+    for (const href of new Set(lessons.flatMap((lesson) => lesson.siteUrls))) {
+      if (!href.startsWith('/')) continue;
+      const [path, anchor] = href.split('#');
+      const page = source.getPageByUrl(path, localeOf(path));
+      expect(page?.url, href).toBe(path);
+      if (anchor) expect(page?.data.toc.map(({ url }) => decodeURIComponent(url)), href).toContain('#' + anchor);
+    }
+  });
+
   it.each(['en', 'zh-CN'] as const)('resolves every release project documentation target in %s', (locale) => {
     for (const repository of ecosystemRepositories) {
       const { description, docsPath, docsSection } = repository;
@@ -825,7 +863,7 @@ describe('actual route responses', () => {
 
   it('generates localized image paths for all real pages and rejects unknown pages', async () => {
     expect(englishImageParams()).toEqual(source.getPages('en').map((page) => ({ slug: [...page.slugs, 'image.png'] })));
-    expect(chineseImageParams()).toEqual(source.getPages().map((page) => ({ lang: page.locale, slug: [...page.slugs, 'image.png'] })));
+    expect(chineseImageParams()).toEqual(source.getPages('zh-CN').map((page) => ({ lang: 'zh-CN', slug: [...page.slugs, 'image.png'] })));
     await expect(getEnglishImage(new Request('http://localhost'), { params: Promise.resolve({ slug: ['absent', 'image.png'] }) })).rejects.toThrow('NEXT_HTTP_ERROR_FALLBACK;404');
     await expect(getChineseImage(new Request('http://localhost'), { params: Promise.resolve({ lang: 'zh-CN', slug: ['absent', 'image.png'] }) })).rejects.toThrow('NEXT_HTTP_ERROR_FALLBACK;404');
   });

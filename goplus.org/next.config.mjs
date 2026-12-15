@@ -15,8 +15,18 @@ const pageRoutes = [
 const config = {
   reactStrictMode: true,
   experimental: { globalNotFound: true },
+  async redirects() {
+    return [
+      {
+        source: '/download',
+        destination: '/docs/getting-started/installation',
+        permanent: true,
+      },
+    ];
+  },
   async rewrites() {
     return [
+      { source: '/en/og/docs/:path*', destination: '/og/docs/:path*' },
       { source: '/AGENTS.md', destination: '/llms.mdx/docs/ai.md' },
       ...['', '/en', '/zh-CN'].flatMap((prefix) => {
         const target = '/api/release-markdown/' + (prefix.slice(1) || 'en');
