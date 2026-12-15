@@ -1,0 +1,21 @@
+---
+title: Python 支持
+description: 为 LLGo 程序选择 Python 绑定并配置 CPython 环境。
+---
+
+LLGo 生成的可执行文件可以嵌入 CPython，在同一进程中调用 Python 模块。上游将 Python 库支持标为技术预览。这里的教程使用 LLGo `v1.0.10`。
+
+| 我想做什么 | 从哪里开始 | 预期结果 |
+| --- | --- | --- |
+| 调用 Python 标准库函数 | [从 Go 调用 Python](/zh-CN/docs/llgo/tutorials/python#调用-python-标准库) | 调用 Python 的 `math.sqrt` 并输出结果。 |
+| 传递列表并管理 Python 引用 | [使用 goplus/lib](/zh-CN/docs/llgo/bindings-and-examples/ecosystem/lib) | 计算三个数的平均值并释放自己持有的 Python 引用。 |
+| 使用第三方模块 | [从虚拟环境加载 NumPy](/zh-CN/docs/llgo/tutorials/python#从虚拟环境加载-numpy) | 让嵌入的解释器找到 NumPy，再把两个矩阵相加。 |
+| 直接调用 CPython C API | [查找和使用 LLAR Hub 绑定](/zh-CN/docs/llgo/bindings-and-examples/ecosystem/llarhub) | 确认 `github.com/llarhub/py` 绑定和 CPython 链接所需的库。 |
+
+## 让解释器和模块使用同一套环境
+
+使用 CPython 3.12 或更新版本，并准备与其匹配的嵌入库。核对解释器版本与 `pkg-config` 报告的 `python3-embed` 版本。使用 NumPy 等模块时，需要 Go 包装层，也要让嵌入的解释器能找到已安装的 Python 模块。构建时找不到 Python，先检查链接参数。程序启动后报告 `ModuleNotFoundError`，则检查嵌入解释器的搜索路径。[Python 环境配置和排错](/zh-CN/docs/llgo/tutorials/python)
+
+## 生成绑定
+
+`llpyg` 生成器通过 `pydump` 读取 Python 模块信息，并用 `pysigfetch` 查找缺失的函数签名。检查生成的声明，用计划采用的 Python 包版本测试所需的调用。生成代码通过 `github.com/goplus/lib/py` 操作 Python 对象。[Python 链接名称规则](/zh-CN/docs/llgo/reference-and-internals/reference/linknames)

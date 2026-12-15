@@ -1,0 +1,34 @@
+---
+title: Call Go from XGo and XGo from Go
+sidebarTitle: Engineering
+description: See how XGo fits into an existing Go codebase, then trace a mixed Go and XGo package and predict what changes when you edit its input.
+---
+
+XGo is useful in an engineering codebase when a team wants to add readable application logic while keeping its existing Go packages and modules. Go and XGo files can live in the same package, so new XGo code can call Go helpers and Go code can call XGo functions. A team can introduce XGo at one package boundary and grow from there without rewriting the rest of the project. [Why XGo exists](/docs/concepts/why-xgo#easy-to-learn-ready-for-large-projects) · [Go interoperability](/docs/interoperability/go)
+
+## Why `mixgo` is a classic first example
+
+The `mixgo` example is small enough to read as a call diagram and complete enough to show an engineering workflow.
+
+- `b.xgo` provides the readable entry call and the XGo function.
+- `a.go` provides the existing Go function and calls back into XGo.
+- The two output lines make the path visible, so you can check the order of execution instead of trusting an abstraction.
+- Changing one argument changes one part of the result, which connects a source edit to an observable behavior.
+
+Read this page in four passes. Identify each file's role, follow the XGo-to-Go-to-XGo call chain, change the input and predict the output, then apply the same boundary to a mixed package with tests.
+
+## Follow a call across two files
+
+Use the standard Go backend and the two source files in the upstream example. The package consists of `a.go` and `b.xgo`. Each defines one function the other file uses. You can also create the files in a fresh module using the mixed-package guide. [Upstream Go source](https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/mixgo/a.go) · [Upstream XGo source](https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/mixgo/b.xgo) · [Set up a mixed package](/docs/interoperability/go#mix-go-and-xgo-files)
+
+1. Start at the bottom of `b.xgo`. The statement `p "world"` calls the Go function `p` with a string. Both files belong to the same package, so the lowercase function name is visible to the caller.
+2. Open `p` in `a.go`. Its first statement calls `sayMix()`. That sends execution back to the XGo file, which prints `Mix Go and XGo`.
+3. When `sayMix` returns, `p` continues with `fmt.Println("Hello,", a)`. This prints `Hello, world` on the next line.
+
+Run `xgo run .` in the module directory. The two output lines appear in that order even though the first call in the program goes to Go. The generated Go source shows where execution starts. Its `main` function calls `p("world")`. [Generated entry point](https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/mixgo/xgo_autogen.go)
+
+## Change the recipient
+
+In `b.xgo`, change `p "world"` to `p "team"` and run the package again. The first line still reads `Mix Go and XGo`, because `sayMix` takes no input. The second now reads `Hello, team`, because `p` passes its argument to `fmt.Println`.
+
+To apply this to library code, put a Go helper and an XGo function in the same named package and test the result a caller receives. The greeting exercise uses a Go helper to trim a name and an exported XGo function to assemble the reply. [Reuse an existing Go package](/docs/interoperability/go) · [Test the mixed package](/docs/toolchain/test-package)

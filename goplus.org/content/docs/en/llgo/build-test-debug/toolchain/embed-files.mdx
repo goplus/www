@@ -1,0 +1,117 @@
+---
+title: Embed files in an LLGo executable
+sidebarTitle: Embed files
+description: Compile data files into an LLGo executable with go:embed and verify that rebuilding picks up edited assets.
+---
+
+Build a greeting program that includes its text file in the executable. Run it from a directory that contains only the executable, then change the text and rebuild. Use LLGo `v1.0.10`, Go 1.27, and a native macOS or Linux toolchain with a POSIX shell. [Install LLGo](/docs/llgo/getting-started/installation)
+
+## Add an embedded asset
+
+In an empty directory, create a module and a `messages` package. Put the text file inside that package.
+
+```sh
+go mod init example.com/embed-messages
+mkdir -p messages/text run
+printf '%s\n' 'Welcome v1' > messages/text/welcome.txt
+```
+
+Save `messages/messages.go`.
+
+```go title="messages/messages.go" verify="llgo build -o run/greet . && (cd run && ./greet)"
+package messages
+
+import "embed"
+
+//go:embed text/*.txt
+var Files embed.FS
+```
+
+Save `main.go` in the module root. `Files.ReadFile` opens the path in the embedded file system. Both the pattern and the path are relative to the `messages` package directory.
+
+```go title="main.go" verify="llgo build -o run/greet . && (cd run && ./greet)"
+package main
+
+import (
+	"fmt"
+	"log"
+
+	"example.com/embed-messages/messages"
+)
+
+func main() {
+	greeting, err := messages.Files.ReadFile("text/welcome.txt")
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Print(string(greeting))
+}
+```
+
+## Build and run from a different directory
+
+If the Boehm garbage collector is installed outside the default linker paths, set `LDFLAGS` in this shell before building. [Native toolchain setup](/docs/llgo/getting-started/first-program)
+
+```sh
+export LDFLAGS="$(pkg-config --libs-only-L bdw-gc) ${LDFLAGS:-}"
+```
+
+From the module root, build the executable into `run/` and start it there.
+
+```sh
+llgo build -o run/greet .
+(cd run && ./greet)
+```
+
+```text
+Welcome v1
+```
+
+The only file in `run/` is the executable. LLGo read `messages/text/welcome.txt` when it built the `messages` package.
+
+## Rebuild after a file changes
+
+Change the text and run the existing executable. Then rebuild it and run it again.
+
+```sh
+printf '%s\n' 'Welcome v2' > messages/text/welcome.txt
+(cd run && ./greet)
+llgo build -o run/greet .
+(cd run && ./greet)
+```
+
+```text
+Welcome v1
+Welcome v2
+```
+
+The LLGo package cache tracks the contents of embedded files, so a same-size edit can trigger a rebuild. Each executable contains the data from its own build.
+
+## Choose a type and pattern
+
+- Use `embed.FS` for one or more files that the caller reads by path. It is a read-only file system with `ReadFile` and `ReadDir` methods.
+- Use `string` or `[]byte` to initialize a package variable from a single file. Put `//go:embed` immediately above that variable and use `import _ "embed"` if the file has no other reference to the package.
+- Use `/` to separate path elements. A directory pattern includes files recursively and skips names beginning with `.` or `_` as it walks. Use a prefix such as `all:text` to include those names. Each pattern needs at least one embeddable file. [Go `embed` directives](https://pkg.go.dev/embed#hdr-Directives)
+
+## Diagnose a pattern with no matches
+
+In this example, move the only `.txt` file out of the pattern and try the build again.
+
+```sh
+mv messages/text/welcome.txt messages/text/welcome.bak
+llgo build -o run/greet .
+```
+
+The build fails with `pattern text/*.txt: no matching files found`. Check the pattern from the directory containing the Go file with the directive, then restore the matched file and rebuild.
+
+```sh
+mv messages/text/welcome.bak messages/text/welcome.txt
+llgo build -o run/greet .
+(cd run && ./greet)
+```
+
+```text
+Welcome v2
+```
+
+You can also put the directive in an XGo source file. [Embed a text file in XGo](/docs/interoperability/go#embed-a-text-file)

@@ -1,0 +1,42 @@
+---
+title: 使用 XGo 语言服务器
+description: 安装 xgols，并将本地 LSP 客户端连接到 Go 和 XGo 项目。
+sidebarTitle: 'xgols：本地语言服务器'
+---
+
+`xgols` 是面向 Go 和 XGo 的本地语言服务器。它分析工作区，让编辑器提供补全、诊断、跳转、悬停信息、格式化、查找引用和重命名等功能。支持启动 LSP 进程的编辑器都可以使用它，XGo 的 Visual Studio Code 扩展也集成了这个服务器。
+
+## 安装 xgols
+
+使用 XGo 工具链安装语言服务器：
+
+~~~sh
+xgo install github.com/goplus/xgols@latest
+~~~
+
+确认安装生成的可执行文件所在目录已经加入 `PATH`。先用 `xgo version` 检查 XGo 安装，然后重启编辑器，让扩展重新发现语言服务器。
+
+## 在编辑器中使用 xgols
+
+在 Visual Studio Code 中安装 `goplus.gop` 扩展，并打开包含 `go.mod` 的模块目录。扩展会识别 `.xgo` 文件，并在启用 XGo 分析后启动 `xgols`。完整的编辑器配置见[在 Visual Studio Code 中编辑 XGo](/zh-CN/docs/toolchain/vscode)。
+
+其他 LSP 客户端可以通过标准输入和标准输出启动 `xgols`。将客户端的工作区根目录配置为服务器的根目录，并确保编辑器继承的环境中可以找到 Go 和 XGo 工具链。
+
+## 支持的项目形式
+
+`xgols` 在本地运行，支持包含多个项目的工作区，也支持 Go 和 XGo 源文件混合的包。服务器和客户端会在 LSP 的 `initialize` 请求期间协商能力，因此不同编辑器显示的命令可能不同。
+
+编辑器最好打开模块目录，而不是单个源文件。这样服务器可以读取 `go.mod`、相邻包以及包分析所需的文件。XGo 项目可以遵循[工具链约定](/zh-CN/docs/toolchain/tooling-conventions)中介绍的模块和项目结构。
+
+## 排查编辑器分析问题
+
+如果编辑器提示缺少分析工具，可以在编辑器的集成终端中检查：
+
+~~~sh
+xgo version
+command -v xgols
+~~~
+
+如果找不到 `xgols`，将安装目录加入 `PATH` 后重启编辑器。如果服务器已经启动，但诊断或补全不可用，请打开包含 `go.mod` 的模块目录，确认项目使用的是编辑器选择的 XGo 工具链，并查看客户端的 LSP 日志。
+
+服务器源码和版本记录见 [xgols 项目](https://github.com/goplus/xgols)。

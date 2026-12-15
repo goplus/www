@@ -1,0 +1,51 @@
+---
+title: Embed Lua and run its C API examples
+description: Link Lua 5.5.1, exchange values with Go, resume a coroutine, and save and reload a compiled Lua function.
+---
+
+Run Lua code from a Go program compiled by LLGo. Use LLGo v1.0.10 and a native Lua 5.5.1 installation matching your target. The binding resolves the linker arguments with `pkg-config --libs lua`. If your installation keeps `lua.pc` in a separate directory, include it in `PKG_CONFIG_PATH`. Apply the [native LLGo linker settings](/docs/llgo/getting-started/first-program) for your machine.
+
+## Run a Lua chunk
+
+Start from an empty directory. The first line of output checks which native Lua release the binding will link.
+
+```sh
+git clone https://github.com/llarhub/lua.git
+cd lua
+git checkout --detach e2a5d322bbd05c92abb22bbc68c676d495b1fbb8
+pkg-config --modversion lua
+llgo run ./demo/hello
+```
+
+```text
+5.5.1
+hello world
+```
+
+## Work through the examples
+
+Run `llgo run ./demo/NAME` from the same checkout, replacing `NAME` with a directory below. The dump pair needs the working directories in the next section.
+
+| Directory under `demo/` | What to check |
+| --- | --- |
+| `hello`, `loadcall` | Run a chunk in one step, then load it and call it separately. Each prints `hello world`. |
+| `funccall-number`, `funccall-string`, `funccall-concat` | Pass numbers or strings across the C API and read the result off the stack. The number example doubles 10 and prints `result: 20`. The concatenation example combines strings and a number. |
+| `stack`, `table`, `metatable` | Follow stack indices when values move, read named and numeric table entries, and inspect the metatable’s `__tostring` C function. Table traversal order can vary. |
+| `state-alloc`, `extraspace`, `userdata` | Create a Lua state with an allocator, store 42 in its extra space, and compare full and light userdata. The last example prints `userdata 42` and `lightdata 24`. |
+| `thread`, `coroutine`, `coroutine-cfunc`, `crroutine-continue` | Identify the main thread, resume Lua and C coroutines, and follow the continuation callback as it counts down from 5. The last directory is spelled `crroutine-continue` in the checkout. |
+| `debug`, `error`, `custom-panic` | Observe a debug hook, load a chunk with an intentional `!` syntax error, and compare protected and unprotected calls. `error` reports the syntax error and returns normally. The final unprotected call in `custom-panic` invokes its panic handler and exits with status 1. |
+
+## Save and reload a function
+
+Run these commands in order. The programs open `../llgofunc.luac` relative to their working directories. The first writes compiled Lua bytecode. The second loads the file onto the stack, passes `World` to the function, and prints its return value. Use the same Lua build for both steps.
+
+```sh
+(cd demo/dump/save && llgo run .)
+(cd demo/dump/load && llgo run .)
+```
+
+```text
+Stack size before call: 1
+Top element type after call: function
+Result: Hello, World!
+```

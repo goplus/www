@@ -1,0 +1,48 @@
+---
+title: Embedded LLGo development
+description: Build an ESP32-C3 serial program from an empty directory and choose a board or emulator.
+---
+
+Build firmware that prints `Hello World` on an ESP32-C3 serial console. You can build both firmware files with LLGo `v1.0.10` before connecting a board or installing an emulator. [Install LLGo](/docs/llgo/getting-started/installation)
+
+## Create the ESP32-C3 program
+
+Create a directory for the project.
+
+```sh
+mkdir esp32c3-hello
+cd esp32c3-hello
+```
+
+Save the following two files in that directory. The module pins the version of the C bindings used by the program.
+
+```text title="go.mod"
+module example.com/esp32c3-hello
+
+go 1.20
+
+require github.com/goplus/lib v0.5.1
+```
+
+```go title="main.go" verify="go mod tidy && llgo build -target=esp32c3-basic -obin -o hello.elf ."
+package main
+
+import "github.com/goplus/lib/c"
+
+func main() {
+	c.Printf(c.Str("Hello World\n"))
+}
+```
+
+## Build the firmware
+
+```sh
+go mod tidy
+llgo build -target=esp32c3-basic -obin -o hello.elf .
+```
+
+The first build may download cross-compilation tools and libraries. LLGo writes `hello.elf`, the linked executable, and `hello.bin`, the flash image for the ESP32-C3. The program calls C's `printf` when it runs on the target. To see the greeting, use Espressif QEMU or flash a compatible board. [Run the firmware and read the serial output](/docs/llgo/compilation-targets/embedded/build-and-flash)
+
+## Choose a different target
+
+The target profile determines the processor, linker script, startup files, and upload method. For the Raspberry Pi Pico, `pico` extends the `rp2040` chip profile with the board's flash size and second-stage boot code. For Cortex-M development without a board, `cortex-m-qemu` selects QEMU's LM3S6965 evaluation board. [Compare target profiles and build a Cortex-M ELF](/docs/llgo/compilation-targets/embedded/targets)

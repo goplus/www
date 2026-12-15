@@ -1,0 +1,18 @@
+---
+title: LLGo 教程
+description: 从本机编译开始，按项目需要学习迁移 Go 模块、调用外部库、运行 WebAssembly 或构建固件。
+---
+
+先编译一个能在本机打印 `Hello, LLGo` 的程序。看到这行输出，就说明编译器、链接器和运行时已经配合工作。下面的教程使用 LLGo `v1.0.10`。[安装工具链](/zh-CN/docs/llgo/getting-started/installation) · [编译第一个程序](/zh-CN/docs/llgo/getting-started/first-program)
+
+## 选择学习路径
+
+| 你想完成什么 | 建议的学习顺序 | 如何核对结果 |
+| --- | --- | --- |
+| 迁移 Go 模块 | 先[用 Go 和 LLGo 构建同一个模块](/zh-CN/docs/llgo/tutorials/from-go)，再[核对包在目标平台上的支持情况](/zh-CN/docs/llgo/language-support/go-support)。 | 两个可执行文件向同一位用户输出相同的问候，包测试通过。再用自己的模块做同样的对照。 |
+| 调用 C 或 C++ 库 | 先[链接本地函数](/zh-CN/docs/llgo/tutorials/native-library)，然后[使用已有绑定](/zh-CN/docs/llgo/tutorials/bindings)或[从头文件生成绑定](/zh-CN/docs/llgo/bindings-and-examples/ecosystem/llcppg)。如果由 C 程序发起调用，接着学习[导出 LLGo 共享库](/zh-CN/docs/llgo/tutorials/export-c-library)。 | 本地函数返回 42。在导出共享库一课中，可以从 C 可执行程序读到同一个值。 |
+| 从 Go 或 XGo 使用 Python | 先[选定 CPython 环境，从 Go 调用 Python](/zh-CN/docs/llgo/tutorials/python)。使用 XGo 的读者可以接着[用 Python 分析测量数据](/zh-CN/docs/llgo/tutorials/analyze-measurements)。 | 核对 Python 数学模块返回的平方根，或根据输入数据验算平均值。 |
+| 在浏览器、Node.js 或 WASI 宿主中运行 | 先[按宿主选择目标和交付文件](/zh-CN/docs/llgo/compilation-targets/webassembly)，再[编译并加载模块](/zh-CN/docs/llgo/tutorials/webassembly)。 | 在所选宿主中查看问候语。如果目标同时生成加载器和模块，部署时要把两个文件放在一起。 |
+| 为设备构建固件 | 先[选择板卡或模拟器](/zh-CN/docs/llgo/compilation-targets/embedded/targets)，再[生成镜像并监视设备](/zh-CN/docs/llgo/compilation-targets/embedded/build-and-flash)。 | 先检查生成的固件，再从所选板卡或模拟器读取串口输出，确认程序确实启动。 |
+
+遇到故障时，先看失败发生在哪一步。编译时检查工具链和目标，链接时检查原生库，启动程序时检查运行器和动态库。[检查环境](/zh-CN/docs/llgo/getting-started/environment) · [解读编译器诊断](/zh-CN/docs/llgo/build-test-debug/debugging/diagnostics)

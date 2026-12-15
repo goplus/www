@@ -1,0 +1,144 @@
+---
+title: 运行和构建多文件项目
+sidebarTitle: "08 运行和构建多文件项目"
+description: 将 XGo 文件组织成包，传入命令行参数，监听文件变动并通过 shebang 运行脚本。
+---
+
+创建一个接收姓名的命令行问候程序。开始前，确保 `xgo` 命令已加入 PATH。参见 [安装 XGo](/zh-CN/docs/getting-started/installation)。
+
+## 创建项目
+
+在终端中创建一个空目录并初始化模块。
+
+```sh
+mkdir greeting
+cd greeting
+xgo mod init example.com/greeting
+```
+
+## 运行和构建包
+
+把下面两个文件保存到 `go.mod` 所在目录。
+
+### main.xgo
+
+```xgo
+import "os"
+
+name := "world"
+if len(os.Args) > 1 {
+    name = os.Args[1]
+}
+echo greet(name)
+```
+
+### greeting.xgo
+
+```xgo
+package main
+
+import strop "strings"
+
+func greet(name string) string {
+    return "Hello, " + strop.ToUpper(name)
+}
+```
+
+程序从 `main.xgo` 中的顶层语句开始执行。两个文件同属 `main` 包，所以第一个文件可以直接调用 `greet`。第二个文件把 Go 标准库中的 `strings` 包导入为 `strop`。
+
+在本地终端运行以下命令。第一次调用使用默认名称，第二次传入 `Ada`。
+
+命令中的点表示当前目录下的包。点之后的参数会传给程序。`os.Args[0]` 是程序名，因此第一个用户参数是 `os.Args[1]`。
+
+```sh
+xgo run .
+xgo run . Ada
+```
+
+```text
+Hello, WORLD
+Hello, ADA
+```
+
+在 macOS 或 Linux 上，构建可执行文件并直接运行。Windows 上可用 `xgo build -o greet.exe .` 构建，再在 PowerShell 中运行 `.\greet.exe Ada`。
+
+```sh
+xgo build -o greet .
+./greet Ada
+```
+
+可执行文件会输出 `Hello, ADA`。
+
+## 监听文件变化并重新生成 Go 源码
+
+在第一个终端进入模块目录，启动监听。工具会等待文件变化并重新生成 Go 源码。
+
+```sh
+xgo watch .
+```
+
+在第二个终端或编辑器里，把 `greeting.xgo` 中的 `Hello, ` 改成 `Hi, ` 并保存。在第一个终端查看 `GenGo` 日志，再查看 `xgo_autogen.go` 中的新字符串。从模块目录运行 `go run . Ada`，生成的 Go 文件会输出 `Hi, ADA`。在第一个终端按 Ctrl+C 停止监听。
+
+### 生成外部测试包
+
+在同一个目录里创建 `greeting_test.xgo`。`main_test` 包通过生成的 Go 源码测试命令。
+
+```xgo title="greeting_test.xgo" verify="go test -run '^TestGreetingCommand$' ."
+package main_test
+
+import (
+    "os/exec"
+    "testing"
+)
+
+func TestGreetingCommand(t *testing.T) {
+    output, err := exec.Command("go", "run", ".", "Ada").CombinedOutput()
+    if err != nil {
+        t.Fatalf("run greeting: %v\n%s", err, output)
+    }
+    if got, want := string(output), "Hi, ADA\n"; got != want {
+        t.Fatalf("greeting: got %q, want %q", got, want)
+    }
+}
+```
+
+加上 `-gentest` 再次启动监听。
+
+```sh
+xgo watch -gentest .
+```
+
+给 `greeting_test.xgo` 加一行注释并保存。看到 `GenGo` 日志后，确认 `xgo_autogen2_test.go` 中出现了 `TestGreetingCommand`，然后在第二个终端运行测试。
+
+```sh
+go test -run '^TestGreetingCommand$' .
+```
+
+结果以 `ok` 开头，并包含 `example.com/greeting`。按 Ctrl+C 停止监听。`main_test` 这种外部测试包需要 `-gentest`。`package main` 里的同包测试在两种监听方式下都会生成到 `xgo_autogen_test.go`。
+
+## 在 Unix 上直接运行单文件脚本
+
+如果系统支持 `env -S`，在另一个目录中将下面代码保存为 `hello.xgo`。首行指定用 `xgo run` 运行脚本。
+
+```xgo title="hello.xgo" localOnly
+#!/usr/bin/env -S xgo run
+
+echo "Hello, XGo"
+```
+
+```sh
+chmod +x hello.xgo
+./hello.xgo
+```
+
+```text
+Hello, XGo
+```
+
+如果项目同时包含 Go 源文件，参见 [Go 互操作](/zh-CN/docs/interoperability/go)。
+
+格式化、代码生成和测试相关命令见 [命令行参考](/zh-CN/docs/toolchain/command-reference)。
+
+用同样的包结构[编写读取数据文件的命令行工具](/zh-CN/docs/tutorials/readings-cli)。
+
+下一课学习[在 goroutine 之间传递值](/zh-CN/docs/tutorials/concurrency)。

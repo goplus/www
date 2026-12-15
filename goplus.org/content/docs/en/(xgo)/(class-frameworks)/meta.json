@@ -1,0 +1,14 @@
+{
+  "title": "Classfiles and Frameworks",
+  "pages": [
+    "---Understand and build class frameworks---",
+    "../toolchain/classfiles",
+    "../toolchain/classfile-specification",
+    "../toolchain/gox-mod",
+    "../toolchain/build-a-class-framework",
+    "---Use a class framework---",
+    "mcp",
+    "yap",
+    "cobra"
+  ]
+}

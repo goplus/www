@@ -1,0 +1,106 @@
+---
+title: Attach native source files with LLGoFiles
+description: Keep C and C++ wrappers in ordinary files and compile them as part of an LLGo package.
+---
+
+Use `LLGoFiles` when a package needs native source files that should remain visible to C or C++ tooling. Declare it as a package-level string constant. LLGo compiles the listed files to object code for linking. The examples below follow LLGo `v1.0.10`.
+
+## Add a C wrapper
+
+Create a package with this layout. The `_wrap` directory is a convention that keeps native sources beside the Go declarations while standard Go tools ignore the directory as a package.
+
+```files
+embind/
+├── embind.go
+└── _wrap/
+    └── add.c
+```
+
+In `embind.go`, declare the native file and bind its symbol with `go:linkname`.
+
+```go title="embind/embind.go" verify="manual"
+package embind
+
+import _ "unsafe"
+
+const LLGoFiles = "_wrap/add.c"
+
+//go:linkname add C.add32
+func add(a, b int32) int32
+
+func Add(a, b int32) int32 {
+    return add(a, b)
+}
+```
+
+Save the implementation in `embind/_wrap/add.c`.
+
+```c title="embind/_wrap/add.c" verify="manual"
+#include <stdint.h>
+
+int32_t add32(int32_t a, int32_t b) {
+    return a + b;
+}
+```
+
+Import `embind` from a Go program and build it with `llgo build`. For a complete module you can build and run, see [Link a local C function](/docs/llgo/tutorials/native-library).
+
+## List several files
+
+Separate native source paths with semicolons. LLGo resolves each path from the Go package directory and skips empty entries.
+
+```go title="embind/embind.go" verify="manual"
+const LLGoFiles = "_wrap/emval.cpp;_wrap/emval_helpers.cpp"
+```
+
+## Supply compiler flags
+
+In LLGo `v1.0.10`, a value that starts with `$` can specify flags before the first colon. LLGo applies those flags to every file in the list. The parser treats a literal value such as `-I./_wrap/include:_wrap/emval.cpp` as a source path, which typically causes a file-not-found diagnostic.
+
+For one compiler argument, expand an environment variable. This fragment assumes that `embind/` is a package directly under the module root and that both C++ files need headers from `embind/_wrap/include/`.
+
+```go title="embind/embind.go" verify="LLGO_NATIVE_CFLAG=-I./embind/_wrap/include llgo build -o hello ."
+const LLGoFiles = "$LLGO_NATIVE_CFLAG: _wrap/emval.cpp;_wrap/emval_helpers.cpp"
+```
+
+From the module root, build the program that imports `embind`.
+
+```sh
+LLGO_NATIVE_CFLAG=-I./embind/_wrap/include llgo build -o hello .
+```
+
+The compiler resolves a relative `-I` path from the build's working directory. An absolute include path also works. With environment variables alone, the expanded flag segment is passed as one argument.
+
+To supply a list of compiler flags, query build metadata with `$(pkg-config --cflags libffi)` or `$(llvm-config --cflags)`. LLGo allows only `pkg-config` and `llvm-config` in command substitutions. For a C++ wrapper that uses libffi, see [Add a native dependency](/docs/llgo/tutorials/native-library#add-a-native-dependency).
+
+## Source language and rebuilds
+
+LLGo selects the C++ compiler for `.cc`, `.cpp`, and `.cxx`. It passes `.c` files in C mode and `.m` files in Objective-C mode. The default native compiler infers the language for extensions such as `.mm` (Objective-C++).
+
+LLGo records the compiler arguments and a digest of each preprocessed `LLGoFiles` input in the package fingerprint. A source or included-header change that changes the preprocessed input can therefore invalidate the package cache, including an edit that preserves file size and modification time. The fingerprint implementation and its cache regression test are linked in the source record for this page.
+
+## Select files by platform
+
+Use ordinary Go build constraints to choose a platform-specific declaration.
+
+In `embind_linux.go`:
+
+```go title="embind/embind_linux.go" verify="manual"
+//go:build linux
+
+package embind
+
+const LLGoFiles = "$(pkg-config --cflags libffi):_wrap/libffi_linux.cpp"
+```
+
+In `embind_darwin.go`:
+
+```go title="embind/embind_darwin.go" verify="manual"
+//go:build darwin
+
+package embind
+
+const LLGoFiles = "_wrap/libffi_darwin.mm"
+```
+
+For direct declarations, calling conventions, and C and C++ type mapping, see [calling conventions](/docs/llgo/reference-and-internals/reference/calling-conventions).

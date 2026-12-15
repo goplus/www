@@ -1,0 +1,101 @@
+---
+title: Find and use LLAR Hub bindings
+description: Select C and C++ bindings for LLGo and verify the native library each one links.
+---
+
+LLAR Hub publishes Go bindings for native libraries in separate GitHub repositories. Choose a binding whose API fits the task, then check which native library it links. A Go module downloads the declarations, and its `LLGoPackage` directive tells LLGo where to look for the library that provides the native symbols.
+
+## Pick a binding
+
+Use the module paths and versions in the first column when adding these bindings with `go get`. Install the native library in the last column for the same target as your program.
+
+| Binding | Use it for | Native linker input |
+| --- | --- | --- |
+| `github.com/llarhub/clang-c` `v0.10.2` | Parse C and C++ and inspect their syntax trees with libclang. | `-lclang`. Uses `llvm-config --libdir` when available. |
+| `github.com/llarhub/llvm-c` `v0.6.3` | Create LLVM modules and intermediate representation (IR), or use the LLVM C API for execution engines. | `-lLLVM`. Uses `llvm-config --libdir` when available. |
+| `github.com/llarhub/py` `v0.5.0` | Embed CPython and work directly with Python objects through the Python/C API. | `LLGO_LIB_PYTHON` linker flags or `pkg-config --libs python3-embed`. |
+
+For imports and wrappers for Python modules such as NumPy, see [goplus/lib](/docs/llgo/bindings-and-examples/ecosystem/lib) and [Call Python from Go](/docs/llgo/tutorials/python).
+
+Other LLAR Hub modules use the prefix `github.com/llarhub/` followed by the name below.
+
+| Task | Module names |
+| --- | --- |
+| Read and write data | `cjson`, `libxml2`, `libxslt`, `sqlite`, `zlib` |
+| Build graphics and games | `raylib` |
+| Work with networking and asynchronous I/O | `libuv`, `openssl` |
+| Embed a scripting language | `lua` |
+| Work with native runtimes and toolchains | `bdw-gc`, `libc`, `libcxx`, `llvm` |
+
+At the reviewed revision (`8b6ee771`), the V8 project has no Go binding to import. For a runnable JavaScript-hosted application, use the [WebAssembly guide](/docs/llgo/compilation-targets/webassembly).
+
+Run the [native binding examples](/docs/llgo/bindings-and-examples/ecosystem/native-demos) for zlib, SQLite, cJSON, OpenSSL, libuv and raylib. The [Lua C API examples](/docs/llgo/bindings-and-examples/ecosystem/lua) cover stack values, coroutines and compiled Lua functions.
+
+## Call libclang
+
+Use LLGo `v1.0.10`, its native toolchain, and a libclang built for the same operating system and architecture. The verified macOS amd64 toolchain used Go 1.27.4 and LLVM 22.1.4 from the LLGo release archive. Put that LLVM installation's `bin` directory first on `PATH` so the binding's `llvm-config --libdir` command finds its libraries. If you also set `LLVM_CONFIG` to select the compiler's LLVM tools, point it to the `llvm-config` in the same installation.
+
+```sh
+llgo env LLGO_LLVM_CONFIG LLGO_LLVM_VERSION
+command -v llvm-config
+llvm-config --libdir
+pkg-config --libs bdw-gc
+```
+
+Create a Go module in an empty directory, then add the binding.
+
+```sh
+go mod init example.com/clang-version
+go get github.com/llarhub/clang-c@v0.10.2
+```
+
+Save the following program as `main.go`. It copies the native version string into a Go string and releases the libclang string with `Dispose`.
+
+```go title="main.go" verify='llgo run -ldflags="-extldflags=$(pkg-config --libs-only-L bdw-gc)" .'
+package main
+
+import (
+	"fmt"
+
+	"github.com/goplus/lib/c"
+	"github.com/llarhub/clang-c"
+)
+
+func main() {
+	version := clang.GetClangVersion()
+	defer version.Dispose()
+	fmt.Println(c.GoString(version.CStr()))
+}
+```
+
+Run the program. If BDWGC is installed outside the default linker search paths, pass its library directory from `pkg-config` as shown below.
+
+```sh
+llgo run -ldflags="-extldflags=$(pkg-config --libs-only-L bdw-gc)" .
+```
+
+Output on the verified toolchain starts with the following line. LLVM distributions may append version details.
+
+```text
+clang version 22.1.4
+```
+
+If the linker cannot find libclang, confirm that the directory from `llvm-config --libdir` contains libclang and that `command -v llvm-config` points to the intended installation. Use `llgo build -x .` to inspect the compiler and linker commands. If a library links but fails to load, inspect the executable's shared library paths using `otool -L` on macOS. [Troubleshoot native linking](/docs/llgo/tutorials/bindings#check-native-dependencies)
+
+## Build a native artifact with LLAR
+
+LLAR has a separate CLI that takes a native package ID and version. A formula describes how to resolve the library's dependencies and build it. With a Go 1.25 or later toolchain, Git, CMake, and a native C toolchain available, run this example in an empty directory on macOS or Linux.
+
+```sh
+GOBIN="$PWD/bin" go install -ldflags="-checklinkname=0" github.com/goplus/llar/cmd/llar@v0.3.5
+./bin/llar make --json madler/zlib@v1.3.1
+./bin/llar make --output ./zlib-out madler/zlib@v1.3.1
+```
+
+The JSON result contains the native package path `madler/zlib`, version `v1.3.1`, an artifact directory in `dir`, and linker metadata that includes `-lz`. The output directory contains `include/zlib.h` and, on the verified macOS amd64 host, `lib/libz.a`. A destination ending in `.zip` or `.tar.gz` exports an archive.
+
+`llar make` resolves the formula and can reuse a cached artifact. `llar install` asks LLAR Cloud for an artifact. To build a formula from a checkout, give `llar make` a local path and version, such as `./madler/zlib@v1.3.1` from the formula repository. Local formulas use a `versions.json` file to define the module location.
+
+The LLGo registry proposal describes `llar.io/project` import paths. The `llarhub/.index` repository at `e4d710fb` contains a workflow for testing packaging formulas. When writing Go code with the bindings in this guide, import the published `github.com/llarhub/…` Go module and make the matching native library available on the linker search path.
+
+For a library without an existing binding, see [Generate C and C++ bindings](/docs/llgo/bindings-and-examples/ecosystem/llcppg).

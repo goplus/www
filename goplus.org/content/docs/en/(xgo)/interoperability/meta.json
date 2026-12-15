@@ -1,0 +1,8 @@
+{
+  "title": "Go interoperability",
+  "pages": [
+    "../concepts/xgo-and-go",
+    "go",
+    "go-resources"
+  ]
+}

@@ -1,0 +1,132 @@
+---
+title: LLGo interoperability
+sidebarTitle: Use LLGo from XGo
+description: Use XGo with LLGo to call C, C++, and Python libraries.
+---
+
+Use LLGo to compile an XGo program that calls a C function, constructs a C++ string, or runs Python. XGo generates the Go source, and LLGo compiles that source and links the native libraries. Install both toolchains before you begin. [Install XGo](/docs/getting-started/installation) · [Install LLGo](/docs/llgo/getting-started/installation)
+
+## Selecting LLGo
+
+In an empty directory, initialize an XGo module with the LLGo compiler annotation.
+
+```sh
+xgo mod init -llgo example.com/native
+go mod download github.com/goplus/lib
+```
+
+The first command creates `go.mod`. The second records the binding module's checksums in `go.sum` so LLGo can load it. This example uses XGo revision `c70869bd`, built with Go 1.27, and the matching XGo source tree.
+
+```text
+module example.com/native
+
+go 1.27 // llgo 1.0
+
+require github.com/goplus/lib v0.7.2
+```
+
+XGo takes the Go language version from the toolchain that built the `xgo` executable. This XGo revision always writes `// llgo 1.0`. It reads the binding version from `$XGOROOT/go.mod` and falls back to `v0.7.0` if it cannot find the requirement. Run `llgo version` to check the compiler you will actually use.
+
+## Generate and run the Go package
+
+Choose one of the programs below and save it in the module directory with the filename shown. To run it, generate the Go package and pass it to LLGo.
+
+```sh
+xgo go .
+llgo run .
+```
+
+The upstream C demo uses `XGO_GOCMD=llgo xgo run .`. With this XGo revision and LLGo v1.0.10, it fails with `unsupported LLGo linker options`. Running the tools separately lets LLGo select its own linker options.
+
+## Calling C
+
+Import the `c` package and use a C string literal when an API expects a null-terminated C string.
+
+```xgo title="hello.xgo" verify="xgo go . && llgo run ."
+import "c"
+
+c.printf c"Hello world\n"
+```
+
+```text
+Hello world
+```
+
+For an example that writes to both stdout and stderr, see [C standard streams](/docs/llgo/bindings-and-examples/examples#c-standard-streams).
+
+## Calling C++ libraries
+
+The `cpp/std` binding constructs a C++ `std::string`. Its `str` method exposes the contents as a Go string for `println`. This example requires a C++ compiler and the C++ standard library.
+
+```xgo title="cpphello.xgo" verify="xgo go . && llgo run ."
+import "cpp/std"
+
+println std.str("Hello world").str
+```
+
+```text
+Hello world
+```
+
+## Calling Python
+
+Install a CPython development library that matches your interpreter. The `py/std` binding exposes Python built-ins, including `print`, and the `py` prefix creates a Python string literal. [Configure CPython for LLGo](/docs/llgo/tutorials/python)
+
+```xgo title="hello.xgo" verify="xgo go . && llgo run ."
+import "py/std"
+
+std.print py"Hello world"
+```
+
+```text
+Hello world
+```
+
+For examples using Python numbers, lists, and built-in functions, see the [Python demos](/docs/llgo/bindings-and-examples/examples#call-python-print).
+
+## Working with Python data
+
+Pass a nested Python list to `torch.tensor` to create a two-dimensional tensor. On Intel macOS, this example was tested with CPython 3.12.14, PyTorch 2.2.2, and NumPy 1.26.4. Activate a virtual environment with these packages. Set `PKG_CONFIG_PATH` to include the base interpreter’s `lib/pkgconfig` directory and check that `pkg-config --modversion python3-embed` reports `3.12`. Then make the virtual environment’s packages visible to the embedded interpreter. [Python virtual environment setup](/docs/llgo/tutorials/python#add-numpy-from-a-virtual-environment)
+
+```sh
+python -c 'import torch; print(torch.__version__)'
+export PYTHONPATH="$(python -c 'import os, sys; print(os.pathsep.join(sys.path))')"
+```
+
+```xgo title="tensor.xgo" verify="xgo go . && LLGO_BUILD_CACHE=off llgo run ."
+import (
+    "py"
+    "py/std"
+    "py/torch"
+)
+
+data := py.list(
+    py.list(1.0, 2.0),
+    py.list(3.0, 4.0),
+)
+x := torch.tensor(data)
+std.print(x)
+```
+
+```text
+tensor([[1., 2.],
+        [3., 4.]])
+```
+
+If you have already built a program against a different CPython installation, LLGo v1.0.10 can reuse the previous library’s linker flags from its package cache. Run the following commands in the module directory to resolve the library again for this build.
+
+```sh
+xgo go .
+LLGO_BUILD_CACHE=off llgo run .
+```
+
+## Larger examples
+
+The following examples use the same generation and build commands.
+
+- Open a program window and draw through `c/raylib`. [Raylib demo](/docs/llgo/bindings-and-examples/examples#open-a-native-raylib-window)
+- Use `c/sqlite` for database operations. [SQLite demo](/docs/llgo/bindings-and-examples/examples#run-an-sqlite-query)
+- Calculate the arithmetic mean through Python. [Statistics demo](/docs/llgo/bindings-and-examples/examples#call-python-statistics)
+
+Before running an LLGo example, install the toolchain and the native or Python libraries required by that example. The [LLGo project documentation](/docs/llgo) describes its supported platforms and setup.
+

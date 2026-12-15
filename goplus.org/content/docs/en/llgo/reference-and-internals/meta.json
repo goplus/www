@@ -1,0 +1,10 @@
+{
+  "title": "Reference and internals",
+  "collapsible": true,
+  "pages": [
+    "reference",
+    "native-files",
+    "compiler",
+    "contributing"
+  ]
+}

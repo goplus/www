@@ -1,0 +1,54 @@
+---
+title: 计算移动、矩形重叠和旋转
+description: 在 Go 程序中用 spbase 的向量、矩形和四元数验证精灵的几何计算。
+---
+
+打开游戏之前，可以先用一个小程序检查精灵的位移和两个碰撞框的重叠面积。在空目录中创建 Go 模块，并安装 SPX 使用的基础库。
+
+```sh
+go mod init example.com/sprite-math
+go get github.com/goplus/spbase/mathf@v0.1.1
+```
+
+保存 `main.go` 后运行 `go run .`。前两个向量使用浮点坐标。`Mulf` 用一个标量缩放两个分量，`Mul` 将两个向量的对应分量相乘。
+
+```go title="main.go" verify="go run ."
+package main
+
+import (
+	"fmt"
+
+	"github.com/goplus/spbase/mathf"
+)
+
+func main() {
+	v := mathf.NewVec2(3, 4)
+	w := mathf.NewVec2(1, 2)
+	fmt.Println(v.Add(w), v.Sub(w), v.Mulf(2), v.Dot(w), v.Length())
+	unit := v.Normalize()
+	fmt.Printf("%.1f %.1f\n", unit.X, unit.Y)
+
+	a := mathf.NewRect2(0, 0, 10, 10)
+	b := mathf.NewRect2(5, 0, 10, 10)
+	fmt.Println(a.HasPoint(mathf.NewVec2(5, 5)), a.HasPoint(mathf.NewVec2(10, 5)))
+	fmt.Println(a.Intersection(b).Area(), a.Merge(b).Area(), a.Grow(1).Area())
+
+	turn := mathf.NewQuaternion(0, 0, 1, 0)
+	facing := mathf.NewVec3(1, 0, 0)
+	turned := turn.RotateVec3(facing)
+	back := turn.Inverse().RotateVec3(turned)
+	fmt.Println(turned.X, back.X)
+}
+```
+
+```text
+(4, 6) (2, 2) (6, 8) 11 5
+0.6 0.8
+true false
+50 150 144
+-1 1
+```
+
+两个矩形重叠区域的宽为 5，高为 10。右边界上的点在第一个矩形之外。四条边分别向外延伸 1 后，矩形的宽和高都变成 12。整型坐标可使用 `NewRect2i` 和整数向量。对不同类型的矩形做运算时先统一类型。
+
+单位四元数 `(0, 0, 1, 0)` 表示绕 Z 轴旋转半圈。再用它的逆旋转，朝向就回到起点。这些计算使用几何坐标。精灵和鼠标位置在舞台与摄像机之间的换算见[坐标系](/zh-CN/docs/spx/coordinate-systems)。

@@ -1,0 +1,234 @@
+---
+title: 函数与错误示例
+description: 使用函数值、闭包、可变参数、延迟调用和 panic 恢复。
+---
+
+把每个示例单独保存成 `.xgo` 文件，运行 `xgo run <文件名>`。第一次声明函数时，可以先读[函数教程](/zh-CN/docs/tutorials/functions)。
+
+## 参数和返回值
+
+写两个处理测量值的函数。第一个返回总和，第二个依次返回较小值和较大值。
+
+```xgo title="readings.xgo" playground
+func total(a, b int) int {
+    return a + b
+}
+
+func bounds(a, b int) (int, int) {
+    if a > b {
+        return b, a
+    }
+    return a, b
+}
+
+echo total(12, 7)
+low, high := bounds(12, 7)
+echo low, high
+_, high = bounds(12, 20)
+echo high
+```
+
+```text
+19
+7 12
+20
+```
+
+调用函数时，为每个形参传入一个实参。每个返回值都可以赋给变量，也可以用 `_` 丢弃。交换 `bounds` 的两个实参，再比较输出。
+
+## 返回错误
+
+用 `strconv.Atoi` 读取数量。先检查返回的 `error`，再使用数量。
+
+```xgo title="read-quantity.xgo" playground
+import "strconv"
+
+func readQuantity(input string) (int, error) {
+    amount, err := strconv.Atoi(input)
+    if err != nil {
+        return 0, err
+    }
+    return amount, nil
+}
+
+for input in ["14", "many"] {
+    amount, err := readQuantity(input)
+    if err != nil {
+        echo "Invalid quantity:", input
+        continue
+    }
+    echo "Quantity:", amount
+}
+```
+
+```text
+Quantity: 14
+Invalid quantity: many
+```
+
+把 `"many"` 换成 `"9"`，观察两次成功的结果。XGo 的错误包装表达式见[处理错误](/zh-CN/docs/tutorials/error-handling)。
+
+## 函数值和 Lambda 表达式
+
+把操作传给另一个函数。`transform` 接受任意 `func(int) int`，既可以传入有名字的函数，也可以传入内联的 XGo Lambda 表达式。
+
+```xgo title="transform.xgo" playground
+func double(value int) int {
+    return value * 2
+}
+
+func transform(values []int, apply func(int) int) []int {
+    return [apply(value) for value in values]
+}
+
+readings := [2, 4, 6]
+var operation func(int) int = double
+echo transform(readings, operation)
+echo transform(readings, value => value + 10)
+echo transform(readings, value => {
+    if value > 4 {
+        return 4
+    }
+    return value
+})
+```
+
+```text
+[4 8 12]
+[12 14 16]
+[2 4 4]
+```
+
+`apply` 的类型为 Lambda 表达式提供参数和返回值的类型。`=>` 之后接表达式时，直接返回表达式的值。接代码块时，用 `return` 返回结果。试着把阈值改成 `3`。
+
+## 闭包状态
+
+调用两次 `makeCounter`，得到各自保存状态的两个函数。
+
+```xgo title="counter.xgo" playground
+func makeCounter(start int) func() int {
+    current := start
+    return func() int {
+        current++
+        return current
+    }
+}
+
+left := makeCounter(0)
+right := makeCounter(10)
+
+echo left()
+echo right()
+echo left()
+```
+
+```text
+1
+11
+2
+```
+
+每次调用 `makeCounter` 都创建一个单独的 `current` 变量。返回的函数捕获这个变量，并在每次调用时更新它。试着预测第二次调用 `right` 会输出什么。
+
+## 递归
+
+递归是函数调用自身。每次以更小的实参调用同一个函数，计算从 `1` 到 `n` 的整数之和。
+
+```xgo title="sum-to.xgo" playground
+func sumTo(n int) int {
+    if n <= 0 {
+        return 0
+    }
+    return n + sumTo(n-1)
+}
+
+echo sumTo(0)
+echo sumTo(4)
+```
+
+```text
+0
+10
+```
+
+第一个分支终止递归。把第二次调用的实参改成 `5`，跟踪调用直到 `n` 为零。
+
+## 可变参数
+
+用一个函数对任意数量的测量值求和。最后一个形参以切片形式接收实参。
+
+```xgo title="variadic.xgo" playground
+func sum(values ...int) int {
+    total := 0
+    for value in values {
+        total += value
+    }
+    return total
+}
+
+readings := [3, 5, 8]
+echo sum()
+echo sum(2, 9)
+echo sum(readings...)
+```
+
+```text
+0
+11
+16
+```
+
+`readings` 后的 `...` 把切片的元素展开为可变参数。增加一个元素，再比较总和。
+
+## 延迟调用
+
+修改当前标签，并安排两个延迟调用。
+
+```xgo title="defer-order.xgo" playground
+func report() {
+    label := "open"
+    defer echo(label)
+    label = "closed"
+    defer echo(label)
+    echo "body"
+}
+
+report()
+```
+
+```text
+body
+closed
+open
+```
+
+安排延迟调用时就会求值实参。函数返回时，延迟调用按相反顺序执行。再加一个延迟调用，预测它的输出位置。
+
+## 从 panic 恢复
+
+调用一个触发 panic 的函数，观察程序从哪里继续执行。
+
+```xgo title="recover.xgo" playground
+func runJob() {
+    defer func() {
+        if reason := recover(); reason != nil {
+            echo "Recovered:", reason
+        }
+    }()
+    panic("job stopped")
+}
+
+runJob()
+echo "caller continues"
+```
+
+```text
+Recovered: job stopped
+caller continues
+```
+
+延迟执行的函数直接调用 recover。触发 panic 的函数随后返回调用方，由调用方输出最后一行。一般的输入和 I/O 失败应通过返回错误处理。
+
+可选参数和 Lambda 表达式的语法见[函数与闭包](/zh-CN/docs/reference/functions-and-closures)。
+
+延迟调用和恢复规则见 [Go 规范中的 panic 处理](https://go.dev/ref/spec#Handling_panics)。

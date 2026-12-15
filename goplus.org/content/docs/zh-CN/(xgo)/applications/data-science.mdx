@@ -1,0 +1,32 @@
+---
+title: 核对用 Python 计算的平均值
+sidebarTitle: 数据科学
+description: 先了解 XGo 怎样组织计算、LLGo 怎样复用 Python 的统计模块，再跟踪五个测量值、核对结果并预测修改后的变化。
+---
+
+数据工作经常需要连接两种职责。一方面要清楚描述计算及其输入，另一方面可以复用已有的统计库。XGo 把数据、调用和结果处理放在一份易读的程序里，LLGo 让这份程序可以复用 Python 库。这样分析人员和工程师可以共同检查同一个计算过程。本流程需要 XGo、LLGo v1.0.10、CPython 及匹配的开发库。[为什么设计 XGo](/zh-CN/docs/concepts/why-xgo#xgo-希望连接哪些生态) · [用 LLGo 调用 Python](/zh-CN/docs/llgo/tutorials/python)
+
+## 为什么这个平均值示例适合作为第一个例子
+
+上游示例没有隐藏数据流，因此可以直接看清边界两端发生了什么。
+
+- XGo 用 `py.list` 构造五个读数。
+- Python 的 `statistics.mean` 执行熟悉的统计运算。
+- XGo 读取 `mean.float64`，再用 `c.printf` 格式化结果。
+- 修改一个读数会以可预测的幅度改变结果，可以用手算核对完整流程。
+
+本页按“输入到结果”的路径阅读。先核对五个数，再跟踪进入 Python 的调用，检查结果怎样回到 XGo，最后修改一个输入，将预测值和新输出对照。[上游统计示例](https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/_llgo/statistics/statistics.xgo)
+
+## 跟踪数据怎样进入 Python
+
+1. 在 `statistics.xgo` 中，`py.list(1.0, 2.0, 3.0, 4.0, 4.0)` 创建一个 Python 列表。两个 `4.0` 是两次测量，分别占一项。
+2. `statistics.mean(list)` 通过绑定包调用 Python 的 `statistics.mean`。可以独立手算一遍。五个读数加起来是 14，除以 5，预期结果为 2.8。
+3. 返回值是 Python 对象。XGo 程序用 `mean.float64` 取出浮点数，再把它交给 `c.printf`。`%f` 会显示六位小数，因此屏幕上看到的是 `2.800000`。
+
+复现这个结果需要文档指定的 LLGo v1.0.10、XGo、CPython 及其开发库。先用 XGo 生成 Go 源码，再由 LLGo 编译运行，程序会调用内嵌的 Python 解释器。测量数据教程列出了模块配置、环境检查和操作命令。[运行测量数据示例](/zh-CN/docs/llgo/tutorials/analyze-measurements)
+
+## 预测改动一个读数的影响
+
+把最后一个 `4.0` 改成 `5.0`。读数仍然有五个，总和增加 1。再次运行前，先在原来的平均值上加五分之一，预测程序会打印 `3.000000`。
+
+示例输出中的读数列表是直接写进格式字符串的文字。修改输入时也要更新这段文字，再重新生成 Go 源码、运行计算。完整一行应为 `mean(1, 2, 3, 4, 5) = 3.000000`。核对等号两侧，就能发现计算正确但标签仍显示旧样本的问题。[示例锁定的绑定包版本](https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/_llgo/go.mod) · [用 LLGo 调用 Python](/zh-CN/docs/llgo/tutorials/python)

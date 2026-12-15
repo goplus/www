@@ -1,0 +1,38 @@
+---
+title: 让两个角色轮流说话
+sidebarTitle: STEM 教育
+description: 先了解 XGo 和 SPX 怎样把事件、消息变成可观察的学习循环，再跟踪对话的前三句并修改其中一句答复。
+---
+
+XGo 在学习场景和工程开发中使用同一门语言。它的特定领域友好（SDF）原则允许类框架加入领域词汇和运行结构，同时保留 XGo 的语言本身。SPX 用这种方式支持兼容 Scratch 的游戏，让每个角色拥有自己的脚本，并提供事件、说话和消息等概念。[类框架怎样工作](/zh-CN/docs/toolchain/classfiles) · [为什么设计 XGo](/zh-CN/docs/concepts/why-xgo)
+
+## 为什么 Weather 适合作为第一个例子
+
+Weather 把抽象的事件系统变成一段可以看见、可以预测、也可以修改的对话。
+
+- 一个角色从事件开始，执行可观察的说话动作。
+- `broadcast` 指定下一条消息，匹配的 `onMsg` 处理函数决定下一位发言者。
+- 对话气泡让你可以把预测和运行结果直接对照。
+- 修改一行 `say` 只改变台词，消息协议仍然保持轮流发言的顺序。
+
+本页按一个学习循环阅读。先预测谁会发言，再在脚本中找到事件和消息，运行项目验证，最后修改一句台词并再次预测结果。之后仍然可以用同一门 XGo 语言继续学习事件驱动游戏或工程开发。
+
+## 打开 Weather 项目
+
+XGo 的 README 用 SPX v1 的示例介绍了这段对话。本练习使用本站文档指定的 SPX v4.0.2 和配套运行时。按安装指南准备好 SPX，在 `tutorial/01-Weather` 目录里运行 `xgo run .`。舞台的 `assets/index.json` 列出了 `Jaime` 和 `Kai` 两个角色。把它们的 `.spx` 文件并排打开，就能跟着对话读脚本。[安装 SPX](/zh-CN/docs/spx) · [XGo README 中的原例](https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/README.md#spx-a-scratch-compatible-2d-game-engine) · [v4.0.2 的舞台配置](https://github.com/goplus/spx/blob/f9af8b87b54c43ee8e3951bf5029310021db7dd1/tutorial/01-Weather/assets/index.json)
+
+## 跟踪前三句对话
+
+| 触发条件 | 发言角色 | 屏幕上的台词 | 怎样轮到下一个角色 |
+| --- | --- | --- | --- |
+| 游戏开始 | Kai | “Where do you come from?” | `broadcast "1"` 发出第一条消息。 |
+| 收到消息 `"1"` | Jaime | “I come from England.” | `broadcast "2"` 发出另一条消息。 |
+| 收到消息 `"2"` | Kai | “What's the climate like in your country?” | `broadcast "3"` 通知 Jaime 继续回答。 |
+
+带引号的数字是消息名。在另一个文件里找到同名的 `onMsg` 处理函数，就知道下一句由谁说。`say` 决定屏幕上出现的文字。例如，Jaime 收到 `"1"` 后显示答复两秒钟，接着广播 `"2"`。[Kai 的脚本](https://github.com/goplus/spx/blob/f9af8b87b54c43ee8e3951bf5029310021db7dd1/tutorial/01-Weather/Kai.spx) · [Jaime 的脚本](https://github.com/goplus/spx/blob/f9af8b87b54c43ee8e3951bf5029310021db7dd1/tutorial/01-Weather/Jaime.spx)
+
+## 改一句台词
+
+关闭游戏，把 Jaime 第一个消息处理函数里的 `I come from England.` 换成你自己的回答。先猜猜 Kai 会怎么接话，再运行同一个项目。屏幕会先显示新答复，随后仍由 Kai 询问气候，因为接下来触发哪个处理函数取决于 Jaime 广播的消息名。
+
+再往下读，找出让 Jaime 说出 “Bye!” 的消息，然后回到 Kai 的脚本，指出发送这条消息的那一行。要尝试用事件驱动游戏，也可以用键盘移动探测车，观察它碰到信标时分数怎样变化。[制作碰撞得分游戏](/zh-CN/docs/spx/tutorials/score-game)

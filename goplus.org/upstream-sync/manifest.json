@@ -1,0 +1,1480 @@
+{
+  "schemaVersion": 3,
+  "generatorVersion": 3,
+  "repository": "goplus/xgo",
+  "ref": "main",
+  "commit": "c70869bd8cc9936c9fa2f3023566662c8963c49a",
+  "sourceUpdatedAt": "2026-11-24T02:16:09Z",
+  "files": [
+    {
+      "path": ".github/workflows/release-build.yml",
+      "sha256": "e3781ad65c30ca3c37ec7cad72283128a9575bc26668aee46c0ce00f14fd1722",
+      "bytes": 2879,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/.github/workflows/release-build.yml"
+    },
+    {
+      "path": ".goreleaser.yaml",
+      "sha256": "751bf63bd09c12583192dc86a6b3dffe70569d9cfa0f98a9f679ffd9e089c303",
+      "bytes": 9588,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/.goreleaser.yaml"
+    },
+    {
+      "path": "CODE_OF_CONDUCT.md",
+      "sha256": "25fb6caf4b808ace850528f7e18007ee37cba04a00f55b58d27371a4b0abfc7b",
+      "bytes": 5217,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/CODE_OF_CONDUCT.md"
+    },
+    {
+      "path": "Dockerfile",
+      "sha256": "547b3c04bfa36f80953e350ff3a458ae1adab338c55b1c4702f28f133b2a3648",
+      "bytes": 728,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/Dockerfile"
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "0a15c7f1df742af0cb5cbe168a0327fb46cb105c1bf8d7fd4f10a71f9f408fb0",
+      "bytes": 11347,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/LICENSE"
+    },
+    {
+      "path": "README.md",
+      "sha256": "21479c02a73c4ac18e947d4b8522063ab8ef5b0f545f49333387d869d559af04",
+      "bytes": 16140,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/README.md"
+    },
+    {
+      "path": "all.bash",
+      "sha256": "3050d47fe017e2f908175d1a375e0a7a8ac43aaa5ab143a7afb51676bd584f70",
+      "bytes": 702,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/all.bash"
+    },
+    {
+      "path": "all.bat",
+      "sha256": "595ff3787ed90dea82cb75c3afa8912e1972fbd0b5ec96a718e383227e80628c",
+      "bytes": 51,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/all.bat"
+    },
+    {
+      "path": "ast/fromgo/gopast.go",
+      "sha256": "9558797426823f6d6837eb4c908fd1758d4cf6b3b3249f57c3b45b0ab5196349",
+      "bytes": 8455,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/ast/fromgo/gopast.go"
+    },
+    {
+      "path": "ast/mod/deps.go",
+      "sha256": "9a262adf247871552dd5e9a022250e375de1de6eb654fc498158d2b813d66aa9",
+      "bytes": 2099,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/ast/mod/deps.go"
+    },
+    {
+      "path": "ast/togo/goast.go",
+      "sha256": "e06cfea1a5e7ea5270601b72df9931ff926593abffa32d4dabe33bb5b155ea31",
+      "bytes": 7428,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/ast/togo/goast.go"
+    },
+    {
+      "path": "ast/walk.go",
+      "sha256": "fee41cd2812fa85671117dd5a3cf510bed8ebaa627a5fb2d12a3e5efac3923c5",
+      "bytes": 8577,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/ast/walk.go"
+    },
+    {
+      "path": "cl/_testspx/multiworks/out.go",
+      "sha256": "a5ccca001720bd6cb38f3c72654fafe4f903a95e1eeccd27638c49c183326faf",
+      "bytes": 724,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/_testspx/multiworks/out.go"
+    },
+    {
+      "path": "cl/_testspx/singlework/out.go",
+      "sha256": "e77e7093d41c54263c46f6fb4e0dc8866cc2ae1ec42d368dcdf9c17927f3958f",
+      "bytes": 623,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/_testspx/singlework/out.go"
+    },
+    {
+      "path": "cl/_testxgo/deco1/in.xgo",
+      "sha256": "e58dd4cb91967c631e400af6f3e00d02f3d5f1a438d7b98ce9cde9d1b49f978a",
+      "bytes": 254,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/_testxgo/deco1/in.xgo"
+    },
+    {
+      "path": "cl/_testxgo/deco2/in.xgo",
+      "sha256": "713a4723a8586d8e26722c2ea17923658f76c077a8b990c006c44d3a7b0ad0af",
+      "bytes": 247,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/_testxgo/deco2/in.xgo"
+    },
+    {
+      "path": "cl/_testxgo/deco3/in.xgo",
+      "sha256": "7b4b20adfafdbbcd5d030d17dc41da5e3acca7246a705e50f1792222069a2cd1",
+      "bytes": 341,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/_testxgo/deco3/in.xgo"
+    },
+    {
+      "path": "cl/_testxgo/domaintext-huh/out.go",
+      "sha256": "876b7f0f383be450d9e8c21df9eda7213290508c66d2506a985b3f0864862c4a",
+      "bytes": 148,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/_testxgo/domaintext-huh/out.go"
+    },
+    {
+      "path": "cl/_testxgo/domaintext-json/out.go",
+      "sha256": "3ac21a26b1d74cde357fdf16a9c00f47bd43c778c4278e0b69de03b599141eac",
+      "bytes": 206,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/_testxgo/domaintext-json/out.go"
+    },
+    {
+      "path": "cl/_testxgo/domaintext-md/out.go",
+      "sha256": "4acd677a76b537529823f736fd4c9ef953bd64af640e1c8cdcb1d40253363bbc",
+      "bytes": 149,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/_testxgo/domaintext-md/out.go"
+    },
+    {
+      "path": "cl/_testxgo/domaintext-tpl/out.go",
+      "sha256": "1f307560b6fdbc66f2fafbef1cc37d7e35de9bc80979beec2d86d2f5c576386d",
+      "bytes": 195,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/_testxgo/domaintext-tpl/out.go"
+    },
+    {
+      "path": "cl/_testxgo/dql7/out.go",
+      "sha256": "2fe8ad4eb2e1d203bf10062360fcb736e0d7c05a2864a27092c03f053144f2da",
+      "bytes": 1602,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/_testxgo/dql7/out.go"
+    },
+    {
+      "path": "cl/_testxgo/enum1/in.xgo",
+      "sha256": "e8839986df8bba9487bd9fc9ebd03d13f9bda3fabcfe0713b8afbcdd70ad61e7",
+      "bytes": 373,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/_testxgo/enum1/in.xgo"
+    },
+    {
+      "path": "cl/_testxgo/enum1/out.go",
+      "sha256": "9929ff3a81b4bf67c0d6f0d665929f652b359274bd715496d8aeb96979b87932",
+      "bytes": 586,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/_testxgo/enum1/out.go"
+    },
+    {
+      "path": "cl/_testxgo/enum2/in.xgo",
+      "sha256": "645c1019a8a1790775012dbf12e1c3d2eb9aa562abf4638b46f0e2b2d60cf7d8",
+      "bytes": 212,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/_testxgo/enum2/in.xgo"
+    },
+    {
+      "path": "cl/_testxgo/enum2/out.go",
+      "sha256": "24a0049fbab09cc8a1854c3c5b6be6ac9514012956f4ad04fbb977d6ed6749df",
+      "bytes": 303,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/_testxgo/enum2/out.go"
+    },
+    {
+      "path": "cl/_testxgo/enum3/in.xgo",
+      "sha256": "cdd52b6ae9e6fce2216bedcc41d0d5ac49c822fb0384efb82a9836a7f8e69e0b",
+      "bytes": 115,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/_testxgo/enum3/in.xgo"
+    },
+    {
+      "path": "cl/_testxgo/enum3/out.go",
+      "sha256": "663aca14110a9e92cea2ee240b7b94b7ce902871f2362c185d8a5cc1593828fe",
+      "bytes": 167,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/_testxgo/enum3/out.go"
+    },
+    {
+      "path": "cl/_testxgo/enum4/in.xgo",
+      "sha256": "1bc3905f7e7c1ccba3e1b809ed59adb93428570a53cadd7796ba15c85e174f70",
+      "bytes": 134,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/_testxgo/enum4/in.xgo"
+    },
+    {
+      "path": "cl/_testxgo/enum4/out.go",
+      "sha256": "1119824787ecedf77c1c4049a0b9a2e97732cd3b0d2b0a5f69caf1925a1acd80",
+      "bytes": 211,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/_testxgo/enum4/out.go"
+    },
+    {
+      "path": "cl/_testxgo/enum5/in.xgo",
+      "sha256": "b5770ea50b946f63cb5bc1256bcbccd216fe674a330569ec00042fa0286f14ca",
+      "bytes": 554,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/_testxgo/enum5/in.xgo"
+    },
+    {
+      "path": "cl/_testxgo/enum5/out.go",
+      "sha256": "ada74e010d0e41aae0d7239adbdf7ce5d29dad99c6e0192d5393cd7cb9b88ef1",
+      "bytes": 926,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/_testxgo/enum5/out.go"
+    },
+    {
+      "path": "cl/_testxgo/enum6/in.xgo",
+      "sha256": "a71bdcf148454efc76ea3500e8a92c252ad1b14078421f8c1d46012dc6cf3727",
+      "bytes": 177,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/_testxgo/enum6/in.xgo"
+    },
+    {
+      "path": "cl/_testxgo/enum6/out.go",
+      "sha256": "963b0728370896480a9ccd892b6947ae6cbb56fb4e229a3373f86db61f6024be",
+      "bytes": 293,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/_testxgo/enum6/out.go"
+    },
+    {
+      "path": "cl/_testxgo/for-phrase-udt4/out.go",
+      "sha256": "8a8c34d38e73049d5f41ad6bc46c15dbfcf31f85339539c4052ffef57be7bf41",
+      "bytes": 598,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/_testxgo/for-phrase-udt4/out.go"
+    },
+    {
+      "path": "cl/_testxgo/newexpr/in.xgo",
+      "sha256": "636c41f7d282a2ba02492fd0432a688eb154ba9f5dac8e589014265a375d34f7",
+      "bytes": 43,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/_testxgo/newexpr/in.xgo"
+    },
+    {
+      "path": "cl/_testxgo/newexpr/out.go",
+      "sha256": "6e43522337797e94309997a5b4bb790b94f340d9ae9ddb307ba33a7f9c23a0e4",
+      "bytes": 98,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/_testxgo/newexpr/out.go"
+    },
+    {
+      "path": "cl/_testxgo/rangeexpr/out.go",
+      "sha256": "963e79ac5efb0872ab99fd1f1a2cc88350660b58c5090c0dbea133deec7674a2",
+      "bytes": 309,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/_testxgo/rangeexpr/out.go"
+    },
+    {
+      "path": "cl/_testxgo/repeatuntil/in.xgo",
+      "sha256": "2fa07a88f5bd89ec02ef3a417fa96c00ed3a0627e6b54a458ba96743c3a15a33",
+      "bytes": 189,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/_testxgo/repeatuntil/in.xgo"
+    },
+    {
+      "path": "cl/_testxgo/repeatuntil/out.go",
+      "sha256": "fb3638ef12ea389b10cb9be8f454529e2fcc500647ebc972367c9a1ac5d6e749",
+      "bytes": 309,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/_testxgo/repeatuntil/out.go"
+    },
+    {
+      "path": "cl/_testxgo/type-as-args/in.xgo",
+      "sha256": "ca7ce20c52dc3a5959d6091f992c41b0f8c40e5b51fe7d4700e0e4a9d9328175",
+      "bytes": 96,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/_testxgo/type-as-args/in.xgo"
+    },
+    {
+      "path": "cl/_testxgo/type-as-args/out.go",
+      "sha256": "6f76a24782316d3c54d73b61bf67eb6b2b76bbb7858936458e3ef8200305c378",
+      "bytes": 208,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/_testxgo/type-as-args/out.go"
+    },
+    {
+      "path": "cl/_testxgo/type-as-fnargs/in.xgo",
+      "sha256": "4708f2a12bf6c1400229fc7d40e72c2c804fc87f95ad332a9283a557ab56e0f4",
+      "bytes": 117,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/_testxgo/type-as-fnargs/in.xgo"
+    },
+    {
+      "path": "cl/_testxgo/type-as-fnargs/out.go",
+      "sha256": "18677b83cac898432b8d6e8aafa14e5f0a6b0cba62eac4da52430bae456fc3e5",
+      "bytes": 192,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/_testxgo/type-as-fnargs/out.go"
+    },
+    {
+      "path": "cl/_testxgo/unit/in.xgo",
+      "sha256": "3472d35844b98826f59f72e12eb4fcc1e86447edb9f86a37706ed9a9b24e63c8",
+      "bytes": 149,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/_testxgo/unit/in.xgo"
+    },
+    {
+      "path": "cl/_testxgo/unit/out.go",
+      "sha256": "807bb57f164c36aef9bcb9a62d6393dbab6a86ef8d4a2b6ba2aeac2b56e26211",
+      "bytes": 192,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/_testxgo/unit/out.go"
+    },
+    {
+      "path": "cl/builtin.go",
+      "sha256": "69de38d555db9fa6d3d0e825b8654e803ecdfc0c3cb3750479673ae388055803",
+      "bytes": 4911,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/builtin.go"
+    },
+    {
+      "path": "cl/classfile.go",
+      "sha256": "24f6814d441964dc77012e76dafa143497fd47e47fc2075bfd883ced7867ce1d",
+      "bytes": 20690,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/classfile.go"
+    },
+    {
+      "path": "cl/compile.go",
+      "sha256": "d1073392fefe4b49dbb1636cf609d5e656c5d6d1393590c7e6fba9656cf417e4",
+      "bytes": 56273,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/compile.go"
+    },
+    {
+      "path": "cl/compile_test.go",
+      "sha256": "90515d7680b73bc4c4c918361f0e1daf50a8ba2b4579aeee6544de75ac6f6102",
+      "bytes": 58584,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/compile_test.go"
+    },
+    {
+      "path": "cl/compile_xgo_test.go",
+      "sha256": "ddcdbdc810af91adc6a962d987dc823fe95ed636e19815650987bbf055c8990e",
+      "bytes": 20450,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/compile_xgo_test.go"
+    },
+    {
+      "path": "cl/decorator_test.go",
+      "sha256": "ed489fa17969b1f53c492ee8ae0dba56b68fb142c021a038ca4d3df013239308",
+      "bytes": 3895,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/decorator_test.go"
+    },
+    {
+      "path": "cl/error_msg_test.go",
+      "sha256": "a390d0a4a4446feb196ccacbda4bf938f833991636aa3ea9d3989fe2e817c96f",
+      "bytes": 30356,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/error_msg_test.go"
+    },
+    {
+      "path": "cl/expr.go",
+      "sha256": "e681d5a75c6b4aac9929ae33de16d84921be6ebfad8b4e4a52f89427bba947ed",
+      "bytes": 60146,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/expr.go"
+    },
+    {
+      "path": "cl/internal/gop-in-go/foo/foo_test.xgo",
+      "sha256": "5d9689b97f09a54882938d5e36ae6b7764a77cbb28437f7b1a83026c54dd1c8b",
+      "bytes": 180,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/internal/gop-in-go/foo/foo_test.xgo"
+    },
+    {
+      "path": "cl/internal/typeargs/typeargs.go",
+      "sha256": "fcd352faa0db6fc29bbdd98aaa201867514be0b92acdff376ba9e92d54e0123b",
+      "bytes": 1538,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/internal/typeargs/typeargs.go"
+    },
+    {
+      "path": "cl/stmt.go",
+      "sha256": "5d4d7e1fe9d1e237e11d28372e4565f5fd481aea1fd43932d05245435c35e2ab",
+      "bytes": 25453,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cl/stmt.go"
+    },
+    {
+      "path": "cmd/chore/xgominispec/minispec.xgo",
+      "sha256": "29f8ec33089942bb5d824b3923449c8fb63abd54b82689cfabf267f2341fd5e4",
+      "bytes": 2662,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cmd/chore/xgominispec/minispec.xgo"
+    },
+    {
+      "path": "cmd/go.mod",
+      "sha256": "2adaf498ca757a01b607520b821a3f3a23e4c63b6c1e1c21f6117bbcc1a9524e",
+      "bytes": 501,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cmd/go.mod"
+    },
+    {
+      "path": "cmd/hdq/fetch_cmd.gox",
+      "sha256": "54cf0eb8efb5b8fcce6c78fea59b704eb6130d8bd10745439957d67de4cfaafa",
+      "bytes": 1244,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cmd/hdq/fetch_cmd.gox"
+    },
+    {
+      "path": "cmd/hdq/list_cmd.gox",
+      "sha256": "59e31c4929cbdb45ec636fd504bdaa20ab4464de41cdb76a2d2679b2461e1cf0",
+      "bytes": 763,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cmd/hdq/list_cmd.gox"
+    },
+    {
+      "path": "cmd/hdq/main_app.gox",
+      "sha256": "a90e508e5297e284bba60fe6248fb8d55dbdd48ede6ec993594e7f8207d99f1b",
+      "bytes": 947,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cmd/hdq/main_app.gox"
+    },
+    {
+      "path": "cmd/internal/base/pass.go",
+      "sha256": "c86cdf3088014f730b39a1a202008dfbc33cab9dc8fa9a163672d7ddcab87ad7",
+      "bytes": 1471,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cmd/internal/base/pass.go"
+    },
+    {
+      "path": "cmd/internal/bug/bug.go",
+      "sha256": "1a9f4f644f3b9ad283ade0d3004278ef2627454f68d83b05a84fe51ed48873a1",
+      "bytes": 7306,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cmd/internal/bug/bug.go"
+    },
+    {
+      "path": "cmd/internal/build/build.go",
+      "sha256": "c5b4a24637c45094d372e259a99317bbae52d9547c12cfd36a62d7633cfc9fcd",
+      "bytes": 3031,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cmd/internal/build/build.go"
+    },
+    {
+      "path": "cmd/internal/clean/clean.go",
+      "sha256": "4fd08a81f8353f31b4821917022e1cfc90c4273af02119b753affd20bcde56c6",
+      "bytes": 3165,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cmd/internal/clean/clean.go"
+    },
+    {
+      "path": "cmd/internal/doc/doc.go",
+      "sha256": "8ab53e076ab894bfd36ff0d9d82b7194ef41a2444d79a549032c0d67db2a5fa6",
+      "bytes": 5300,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cmd/internal/doc/doc.go"
+    },
+    {
+      "path": "cmd/internal/env/env.go",
+      "sha256": "4d73338941922c10908098ef69048de98ce26214ac92b1a81eab6c2ed319212a",
+      "bytes": 3257,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cmd/internal/env/env.go"
+    },
+    {
+      "path": "cmd/internal/gengo/go.go",
+      "sha256": "e338f8d94abb7c1e943635462f019b19fd6a531c0b55f061abd0482280bd37ce",
+      "bytes": 3189,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cmd/internal/gengo/go.go"
+    },
+    {
+      "path": "cmd/internal/gopfmt/fmt.go",
+      "sha256": "43decce517946591d478017e9a5f0613c04e7b959bb8f200c2d6633a892248b4",
+      "bytes": 4994,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cmd/internal/gopfmt/fmt.go"
+    },
+    {
+      "path": "cmd/internal/gopget/get.go",
+      "sha256": "22b19003d125e48e0ed3aa14c58a9aba82e9ee430498cf788823403ea4b9b674",
+      "bytes": 2061,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cmd/internal/gopget/get.go"
+    },
+    {
+      "path": "cmd/internal/install/install.go",
+      "sha256": "0e8d5dd501bea1f1c1e12da2417327bd9284e239f9123d01ec22e5f418214e3f",
+      "bytes": 2897,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cmd/internal/install/install.go"
+    },
+    {
+      "path": "cmd/internal/mod/download.go",
+      "sha256": "452ea8de9e88b601a1192b710c49b423956b0b1d53e46fd455136d4053705cd6",
+      "bytes": 955,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cmd/internal/mod/download.go"
+    },
+    {
+      "path": "cmd/internal/mod/init.go",
+      "sha256": "ed23d12e524c1df853bbea62e768d7ffcac653aef1d7a7ac62cb9f9e570587e6",
+      "bytes": 2539,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cmd/internal/mod/init.go"
+    },
+    {
+      "path": "cmd/internal/mod/tidy.go",
+      "sha256": "e92dc1e94e6e0f1929f22fe675f94075a92ab7d67ecbc01ceb94ff77ab78e6e9",
+      "bytes": 1200,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cmd/internal/mod/tidy.go"
+    },
+    {
+      "path": "cmd/internal/run/run.go",
+      "sha256": "7818b453204fa07ecdac787f2afe1491917f4dfb11167eb4392bb64316adafc7",
+      "bytes": 3414,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cmd/internal/run/run.go"
+    },
+    {
+      "path": "cmd/internal/serve/serve.go",
+      "sha256": "eeb00d91596231a31de6b00878de3c9ceb040588ef2b82caeaa19d691b579355",
+      "bytes": 1604,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cmd/internal/serve/serve.go"
+    },
+    {
+      "path": "cmd/internal/test/test.go",
+      "sha256": "b80a64695f892278a45081a35ef3417f88515f892e22d9b8b02131aeeefcaaf2",
+      "bytes": 2721,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cmd/internal/test/test.go"
+    },
+    {
+      "path": "cmd/internal/test/testflag.go",
+      "sha256": "5ff2ec2e9fb8b5b585be5eb1bba27e94dffc6c3a4a062a2f9f0922c4bfd28db2",
+      "bytes": 1663,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cmd/internal/test/testflag.go"
+    },
+    {
+      "path": "cmd/internal/watch/watch.go",
+      "sha256": "531a1d7f5a0a3f79d15fbb59ac68427dc6988310e9f858c959aed54bf7165d18",
+      "bytes": 2023,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cmd/internal/watch/watch.go"
+    },
+    {
+      "path": "cmd/make.go",
+      "sha256": "4691e25ed7accbc0f1fe253d6fd7003535a837086ba686cf5eb50356c4888bdf",
+      "bytes": 15613,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cmd/make.go"
+    },
+    {
+      "path": "cmd/xgo/go_cmd.gox",
+      "sha256": "084e4052c0ebc32eb7bb604be71c8adb639361fac9bde4d3e5b78a64cbcc5e68",
+      "bytes": 822,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cmd/xgo/go_cmd.gox"
+    },
+    {
+      "path": "cmd/xgo/main_app.gox",
+      "sha256": "52aa4963d788c350530547d6844174073397bc834b34a1ae7a1b090e63220af9",
+      "bytes": 234,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cmd/xgo/main_app.gox"
+    },
+    {
+      "path": "cmd/xgo/mod_download_cmd.gox",
+      "sha256": "29af98ae576662c20c8d67eaab944140436c5ce1c19efd29885b3c375442261c",
+      "bytes": 875,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cmd/xgo/mod_download_cmd.gox"
+    },
+    {
+      "path": "cmd/xgo/pack_cmd.gox",
+      "sha256": "1d6ed67bda87efadec35f2fdef0bfae5eab7b555ffe81f81aa4dc0559ca731f3",
+      "bytes": 1419,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cmd/xgo/pack_cmd.gox"
+    },
+    {
+      "path": "cmd/xgo/version_cmd.gox",
+      "sha256": "4fe7a95e40a9883d5f2e33cb051a55c0ad82175cab26443b312ea7c7f6b43ec7",
+      "bytes": 795,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cmd/xgo/version_cmd.gox"
+    },
+    {
+      "path": "cmd/xgo/xgo_autogen.go",
+      "sha256": "4f5ff28f12721b7870b08d688f7242e39b98387f8eafe95cbd43a020f020c6d8",
+      "bytes": 14389,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/cmd/xgo/xgo_autogen.go"
+    },
+    {
+      "path": "demo/_llgo/callpy/callpy.xgo",
+      "sha256": "feb54b926d74fe45643890c33375dcae6ec5ee03d7516818898b252c50aa543f",
+      "bytes": 100,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/_llgo/callpy/callpy.xgo"
+    },
+    {
+      "path": "demo/_llgo/chello/hello.xgo",
+      "sha256": "d604d330cc13eedd9a00f838a551c3fa3853a944fe43d27e4e3d221eb8f294f6",
+      "bytes": 38,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/_llgo/chello/hello.xgo"
+    },
+    {
+      "path": "demo/_llgo/cpphello/cpphello.xgo",
+      "sha256": "123f9cb2394f27ad1f5b5dea0ed746c4a878e8ab2bf70a3fb7e634131e21d441",
+      "bytes": 53,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/_llgo/cpphello/cpphello.xgo"
+    },
+    {
+      "path": "demo/_llgo/defer/defer.xgo",
+      "sha256": "3e03ee1f925f07ba6ecf620c486d273a34b55a64ce661f44847a26aed58690be",
+      "bytes": 225,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/_llgo/defer/defer.xgo"
+    },
+    {
+      "path": "demo/_llgo/errors/errors.xgo",
+      "sha256": "eae2df73008b62c988f0682fae4ccb00ab7062b397834d8818d364e649b464d7",
+      "bytes": 418,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/_llgo/errors/errors.xgo"
+    },
+    {
+      "path": "demo/_llgo/go.mod",
+      "sha256": "68329da16006e0fafdb8da943b7172a2475f327e0813a2df4c15f4fed0eaf99a",
+      "bytes": 78,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/_llgo/go.mod"
+    },
+    {
+      "path": "demo/_llgo/go.sum",
+      "sha256": "3d2eae28c6acc67694c742c1d01f000b510e1d9077a41a3f0a226d7a0849dfd9",
+      "bytes": 161,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/_llgo/go.sum"
+    },
+    {
+      "path": "demo/_llgo/goroutine/goroutine.xgo",
+      "sha256": "85c382c5373873369956e705fd410d3065db781a6a8bf1f8bbc4e729e091869d",
+      "bytes": 116,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/_llgo/goroutine/goroutine.xgo"
+    },
+    {
+      "path": "demo/_llgo/hello/hello.xgo",
+      "sha256": "8f67f59a617849e5c4566a83a1ca878d6998c5aae84131c66c7f2a5dbc02a3b8",
+      "bytes": 19,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/_llgo/hello/hello.xgo"
+    },
+    {
+      "path": "demo/_llgo/hellollgo/README.md",
+      "sha256": "459a17a459e2d40d4d3d4a09a9830404446630926bbda234364927a3880382d6",
+      "bytes": 885,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/_llgo/hellollgo/README.md"
+    },
+    {
+      "path": "demo/_llgo/hellollgo/hello.xgo",
+      "sha256": "5b5adbd199e55b7a48ad59f0bb713515707fd2934ca4438ffb967718f0002299",
+      "bytes": 80,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/_llgo/hellollgo/hello.xgo"
+    },
+    {
+      "path": "demo/_llgo/matrix/matrix.xgo",
+      "sha256": "b9f021fc0f39b015706d13bd3d00d3576cb934ba56a2ed7c7abd12be93982b4c",
+      "bytes": 273,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/_llgo/matrix/matrix.xgo"
+    },
+    {
+      "path": "demo/_llgo/pyhello/hello.xgo",
+      "sha256": "9dbedcb67be9899456218a5777ecf25e93186645d3dc965eaaad0e7fea5c7d7a",
+      "bytes": 43,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/_llgo/pyhello/hello.xgo"
+    },
+    {
+      "path": "demo/_llgo/pymax/pymax.xgo",
+      "sha256": "71bb2d66644a21e2c51f63fb9d03dfa8adabbff74e5a9bdbb8d8c37a25b0850a",
+      "bytes": 199,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/_llgo/pymax/pymax.xgo"
+    },
+    {
+      "path": "demo/_llgo/pyprint/print.xgo",
+      "sha256": "3a335fd39aaa7668bf8fe60657880702a525a6897cd3ab3b4ff22684f45a1e34",
+      "bytes": 61,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/_llgo/pyprint/print.xgo"
+    },
+    {
+      "path": "demo/_llgo/pytensor/tensor.xgo",
+      "sha256": "37226ae196da2f02c991c262604fc0cc7ab93e80c6eb8a8141221014dbb8ac00",
+      "bytes": 136,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/_llgo/pytensor/tensor.xgo"
+    },
+    {
+      "path": "demo/_llgo/qsort/qsort.xgo",
+      "sha256": "19d6884ba653fef4569687bf31f0e24135289fab74500220e1243945fbc8c1ce",
+      "bytes": 192,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/_llgo/qsort/qsort.xgo"
+    },
+    {
+      "path": "demo/_llgo/reflect/reflect.xgo",
+      "sha256": "c2efb64cb04028ae38c720fa4943f741d536563bc7bf3aa702ad2c3d2d574d6d",
+      "bytes": 274,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/_llgo/reflect/reflect.xgo"
+    },
+    {
+      "path": "demo/_llgo/sqlitedemo/sqlitedemo.xgo",
+      "sha256": "c2d7c5913aeb85cddf79f9b4140f19724cf9910814cc326a98e0023a7321fccd",
+      "bytes": 1234,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/_llgo/sqlitedemo/sqlitedemo.xgo"
+    },
+    {
+      "path": "demo/_llgo/statistics/statistics.xgo",
+      "sha256": "9df47b2fa8bca3ad21baab3e2b16921e59a671dfcd8f808dfd3471a84a47fe3b",
+      "bytes": 164,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/_llgo/statistics/statistics.xgo"
+    },
+    {
+      "path": "demo/_llgo/tetris/tetris.xgo",
+      "sha256": "bd41a18df73327de58d719ebd4fbd97825853b55ba93f473f1e87960cf4dee83",
+      "bytes": 4367,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/_llgo/tetris/tetris.xgo"
+    },
+    {
+      "path": "demo/_tinygo/blink/blink.xgo",
+      "sha256": "eb9b989154409fd90cf27514b8f9aeefdc4d9fad0b2ff27c6b9dcb09b34e5659",
+      "bytes": 148,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/_tinygo/blink/blink.xgo"
+    },
+    {
+      "path": "demo/_tinygo/go.mod",
+      "sha256": "fa10f425fe4ea4a8ad879a3432ad510721a214259fa0edee2ab7b4e9fa25cf5f",
+      "bytes": 45,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/_tinygo/go.mod"
+    },
+    {
+      "path": "demo/_tinygo/sortdemo/sort.xgo",
+      "sha256": "f35d39cdc689c5b1272651c63217ac8e1197e5d3aeea7a6520e557b9afce3e65",
+      "bytes": 338,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/_tinygo/sortdemo/sort.xgo"
+    },
+    {
+      "path": "demo/clsinit/Rect.gox",
+      "sha256": "d60323eb953fc87b493d661dd0364ac5c0957e2c840faf05a73538513d9e5b1c",
+      "bytes": 71,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/clsinit/Rect.gox"
+    },
+    {
+      "path": "demo/domaintext/domaintext.xgo",
+      "sha256": "9630532ae86217a2caa751569ee2c5a0418a2901537b392dc241d9c483ff213e",
+      "bytes": 111,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/domaintext/domaintext.xgo"
+    },
+    {
+      "path": "demo/dql-fs/fsq.xgo",
+      "sha256": "8305c87f5cbdc322a06480fbdd10a053b313cd35665812f6baa534adcbe14373",
+      "bytes": 55,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/dql-fs/fsq.xgo"
+    },
+    {
+      "path": "demo/dql-json/jq.xgo",
+      "sha256": "06480c32b4f2909f74830c8a4955cb8c2c62c95c9bea5b2fe41636dc90e07984",
+      "bytes": 416,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/dql-json/jq.xgo"
+    },
+    {
+      "path": "demo/dql-links/links.xgo",
+      "sha256": "5c8b16c39268b4aba4bfb3ceeb1295b129f7e4be981dee9da47d2d58ddb6e4ec",
+      "bytes": 153,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/dql-links/links.xgo"
+    },
+    {
+      "path": "demo/dql-xgo/xgoq.xgo",
+      "sha256": "a590981fd779995466dc19ddd9382cfdce6dc48a1d0474e1635829f414c81bd3",
+      "bytes": 205,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/dql-xgo/xgoq.xgo"
+    },
+    {
+      "path": "demo/dql-yaml/yq.xgo",
+      "sha256": "f7bf6f3a6928d08d82ee649b138f8dd472c828cc0a72e250b34619e9fc996a0d",
+      "bytes": 155,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/dql-yaml/yq.xgo"
+    },
+    {
+      "path": "demo/fullspec/mixgo-complex/bar.go",
+      "sha256": "70c39a0c968235483c9bca55da3fe90dd9e5b6faaea1470e3eed1db2d65f7b70",
+      "bytes": 222,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/fullspec/mixgo-complex/bar.go"
+    },
+    {
+      "path": "demo/fullspec/mixgo-complex/foo.xgo",
+      "sha256": "1641f0b0f07ee1fe7ef811d07ce9ab01da0df6ad5453f548d764d1f3ec06c67c",
+      "bytes": 521,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/fullspec/mixgo-complex/foo.xgo"
+    },
+    {
+      "path": "demo/fullspec/mixgo-complex/xgo_autogen.go",
+      "sha256": "4ac44cc3d8da4eb2f31d789ef1bcc615fc9328a9e1479303b6271ff6638d10dd",
+      "bytes": 1333,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/fullspec/mixgo-complex/xgo_autogen.go"
+    },
+    {
+      "path": "demo/fullspec/overloadfunc1/add.xgo",
+      "sha256": "1c205e2cdca6892e56bb723d6e2d3e3d3ec2378553e628098c439df95d33c4d3",
+      "bytes": 146,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/fullspec/overloadfunc1/add.xgo"
+    },
+    {
+      "path": "demo/fullspec/overloadfunc2/mul.xgo",
+      "sha256": "2f967b8c62fff297c8d6a1dd3df23cbfd8a7a0a33894f2038f1fa2a9350a70f6",
+      "bytes": 171,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/fullspec/overloadfunc2/mul.xgo"
+    },
+    {
+      "path": "demo/fullspec/overloadmethod/method.xgo",
+      "sha256": "bdd312dd0d424f812730a1a75149da0e67b88286a12c8176ec845e28161302b0",
+      "bytes": 248,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/fullspec/overloadmethod/method.xgo"
+    },
+    {
+      "path": "demo/fullspec/overloadop1/overloadop.xgo",
+      "sha256": "76cbe2808fcb4658ce29559f3fef72fea6c3ec00864e9067c3482fb9d67cdaba",
+      "bytes": 464,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/fullspec/overloadop1/overloadop.xgo"
+    },
+    {
+      "path": "demo/fullspec/overloadop2/overloadop.xgo",
+      "sha256": "2530b478f3e99ce459aab1866c2dd8a6d97468ec27f33e4b957410498d4adf9e",
+      "bytes": 335,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/fullspec/overloadop2/overloadop.xgo"
+    },
+    {
+      "path": "demo/fullspec/tpl-gen-ast/gen_calc_ast.xgo",
+      "sha256": "639408d707db367b6071e28166d500e4985001acf713ec651371d496cb80a9f8",
+      "bytes": 1016,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/fullspec/tpl-gen-ast/gen_calc_ast.xgo"
+    },
+    {
+      "path": "demo/gsh-exec/exec.gsh",
+      "sha256": "130d3bf533aec71ca4f6853d482af3c4eecd39aabdb67b6b1ea0cc0c5e2acf35",
+      "bytes": 166,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/gsh-exec/exec.gsh"
+    },
+    {
+      "path": "demo/gsh-exec/foo/foo.xgo",
+      "sha256": "3766c50c3bb80918d2094f59bd0777eea951a9a7ef96596b69463d7baddd9465",
+      "bytes": 95,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/gsh-exec/foo/foo.xgo"
+    },
+    {
+      "path": "demo/kwargs/run.xgo",
+      "sha256": "a04a42d3dbf3122fd7e135b4b15f1785c9382e6ef544727343089821ed0e31d9",
+      "bytes": 331,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/kwargs/run.xgo"
+    },
+    {
+      "path": "demo/lambda1/lambda.xgo",
+      "sha256": "a046267082daff7d75b19e9ae16b03479ae0b259ab7b7577a161a7a32d90244f",
+      "bytes": 131,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/lambda1/lambda.xgo"
+    },
+    {
+      "path": "demo/mapliteral/mapliteral.xgo",
+      "sha256": "c379a7a0e9e7fc68fae53192f6a3ff9a633faa30d53b1fae1a964f1780dfbc28",
+      "bytes": 183,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/mapliteral/mapliteral.xgo"
+    },
+    {
+      "path": "demo/mixgo/README.md",
+      "sha256": "5a841c3f4d87868a15915ea4c398098dcbf497b56c1a0a2e6fa1d2aca2e9bd41",
+      "bytes": 727,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/mixgo/README.md"
+    },
+    {
+      "path": "demo/mixgo/a.go",
+      "sha256": "2a89b94e8663a6728468f007ceeb4a8501170ba74d87969f0d2ac99189dacd65",
+      "bytes": 82,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/mixgo/a.go"
+    },
+    {
+      "path": "demo/mixgo/b.xgo",
+      "sha256": "93e69b4d91e459433bdd0e302386d234fae3832fe036b22159dddf203ec06656",
+      "bytes": 55,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/mixgo/b.xgo"
+    },
+    {
+      "path": "demo/mixgo/xgo_autogen.go",
+      "sha256": "5ba46752e35902c89e678f60992f7f48be19386ce7acd0d5803b072dc7b0093f",
+      "bytes": 276,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/mixgo/xgo_autogen.go"
+    },
+    {
+      "path": "demo/sliceliteral/sliceliteral.xgo",
+      "sha256": "4a5f0321a85ddca425893ef8be522254ae33be10275fc3f5b59a5051ea5efa58",
+      "bytes": 217,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/sliceliteral/sliceliteral.xgo"
+    },
+    {
+      "path": "demo/stringtrans/transform.xgo",
+      "sha256": "3c18a16e057a981a709b6a3996e5bc3e0cb884fb090bdf6e3733c0a81129225e",
+      "bytes": 93,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/stringtrans/transform.xgo"
+    },
+    {
+      "path": "demo/tpl-calc-dump/calc_dump.xgo",
+      "sha256": "96bac78587dcf3925c627f3924731309fc68f762eaa8b1f903af4fe145491723",
+      "bytes": 333,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/tpl-calc-dump/calc_dump.xgo"
+    },
+    {
+      "path": "demo/tpl-calc/calc.xgo",
+      "sha256": "9d6653b18d013b02ad116fc338620e2936ed2181ad27ae844a06be9a4fd9a8d4",
+      "bytes": 672,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/tpl-calc/calc.xgo"
+    },
+    {
+      "path": "demo/tpl-intlist/ints.xgo",
+      "sha256": "3e92399222710227293122ba989e223f76b4969a8104cffb65fc0d606c2fd505",
+      "bytes": 166,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/tpl-intlist/ints.xgo"
+    },
+    {
+      "path": "demo/tpl-natural-lang/nlang.xgo",
+      "sha256": "dca435a23179feb20e27dc64173e3c58420641cb802cce217969638c41abdbfc",
+      "bytes": 389,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/tpl-natural-lang/nlang.xgo"
+    },
+    {
+      "path": "demo/tpl-parser-demo/demo.xgo",
+      "sha256": "10be3cf02ae1870051866eaf066b24f36b0a90b4bc90f1c3911e1dc61d749d39",
+      "bytes": 195,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/tpl-parser-demo/demo.xgo"
+    },
+    {
+      "path": "demo/tpl-pseudo/gauss.pseudo",
+      "sha256": "790a705df0ccbd08b229ec992ca007a7b4a16b4abb28f58e56d4adf78d274f6d",
+      "bytes": 147,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/tpl-pseudo/gauss.pseudo"
+    },
+    {
+      "path": "demo/tpl-pseudo/pseudo.gox",
+      "sha256": "5f0f3e78bf6a562dec9b1765d1202514b1ec73eef2d5b6bd4d3a9226174e047b",
+      "bytes": 4004,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/tpl-pseudo/pseudo.gox"
+    },
+    {
+      "path": "demo/tpl-vcalc/variant_calc.xgo",
+      "sha256": "5c37a7d829e355e08b5692317e673f9e8ba78a664cfcbedabcb7fdf02364421f",
+      "bytes": 1592,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/tpl-vcalc/variant_calc.xgo"
+    },
+    {
+      "path": "demo/tupletype/tuple.xgo",
+      "sha256": "bf76feed1be98733297ab601dc1b12fcc30f8938a5f966290c632de22ae00061",
+      "bytes": 218,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/tupletype/tuple.xgo"
+    },
+    {
+      "path": "demo/typeasparamsfunc/col.go",
+      "sha256": "a3e09a1c46cd7ae68fe6e42b95f4cadf229262438bf8b2ca7379d1cdf09d5b46",
+      "bytes": 146,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/typeasparamsfunc/col.go"
+    },
+    {
+      "path": "demo/typeasparamsfunc/typeAsParamsFunc.xgo",
+      "sha256": "4098d286f4f89f152b0585d4a6d6eccf4a09f32827756590a8abd1bdd08c405a",
+      "bytes": 34,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/typeasparamsfunc/typeAsParamsFunc.xgo"
+    },
+    {
+      "path": "demo/typeasparamsmethod/col.go",
+      "sha256": "f1943ca1d691a34ee44ecea65c30b42dc7227c0b191de98f9edb186b0d70d8d9",
+      "bytes": 422,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/typeasparamsmethod/col.go"
+    },
+    {
+      "path": "demo/typeasparamsmethod/typeAsParamsMethod.xgo",
+      "sha256": "85f3ba277d2f758070bb8dc479347fd0dba839ddb7d0afb1b1a6010f72c77938",
+      "bytes": 55,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/typeasparamsmethod/typeAsParamsMethod.xgo"
+    },
+    {
+      "path": "demo/typeparamscast/foo.go",
+      "sha256": "ae48811487b32f47a49b6f518fb21b3a3f6abefcb278c19667bd9d0af4da5fe9",
+      "bytes": 346,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/typeparamscast/foo.go"
+    },
+    {
+      "path": "demo/typeparamscast/typecast.xgo",
+      "sha256": "6edc0661e8a29c6f723c9169bca995e056a7307833e1c3c61b2d2b5a6c6d1003",
+      "bytes": 17,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/typeparamscast/typecast.xgo"
+    },
+    {
+      "path": "demo/unit-test/foo.xgo",
+      "sha256": "66c39564f75a23105fe76966f0cf018e82e8c36c37c97a2811bd2d4ab49b2f26",
+      "bytes": 38,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/unit-test/foo.xgo"
+    },
+    {
+      "path": "demo/unit-test/foo_test.gox",
+      "sha256": "2ad0930e13db57c659b563bc6cbcb6311f0f9e6e13af702f509e865b95af73e1",
+      "bytes": 209,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/unit-test/foo_test.gox"
+    },
+    {
+      "path": "demo/unitliteral/unitlit.xgo",
+      "sha256": "f18f8156ea5477e97452d98359a52de661c2966ac44a0e2448831a3c4d14344d",
+      "bytes": 80,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/unitliteral/unitlit.xgo"
+    },
+    {
+      "path": "demo/xgo-calc/calc.xgo",
+      "sha256": "8c454310de0197f15f5604c7af9f4a90b9173e680653a6413f7668bea65dee98",
+      "bytes": 1042,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/xgo-calc/calc.xgo"
+    },
+    {
+      "path": "demo/xgo-parser/parser.xgo",
+      "sha256": "c5f5129d51d3a790e486aada7ac0d043bbc350be39e13792693d3f796dfbfac5",
+      "bytes": 110,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/xgo-parser/parser.xgo"
+    },
+    {
+      "path": "demo/xgo-sample/a.xgo",
+      "sha256": "4c9b65d3326ae048f07ed941cbc51cebd9b5039e54ac02e0d849a5b52fd61e93",
+      "bytes": 71,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/xgo-sample/a.xgo"
+    },
+    {
+      "path": "demo/xgo-sample/b.xgo",
+      "sha256": "4d0250ad6b53d97e2cb07cb7599536b8479c3cc5f336da7a9e783ac9ff0cf30d",
+      "bytes": 95,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/xgo-sample/b.xgo"
+    },
+    {
+      "path": "demo/xgo-sample/cpkag/b/ab.go",
+      "sha256": "76d4c1560051fd25c730e01555b11cce73eb3f12f732388b095f1506fa2f8e25",
+      "bytes": 41,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/xgo-sample/cpkag/b/ab.go"
+    },
+    {
+      "path": "demo/xgo-scanner/rpncalc/rpncalc.xgo",
+      "sha256": "425952ff15100a7d643ce96f7298f0d774f71bc52095cebb076ca4fdaccc8fef",
+      "bytes": 707,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/xgo-scanner/rpncalc/rpncalc.xgo"
+    },
+    {
+      "path": "demo/xgo-scanner/scanner.xgo",
+      "sha256": "07b293aa496ed7a2be8797c1b21119d9a97fdce51f38f83cc6d4899c937ceaad",
+      "bytes": 150,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/xgo-scanner/scanner.xgo"
+    },
+    {
+      "path": "demo/xgo-scanner/simplecalc/calc.xgo",
+      "sha256": "f6fdb0b5500258742ac94b66f4701cd1e4317d8491285b52b281cc0aa8cf1d34",
+      "bytes": 1308,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/xgo-scanner/simplecalc/calc.xgo"
+    },
+    {
+      "path": "demo/xgo-typeof/typeof.xgo",
+      "sha256": "67731f63793b9253c6408a091c56821bc470095448d777b626f4c1e286a7a7b9",
+      "bytes": 27,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/demo/xgo-typeof/typeof.xgo"
+    },
+    {
+      "path": "doc/_testdata/xgoOverloadFn/in.go",
+      "sha256": "0b6d3d55bc2dda44d8d2a3cf67a8573d18492b364e23aaf4ea3ef431a0fb2b89",
+      "bytes": 67,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/doc/_testdata/xgoOverloadFn/in.go"
+    },
+    {
+      "path": "doc/_testdata/xgoOverloadFn/out.expect",
+      "sha256": "460024b1492bf5122520875ed68fdf3b7eceb81b2d119d5964081d156897a988",
+      "bytes": 40,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/doc/_testdata/xgoOverloadFn/out.expect"
+    },
+    {
+      "path": "doc/builtin.md",
+      "sha256": "4295c800f8368041b5a704b08ecd38715857315b7fd217f1ff813641538d9172",
+      "bytes": 18503,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/doc/builtin.md"
+    },
+    {
+      "path": "doc/classfile-spec.md",
+      "sha256": "717e0911e17ed1126f8019acc3766c330854be506fa7470f4f1c97d6d0a25553",
+      "bytes": 22437,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/doc/classfile-spec.md"
+    },
+    {
+      "path": "doc/classfile.md",
+      "sha256": "d5c91a9eb9cde6e5e857b0b820f80d7c5c00979d64abd482f8b7d163502f0139",
+      "bytes": 14661,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/doc/classfile.md"
+    },
+    {
+      "path": "doc/code-coverage.md",
+      "sha256": "b23895104c6e86812beada16017bec1146fedfd817b972cc2305142e25c55efc",
+      "bytes": 41,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/doc/code-coverage.md"
+    },
+    {
+      "path": "doc/contributing.md",
+      "sha256": "9bfef6ac29029b3825ff6a765fa4bd0181d5c4b33e033ec7d20bb701dd48d594",
+      "bytes": 8660,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/doc/contributing.md"
+    },
+    {
+      "path": "doc/docs.md",
+      "sha256": "2c170172b0927ab06be9bb4b040e78170c031f91555e9cf58d07114b393c3255",
+      "bytes": 36618,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/doc/docs.md"
+    },
+    {
+      "path": "doc/domian-text-lit.md",
+      "sha256": "4c7dd17e4d0f3ba3b803d986a019a9c155e7ebf3f57aee019e848fc3ddc0954a",
+      "bytes": 8410,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/doc/domian-text-lit.md"
+    },
+    {
+      "path": "doc/enum.md",
+      "sha256": "262bd9c822a8e3daa244f123eb738483b6b3a40884ab74e782b0982ad526b17d",
+      "bytes": 5409,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/doc/enum.md"
+    },
+    {
+      "path": "doc/fncall.md",
+      "sha256": "be15824f6810512bca6a9f2df3b70d21ba8418192dd8ca9748fab3ae30cb2505",
+      "bytes": 9902,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/doc/fncall.md"
+    },
+    {
+      "path": "doc/for.md",
+      "sha256": "8e30fa624f7f566058fb12ff2b68a4da890aeb3f97ccde0416036041082a3655",
+      "bytes": 12032,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/doc/for.md"
+    },
+    {
+      "path": "doc/func-closure.md",
+      "sha256": "c3d05d9fff9c981180abf0bb0e3f4ec843bf0c04ebde7a160f87e5335cfff600",
+      "bytes": 12997,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/doc/func-closure.md"
+    },
+    {
+      "path": "doc/go.mod.md",
+      "sha256": "27e13351c23e0fe042377b0bfcbf024f4b5cfae64b1c95d4601e979a7362363f",
+      "bytes": 8010,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/doc/go.mod.md"
+    },
+    {
+      "path": "doc/goodbye-printf.md",
+      "sha256": "9db67ce3573b4ebd3ef10e57267c8afa0b6664dac2e9c3330b9cf7c8b134510a",
+      "bytes": 1438,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/doc/goodbye-printf.md"
+    },
+    {
+      "path": "doc/gox.mod.md",
+      "sha256": "1fd91b8fdbc4bf5171bd397e04db7fb77dabae165af1c1317032a4c584fb0cfc",
+      "bytes": 8778,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/doc/gox.mod.md"
+    },
+    {
+      "path": "doc/map.md",
+      "sha256": "33e5caf33b2fbdfcf4bf1c687b1ae93664f43ca686f3a5b82373ecf9f38e0f2e",
+      "bytes": 15416,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/doc/map.md"
+    },
+    {
+      "path": "doc/overload.md",
+      "sha256": "5402e21cd83b631f3ddb3bb638b24cebaa3505a66b9a40419adf5c7fb882eb7a",
+      "bytes": 10205,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/doc/overload.md"
+    },
+    {
+      "path": "doc/slice.md",
+      "sha256": "e5f202cd8735d5d7d456ac2ba596e78a365bd122d917d23e4b80c4046410df10",
+      "bytes": 20121,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/doc/slice.md"
+    },
+    {
+      "path": "doc/spec-mini.md",
+      "sha256": "b582ea991b11e6f4da19ffcdfcdc488bdd07d28fd5ac4a5aa3e48297a335e09d",
+      "bytes": 141254,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/doc/spec-mini.md"
+    },
+    {
+      "path": "doc/spec.md",
+      "sha256": "d306821387d1355a3b898e5f84cbea0645210de9dd41063cff7e1f06112c01a7",
+      "bytes": 12959,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/doc/spec.md"
+    },
+    {
+      "path": "doc/spec/mini/mini.xgo",
+      "sha256": "43af2a55f050440b497bfe4b38ffc89f683181c085c46a6f4273db2d15a96001",
+      "bytes": 5457,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/doc/spec/mini/mini.xgo"
+    },
+    {
+      "path": "doc/string.md",
+      "sha256": "2c3b1010dffc134a777e0efd9f4e1a191b09d79062e88580633fdfbf48491706",
+      "bytes": 16783,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/doc/string.md"
+    },
+    {
+      "path": "doc/struct-vs-tuple.md",
+      "sha256": "3ab3d02f5c737fb47395fece35a0e990c1a0f951a68efc46fb604397eaccfec9",
+      "bytes": 7794,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/doc/struct-vs-tuple.md"
+    },
+    {
+      "path": "doc/template-recv-method.md",
+      "sha256": "e178a90faab08e65fec21476364fc6e8926f99046675c1412fa75f30769206d8",
+      "bytes": 10685,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/doc/template-recv-method.md"
+    },
+    {
+      "path": "doc/tooling-conventions.md",
+      "sha256": "022c33321378e778697616da64a2481676b1206a1ab8047d14afb98746a1b213",
+      "bytes": 24720,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/doc/tooling-conventions.md"
+    },
+    {
+      "path": "doc/xgo-vs-go.md",
+      "sha256": "cfe4fd26266f6da94fa7931b207df6837aeaae78ff4f0b85d791e2ccf1adecbe",
+      "bytes": 3931,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/doc/xgo-vs-go.md"
+    },
+    {
+      "path": "doc/z_gop.go",
+      "sha256": "211c9ad0da396264b149d421b65746a544df600b4051d52146341a99f53c609a",
+      "bytes": 1911,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/doc/z_gop.go"
+    },
+    {
+      "path": "doc/z_test.go",
+      "sha256": "616df4ec4090521a71e136bf842852567c8521d4463b8813db69a4681a32ef82",
+      "bytes": 4164,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/doc/z_test.go"
+    },
+    {
+      "path": "doc/z_transform.go",
+      "sha256": "fee5c96b2a571bf84647884ae6372fedbddf36a2167d22094c6b270e4143890a",
+      "bytes": 5914,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/doc/z_transform.go"
+    },
+    {
+      "path": "dql/README.md",
+      "sha256": "4705790e71f42e73e4a097dcd8b03fead8a1044ed440d96d0c1c269b551be0e5",
+      "bytes": 11628,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/dql/README.md"
+    },
+    {
+      "path": "dql/fetcher/fetch.go",
+      "sha256": "cc8acae189a80d79753a5a8a6b06496922b2b8bbde9446a3c519750d4cd573ec",
+      "bytes": 3059,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/dql/fetcher/fetch.go"
+    },
+    {
+      "path": "dql/fetcher/hrefs/hrefs.xgo",
+      "sha256": "505e9ed252351af9a14993c939b674d2e45cbb1501a601f5ff652179acc3b52d",
+      "bytes": 1353,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/dql/fetcher/hrefs/hrefs.xgo"
+    },
+    {
+      "path": "dql/html/html.go",
+      "sha256": "77df1e389249e9ffa53705e0f22f264d3fa9f1ae418da0ab7a32805968f29c87",
+      "bytes": 13136,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/dql/html/html.go"
+    },
+    {
+      "path": "dql/html/text.go",
+      "sha256": "b31bfc0781a4f7391250e2e439e77bb1cba950088c569df1bb8a3d0e6e6cbf69",
+      "bytes": 4871,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/dql/html/text.go"
+    },
+    {
+      "path": "dql/maps/maps.go",
+      "sha256": "069e09d86647eb1264cc910fc59727757e396277244b7658408e5ff21278169c",
+      "bytes": 9386,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/dql/maps/maps.go"
+    },
+    {
+      "path": "encoding/csv/csv.go",
+      "sha256": "24a97b0bcbe1d02ef82a96d6a940df5ac676f55e934df06682ca75b4b5cbad4a",
+      "bytes": 977,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/encoding/csv/csv.go"
+    },
+    {
+      "path": "encoding/fs/fs.go",
+      "sha256": "8584e935a74bdc478d96e277c61e32e121d45c4d018b098a16eea0393541ae67",
+      "bytes": 809,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/encoding/fs/fs.go"
+    },
+    {
+      "path": "encoding/golang/golang.go",
+      "sha256": "af107eb6bd45cfef109d12a491798013d4accc3d90b294c8001d81c798ffced1",
+      "bytes": 1224,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/encoding/golang/golang.go"
+    },
+    {
+      "path": "encoding/html/html.go",
+      "sha256": "cd4171021fec689e20ab3cf36ed2735e070e29763bc84fe38fe992f8b69ffb87",
+      "bytes": 971,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/encoding/html/html.go"
+    },
+    {
+      "path": "encoding/json/json.go",
+      "sha256": "8fd3b1749e0a8aaf6ce9ff474ed77e0e0fa8dbdb2b65bb818ddd557a5edba83e",
+      "bytes": 986,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/encoding/json/json.go"
+    },
+    {
+      "path": "encoding/regexp/regexp.go",
+      "sha256": "c8e4cb9e7b19e4458a31948ce29980aec88d8059ce9896bb4067b36ac7cdc8fe",
+      "bytes": 886,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/encoding/regexp/regexp.go"
+    },
+    {
+      "path": "encoding/regexposix/regexp.go",
+      "sha256": "879873f9c76c4133cc6ea48cd099840fcb8b6c12977220b6a833e51e34e6cf9b",
+      "bytes": 907,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/encoding/regexposix/regexp.go"
+    },
+    {
+      "path": "encoding/xgo/xgo.go",
+      "sha256": "cc5045dc9681de74b9df96f90e54b4675a605fe90a1e9213798315a6a8f52d9d",
+      "bytes": 1225,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/encoding/xgo/xgo.go"
+    },
+    {
+      "path": "encoding/xml/xml.go",
+      "sha256": "787f581c173853b153b17259c7a3dea410b3008a8944f3acd2db74e41c9e3eb6",
+      "bytes": 964,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/encoding/xml/xml.go"
+    },
+    {
+      "path": "encoding/yaml/yaml.go",
+      "sha256": "9b534a1d2d927802f799163994dc0badc38b395374f027b03ae54e9dcac04c12",
+      "bytes": 1034,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/encoding/yaml/yaml.go"
+    },
+    {
+      "path": "env/path.go",
+      "sha256": "aec36a6c99c7b215bd5b828e62b7cf0ba30cf67f5644db624886e2b2d6a89a60",
+      "bytes": 2571,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/env/path.go"
+    },
+    {
+      "path": "env/version.go",
+      "sha256": "3e38b9c3c7020cd6ff4c02970f0f3fe3edc871306d9ae35147f444e7f31f48b0",
+      "bytes": 3102,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/env/version.go"
+    },
+    {
+      "path": "format/format.go",
+      "sha256": "6eb9aa1dd0ba4a1be860e969d010c999e6371452602a1457d0b27f93966aa53a",
+      "bytes": 4684,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/format/format.go"
+    },
+    {
+      "path": "go.mod",
+      "sha256": "502df53e7435b810bbc89707642fb256d438d4309e6429262ffec9c307e3a979",
+      "bytes": 375,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/go.mod"
+    },
+    {
+      "path": "parser/_testdata/mytest/mytest.xgo",
+      "sha256": "eba0f50143dda556efc2ed7c20d49c9f192f5cfc0ab9d95ce0c76138199f6c1f",
+      "bytes": 1488,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/parser/_testdata/mytest/mytest.xgo"
+    },
+    {
+      "path": "parser/fsx/memfs/memfs.go",
+      "sha256": "b26b1cc629f06d9b75e68451cc7d50773a1253949a2c360aeba0e811a0e7a579",
+      "bytes": 3825,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/parser/fsx/memfs/memfs.go"
+    },
+    {
+      "path": "parser/interface.go",
+      "sha256": "34fca5ac62c63cfda1bb64fbacf4aa6d2f6ac9309913603cc8c0d15e5fb1ae49",
+      "bytes": 7193,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/parser/interface.go"
+    },
+    {
+      "path": "parser/parser.go",
+      "sha256": "01225f5b92d25c5eb5859d10995ad2dd73bd1cad40a512779f66855ca9829b6b",
+      "bytes": 120009,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/parser/parser.go"
+    },
+    {
+      "path": "parser/parser_xgo.go",
+      "sha256": "d7dbe1c78adfbfc28e57b58bf657b2b9c7d55a257fe97290646c8817854cbb64",
+      "bytes": 11276,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/parser/parser_xgo.go"
+    },
+    {
+      "path": "token/types.go",
+      "sha256": "97209a8c241d8d84857f1a451396a22a30c8e2d031ee9776afe47dea50deda89",
+      "bytes": 2848,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/token/types.go"
+    },
+    {
+      "path": "tool/build_install_run.go",
+      "sha256": "0e4f98713a1ac7c7fd985d428467f4fe3a34a4a9d476218ddb6df8ddab9790a9",
+      "bytes": 7074,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/tool/build_install_run.go"
+    },
+    {
+      "path": "tool/gengo.go",
+      "sha256": "fdf7c2e6c043651c4996a94661da4d2031a117c34c8361ec198884475d315b9d",
+      "bytes": 12378,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/tool/gengo.go"
+    },
+    {
+      "path": "tool/imp.go",
+      "sha256": "de9ea79daebb012de30b580b90c32d63d655d2aaa1dc6b7f043a22b835ead828",
+      "bytes": 9326,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/tool/imp.go"
+    },
+    {
+      "path": "tool/load.go",
+      "sha256": "620191034537aaac36d52a2e4f791fd8519801c5d31c0fabdd1c5f5bb55f0194",
+      "bytes": 11132,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/tool/load.go"
+    },
+    {
+      "path": "tool/load_test.go",
+      "sha256": "781c083068d740bc83bf469565359800053a1cac9eb4dc10394b85e69e893455",
+      "bytes": 1734,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/tool/load_test.go"
+    },
+    {
+      "path": "tool/pack.go",
+      "sha256": "9f8c1fbb6080356a257f4e2d99da79031bfb2082e665de20bbac7317fc1f2411",
+      "bytes": 8553,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/tool/pack.go"
+    },
+    {
+      "path": "tool/pack_test.go",
+      "sha256": "f770cf1921daf3ec1934d2774bfa47d525f758675d86aeaf4d802753fc5c10b7",
+      "bytes": 15677,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/tool/pack_test.go"
+    },
+    {
+      "path": "tool/tidy.go",
+      "sha256": "b76a86eff8c319ec5292687bf1f9cb1d03b02982e142e10b9bb19bbe18540548",
+      "bytes": 3734,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/tool/tidy.go"
+    },
+    {
+      "path": "tpl/README.md",
+      "sha256": "ce0825e5b446717ab83827fd0045e094800396459353d4cc85467e1b6d209a1e",
+      "bytes": 7022,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/tpl/README.md"
+    },
+    {
+      "path": "tpl/matcher/match.go",
+      "sha256": "123b0dfda5703e32dec7d49a776fea841ee75e5d2e8b4131593878d1746328fd",
+      "bytes": 14822,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/tpl/matcher/match.go"
+    },
+    {
+      "path": "tpl/scanner/scanner.go",
+      "sha256": "a01b279fb033c8b5daf3099ef655626198a316a467b06c10758e8a91ce65f1b0",
+      "bytes": 22464,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/tpl/scanner/scanner.go"
+    },
+    {
+      "path": "tpl/token/token.go",
+      "sha256": "e09a1678ecb61d4ae46b168919707b08e92b19011e1378f08868ba3f64ed7503",
+      "bytes": 4076,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/tpl/token/token.go"
+    },
+    {
+      "path": "tpl/tpl.go",
+      "sha256": "20d4c869e83014ad58bc3cbd30ee22ee106ecd1bf81106a2ad32ca5c9b8ab6ce",
+      "bytes": 12398,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/tpl/tpl.go"
+    },
+    {
+      "path": "tpl/types/types.go",
+      "sha256": "35ec090fe748c092cb4b474ba525565f6dca4f048c9053ce00ab53a539724642",
+      "bytes": 1135,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/tpl/types/types.go"
+    },
+    {
+      "path": "x/build/build.go",
+      "sha256": "3729f860af42219034bb7ea0cfc8780468a2deb3d8b122b68587fdc43f79c6b8",
+      "bytes": 4905,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/x/build/build.go"
+    },
+    {
+      "path": "x/build/build_test.go",
+      "sha256": "d4f1e34b4fc8152e8022a7b463663e71f46724244b58192296338177c5391b8a",
+      "bytes": 9452,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/x/build/build_test.go"
+    },
+    {
+      "path": "x/format/README.md",
+      "sha256": "93b99413ac5e5bd35c8ff6caf7c6f3a3725ef2b417046c2d5ea0158c38f0f132",
+      "bytes": 1671,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/x/format/README.md"
+    },
+    {
+      "path": "x/format/format.go",
+      "sha256": "df2e86ad152d924601b0c5f584c829e849852533a5a8e89387b19fca3c68366a",
+      "bytes": 2984,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/x/format/format.go"
+    },
+    {
+      "path": "x/gocmd/gocmd.go",
+      "sha256": "dafe3d3e24557a3896bb50024f16d2ad90d48390928ce8e9a856307ad9dcccf1",
+      "bytes": 2596,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/x/gocmd/gocmd.go"
+    },
+    {
+      "path": "x/typesutil/check.go",
+      "sha256": "ca3ab54ef32205fd81e6b4dacbf852e27e6e917364238d61ef847e216921fd56",
+      "bytes": 7580,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/x/typesutil/check.go"
+    },
+    {
+      "path": "x/typesutil/check_test.go",
+      "sha256": "2e348f80f5b4435707a36dbfc4c7ab07a566f11fc8e3a4741a0802968463a0c9",
+      "bytes": 12056,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/x/typesutil/check_test.go"
+    },
+    {
+      "path": "x/typesutil/gopinfo.go",
+      "sha256": "f30f457c1e6f11a4690eaf60741f0061dbc1ebbb85e6d3eaf1814649a1a21665",
+      "bytes": 12871,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/x/typesutil/gopinfo.go"
+    },
+    {
+      "path": "x/watcher/changes.go",
+      "sha256": "28f211ece2f914d24ebeac03cc71e4f296201e00e4be9c59d7329a25f3b1f13d",
+      "bytes": 4520,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/x/watcher/changes.go"
+    },
+    {
+      "path": "x/xgoprojs/proj.go",
+      "sha256": "1aabc45a9b1a89bf94840a9b981a5418fe79a2d1ecf06acaa037222bf4ccaac7",
+      "bytes": 3055,
+      "url": "https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/x/xgoprojs/proj.go"
+    }
+  ]
+}

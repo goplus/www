@@ -1,0 +1,19 @@
+---
+title: 验证解释器改动
+description: 在固定版本运行有针对性的导出测试，了解可选 Go 运行时的验证入口。
+---
+
+要排查导出注册的问题，可从本版 iXGo 的源码检出目录运行生成器测试。这个测试会检查指定了直接调用选项时生成的适配器。
+
+```sh
+git clone https://github.com/goplus/ixgo.git
+cd ixgo
+git checkout --detach 61dfa28e05d30b5e60b3cfa83b3c79e870cd629e
+go test ./cmd/internal/export -run '^TestGenerateDirectCalls$'
+```
+
+成功时输出一行 `ok`，后面列出 `github.com/goplus/ixgo/cmd/internal/export` 和用时。反馈问题时，附上提交号、`go version`、操作系统、最小输入和实际输出。关于测试范围可查[此版本的持续集成配置](https://github.com/goplus/ixgo/blob/61dfa28e05d30b5e60b3cfa83b3c79e870cd629e/.github/workflows/go.yml)。
+
+## 可选 Go 运行时
+
+普通解释执行、包导出和适配器教程使用标准 Go 工具链。研究接口方法调用的贡献者还可以查看 `goplus.ifacefuncval` 构建标签。上游的 `Test-IfaceFuncval` 任务在独立的 Go 源码检出目录应用补丁，重建 Go，再在该工具链下运行加标签的测试。单独给标准 Go 添加这个标签无法提供所需的运行时修改。具体的 Go 版本、补丁工具和测试命令见[固定版本的工作流](https://github.com/goplus/ixgo/blob/61dfa28e05d30b5e60b3cfa83b3c79e870cd629e/.github/workflows/go.yml)和[上游的可选运行时说明](https://github.com/goplus/ixgo/blob/61dfa28e05d30b5e60b3cfa83b3c79e870cd629e/README.md#ifacefuncval-optional)。

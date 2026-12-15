@@ -1,0 +1,189 @@
+---
+title: 接口示例
+description: 匹配方法集，区分 nil 接口值，并用类型断言和类型选择检查实际值。
+---
+
+把每个示例单独保存成 `.xgo` 文件，运行 `xgo run <文件名>`。
+
+## 实现接口
+
+把指针赋给接口并调用接口方法。
+
+```xgo title="satisfaction.xgo" playground
+type Adder interface {
+    Add(int)
+}
+
+type Counter int
+
+func (c *Counter) Add(value int) {
+    *c += Counter(value)
+}
+
+count := Counter(5)
+var target Adder = &count
+target.Add(4)
+echo count
+```
+
+```text
+9
+```
+
+类型的方法集包含接口要求的方法时，就实现了该接口。`Add` 使用指针接收者，因此属于 `*Counter` 的方法集。把 `&count` 赋给接口即可满足 `Adder` 的要求。
+
+## nil 接口值
+
+比较接口零值与保存 nil 指针的接口。
+
+```xgo title="nil-interface.xgo" playground
+var empty any
+var ptr *int
+var boxed any = ptr
+echo empty == nil
+echo boxed == nil
+```
+
+```text
+true
+false
+```
+
+第一个接口没有动态类型或动态值。第二个接口的动态类型为 `*int`，动态值为 `nil` 指针，因此与 nil 比较得到 false。
+
+### 比较接口值
+
+先比较保存可比较数据的接口值，再比较两个都保存切片的接口值。
+
+```xgo title="compare-interfaces.xgo" playground
+func compareSlices() {
+    defer func() {
+        if recover() != nil {
+            echo "Cannot compare slices"
+        }
+    }()
+    var left any = [1, 2]
+    var right any = [1, 2]
+    echo left == right
+}
+
+var number any = 2
+var word any = "2"
+echo number == 2
+echo number == word
+compareSlices()
+```
+
+```text
+true
+false
+Cannot compare slices
+```
+
+两个接口都为 nil，或持有相同的动态类型和相等的动态值时，比较结果为相等。如果两者的动态类型相同且不可比较，比较就会触发 panic。这里通过延迟调用恢复，以便观察结果。
+
+## 实现 error 接口
+
+返回一个自定义错误，并在错误消息中保留被拒绝的输入。
+
+```xgo title="custom-error.xgo" playground
+type Rejected string
+
+func (r Rejected) Error() string {
+    return "unknown color: " + string(r)
+}
+
+func checkColor(name string) error {
+    if name == "blue" {
+        return nil
+    }
+    return Rejected(name)
+}
+
+if err := checkColor("lime"); err != nil {
+    echo err.Error()
+}
+```
+
+```text
+unknown color: lime
+```
+
+返回类型为 `error`。`Rejected` 提供了 `Error` 方法，因此调用方可以检查并打印返回的错误。传入 `"blue"` 试试成功路径。
+
+## 类型断言
+
+用返回两个结果的类型断言检查接口保存的值。
+
+```xgo title="assertion.xgo" playground
+var value any = 42
+number, ok := value.(int)
+echo number, ok
+word, ok := value.(string)
+echo len(word), ok
+```
+
+```text
+42 true
+0 false
+```
+
+动态类型为 `int` 时断言成功。断言失败时，双结果形式返回目标类型的零值和 `false`。单结果形式断言失败时会触发 panic。
+
+类型断言的目标也可以是接口。检查读取器能否关闭。
+
+```xgo title="assert-interface.xgo" playground
+import (
+    "io"
+    "strings"
+)
+
+var reader io.Reader = io.NopCloser(strings.NewReader("wind"))
+if closer, ok := reader.(io.Closer); ok {
+    echo closer.Close() == nil
+}
+
+var empty io.Reader
+_, ok := empty.(io.Closer)
+echo ok
+```
+
+```text
+true
+false
+```
+
+读取器的动态类型必须实现目标接口。nil 接口没有动态类型，因此双结果断言失败。
+
+## 类型选择
+
+根据不同的动态类型执行对应分支。
+
+```xgo title="type-switch.xgo" playground
+func describe(value any) {
+    switch item := value.(type) {
+    case int:
+        echo "Double:", item * 2
+    case string:
+        echo "Text:", item
+    default:
+        echo "Other value"
+    }
+}
+
+describe(6)
+describe("wind")
+describe(false)
+```
+
+```text
+Double: 12
+Text: wind
+Other value
+```
+
+如果 `case` 只列出一个类型，该分支中的 `item` 就具有这个类型。添加一个 `case bool`，观察最后一次调用的变化。
+
+进一步阅读
+
+- [Go 规范中的接口类型](https://go.dev/ref/spec#Interface_types)

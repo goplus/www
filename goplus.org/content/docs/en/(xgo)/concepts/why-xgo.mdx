@@ -1,0 +1,55 @@
+---
+title: Why XGo Exists
+sidebarTitle: Why XGo?
+description: Learn why XGo builds on Go, how class frameworks bring domain knowledge into the language, and which tutorial to start with.
+---
+
+XGo, formerly called Go+, is a general-purpose programming language that extends Go. It makes small programs easier to read and write while keeping Go's packages and modules as the foundation for larger projects. The project's vision is to “enable everyone to become a builder of the world.”
+
+## Easy to learn, ready for large projects
+
+XGo’s designers recommend a smaller set of everyday syntax than they see in idiomatic Go or Python. For example, a call can read like an instruction, as in the first program below. The Mini Specification describes this subset as Turing-complete, meaning it can express any computable algorithm. [Read the Mini Specification](/docs/reference/mini-specification).
+
+Why use the same language in a classroom and on an engineering team? The project gives three reasons.
+
+- **Engineering.** The aim is a language a child can learn, with Go’s packages and modules to organize a large codebase.
+- **STEM education.** A student writing a sprite’s first event handler can keep using the same language in professional software development.
+- **Data science.** An analyst and an engineer can read and maintain the same calculation in XGo while reusing the Python library that supplies it.
+
+## From a first program to a shared codebase
+
+A program can start with a single line such as `println "Hello world"`. The XGo toolchain supplies the program entry point, so the first lesson can focus on what the line does. As the program grows, you can split it into functions and files, organize it as a module, and use existing Go packages. Go and XGo files in the same package can call each other's functions.
+
+In the [language tour](/docs/tutorials/language-tour#call-a-go-package), a program imports Go’s `strings` package and runs `echo strings.ToUpper("calf")`. Go’s `ToUpper` converts the word to uppercase. XGo’s `echo` prints the result, `CALF`. To look up the conversion, read [the Go documentation for ToUpper](https://pkg.go.dev/strings#ToUpper). To see why the argument to `echo` can follow its name without parentheses, read [Commands and function calls](/docs/reference/function-calls).
+
+[Run your first program](/docs/getting-started/hello-world) · [Build a multi-file project](/docs/tutorials/organize-projects) · [Mix Go and XGo files](/docs/interoperability/go)
+
+## Keep one language across domains
+
+XGo calls this design principle **Specific Domain Friendliness (SDF)**. The language stays the same across domains, and each domain can express its concepts through a **class framework**. The framework supplies conventions, vocabulary, and common structure for a kind of application. Its **classfiles** are XGo source files that the toolchain interprets using those conventions.
+
+- **Game development.** In SPX, `Calf.spx` holds the behavior of a sprite. The `onStart` event runs the code that displays `Hello XGo` in its speech bubble. [Try the SPX example](/docs/spx#run-hello-and-edit-its-script).
+- **Web development.** In YAP, the filename `get.yap` maps to the `GET /` route. The file describes the response, and YAP handles route registration. [Create a YAP project](/docs/yap#create-a-yap-project).
+
+Both frameworks use ordinary XGo control flow, so a developer can move between them without learning a separate domain-specific language (DSL). When a task calls for specialized notation, such as a regular expression, XGo lets you embed it in the source as a [domain text literal](/docs/reference/domain-text-literals).
+
+See [how class frameworks work](/docs/toolchain/classfiles), or read the project’s [essay on Specific Domain Friendliness](/blog/specific-domain-friendliness).
+
+## What the language aims to connect
+
+The XGo project describes its vision with the formula `XGo := C * Go * Python * JavaScript + Scratch`. It brings together the goals of reusing existing software across ecosystems and making programming approachable through experiences such as Scratch-style game development. Each interoperability workflow has its own toolchain requirements. You can import a Go package directly from XGo. The Python measurements tutorial uses LLGo, CPython, and a binding package.
+
+JavaScript and TypeScript are also part of the project's vision. For concrete examples of calling C, C++, and Python libraries, see [LLGo interoperability](/docs/llgo/language-support/interoperability).
+
+[Compare XGo and Go](/docs/concepts/xgo-and-go) · [Analyze measurements with Python](/docs/llgo/tutorials/analyze-measurements) · [Migrate an older Go+ project](/docs/getting-started/installation#upgrade-a-go-project)
+
+## Start with what you know
+
+XGo is designed for engineering, STEM education, and data science. Choose a first task based on your experience.
+
+| Your background | What to try |
+| --- | --- |
+| New to programming | [Run your first program](/docs/getting-started/hello-world), then follow the link to the next lesson to work with a variable. |
+| Already use Go | [Reuse a Go package in XGo](/docs/interoperability/go) and try a package with both source formats. |
+| Coming from Scratch | [Build a game with SPX](/docs/spx/tutorials/score-game) using sprite events and a score. |
+| Already use Python for data | [Calculate a mean with Python from XGo](/docs/llgo/tutorials/analyze-measurements) and compare the result after changing one input. |

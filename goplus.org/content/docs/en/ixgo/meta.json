@@ -1,0 +1,13 @@
+{
+  "title": "iXGo",
+  "description": "Run Go and XGo scripts interactively.",
+  "root": true,
+  "icon": "Terminal",
+  "pages": [
+    "index",
+    "getting-started",
+    "tutorials",
+    "(go-hosts)",
+    "(reference-and-development)"
+  ]
+}

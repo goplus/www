@@ -1,0 +1,33 @@
+---
+title: WebAssembly 开发
+sidebarTitle: WebAssembly
+description: 为 WASI、Node.js 或浏览器选择 LLGo 目标，并识别各自所需的构建产物。
+---
+
+用 LLGo 编译 Go 包前，先确定哪个宿主负责加载 WebAssembly。宿主决定构建目标、部署文件和运行方式。本页使用 LLGo `v1.0.10`。[安装 LLGo](/zh-CN/docs/llgo/getting-started/installation)
+
+## 选择宿主
+
+配置目标所需的工具后，在 Go 包目录运行对应的构建命令。入门教程用同一个 Go 程序演示 WASI 和 Emscripten 的配置与运行步骤。[构建并运行 WebAssembly 程序](/zh-CN/docs/llgo/tutorials/webassembly)
+
+| 运行环境 | 构建命令 | 需要保存在一起的文件 |
+| --- | --- | --- |
+| LLGo 的 Wasmer 分支，支持带线程的 WASI Preview 1 | `llgo build -target=wasi -o app.wasm .` | `app.wasm` |
+| 用 Emscripten Memory32 模块接入 Node.js 或浏览器 | `llgo build -target=emscripten -o app.mjs .` | `app.mjs`、`app.wasm` 和生成的配套文件 |
+| 支持 Memory64 的 JavaScript 宿主 | `llgo build -target=emscripten-memory64 -o app.mjs .` | Memory64 版 `app.mjs`、与之匹配的 `app.wasm` 和生成的配套文件 |
+| 使用 Go 的 `Go` 加载器接口接入浏览器 | `GOOS=js GOARCH=wasm llgo build -o app.wasm .` | `app.wasm`、LLGo 生成的对应 `wasm_exec.js` 加载器和配套文件 |
+
+用 `llgo run -target=wasi -emulator .` 或 `llgo run -target=emscripten -emulator .` 构建并调用目标的默认运行器。Emscripten 的默认运行器使用 Node.js。要验证浏览器构建，请按教程启动本地服务，在 Chrome 或 Chromium 中打开示例 HTML 页面。宿主导入项、`syscall/js` 回调、文件系统和线程限制见目标参考。[WebAssembly 目标配置](/zh-CN/docs/llgo/reference-and-internals/reference/webassembly)
+
+## 核对部署环境
+
+| 路径 | LLGo v1.0.10 的验证范围 |
+| --- | --- |
+| 支持线程的 WASI | 上游持续集成用 LLGo 的 Wasmer 分支构建并运行 WASI 目标和 `GOOS=wasip1 GOARCH=wasm` 路径，并检查线程创建和文件操作。 |
+| Emscripten Memory32 | 上游持续集成运行 JavaScript 模块并检查 Worker 和文件系统。教程的问候程序也在 macOS amd64 的 Node.js 和 Chrome 中验证过。 |
+| Emscripten Memory64 | 上游持续集成用 `-target=emscripten-memory64` 构建产物，用对应的 Node.js 运行器执行，并检查浏览器 Worker。 |
+| Go 兼容的 JavaScript 加载器 | 上游测试验证匹配的加载器随 Wasm 模块生成，并用 Node.js 检查 Go 兼容的宿主路径。 |
+
+测试应用时，使用计划部署的目标和宿主。分发由 JavaScript 宿主加载的构建产物时，请将生成的配套文件放在一起。
+
+需要在浏览器中设置断点或调试 WASI 模块时，请按对应宿主的步骤操作。[启动调试会话](/zh-CN/docs/llgo/build-test-debug/debugging/debug-sessions)

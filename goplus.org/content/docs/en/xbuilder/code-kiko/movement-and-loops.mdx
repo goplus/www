@@ -1,0 +1,56 @@
+---
+title: Move Kiko and repeat a route
+description: Run CodeKiko chapters 1 through 4 and use turns, targets, loops, and variables to collect radishes.
+---
+
+Run the lessons in order, starting with Kiko's first straight walk. Open each linked starter project in XBuilder. Use its included map and sprites to check the result. [Open and edit a CodeKiko project](/docs/xbuilder/code-kiko)
+
+## 1. Move and turn
+
+| Project | What to try and observe |
+| --- | --- |
+| [1. First movement](https://x.qiniu.com/editor/curator/Coding-Course-1/sprites/Kiko/code) | Run `step 160` and watch Kiko move forward. |
+| [2. Change the distance](https://x.qiniu.com/editor/curator/Coding-Course-2/sprites/Kiko/code) | Change `step 160` to `step 200`. Compare where the two runs end relative to the radish. |
+| [3. Turn then move](https://x.qiniu.com/editor/curator/Coding-Course-3/sprites/Kiko/code) | Keep `turn Right` and change `step 120` to `step 160` to reach the radish along the new heading. |
+| [4. Go around the woods](https://x.qiniu.com/editor/curator/Coding-Course-4/sprites/Kiko/code) | After `turn Right` and `step 190`, add `turn Left` and `step 160`. Check the two segments clear the woods. |
+| [5. Obstacle practice](https://x.qiniu.com/editor/curator/Coding-Course-5/sprites/Kiko/code) | Plan the clear segments first. Use `turn` and `step` to reach the target. |
+| [6. Turn diagonally](https://x.qiniu.com/editor/curator/Coding-Course-6/sprites/Kiko/code) | Change `turn -30` to `turn -45` and keep `step 300`. Compare the endpoints. |
+| [7. Three-segment route](https://x.qiniu.com/editor/curator/Coding-Course-7/sprites/Kiko/code) | Alternate a turn with a move. Use right, left, and left turns with distances 180, 200, and 180. Check that Kiko follows the bent route to the radish. |
+
+`turn` changes the current heading relative to where the sprite is facing. The map and its starting heading determine where each segment goes.
+
+## 2. Move relative to objects
+
+| Project | What to try and observe |
+| --- | --- |
+| [8. Face a target](https://x.qiniu.com/editor/curator/Coding-Course-8/sprites/Kiko/code) | Run `turnTo Radish` and then `step 200`. The named radish sets the direction. |
+| [9. Target practice](https://x.qiniu.com/editor/curator/Coding-Course-9/sprites/Kiko/code) | Keep `turnTo Radish` and adjust `step 90` to reach the target. |
+| [10. Move to a target](https://x.qiniu.com/editor/curator/Coding-Course-10/sprites/Kiko/code) | Add `turnTo Radish` before `stepTo Radish` to set Kiko's heading as well as move to the target. |
+| [11. Visit three targets](https://x.qiniu.com/editor/curator/Coding-Course-11/sprites/Kiko/code) | Repeat the turn and move pair for `Radish`, `Radish2`, and `Radish3` in that order. |
+| [12. Steer a boat from Kiko's script](https://x.qiniu.com/editor/curator/Coding-Course-12/sprites/Kiko/code) | Turn `Boat` twice using `Boat.turn Right`. Use `Boat.step 120` to line it up before `stepTo Radish`. Watch the boat move before Kiko crosses. |
+| [13. Object interaction practice](https://x.qiniu.com/editor/curator/Coding-Course-13/sprites/Kiko/code) | Decide which sprite each action should move. Check that each object reaches its intended place before Kiko moves on. |
+
+## 3. Choose a loop
+
+| Project | What to try and observe |
+| --- | --- |
+| [15. Repeat a path segment](https://x.qiniu.com/editor/curator/Coding-Course-15/sprites/Kiko/code) | Run the starter's `repeat 5` loop and count five advances. The course text uses `step 100` in place of the starter's `step 50`. Try both to compare the segment lengths. |
+| [14. Fixed-count practice](https://x.qiniu.com/editor/curator/Coding-Course-14/sprites/Kiko/code) | Place the repeated actions in a `repeat` body and check that it runs the requested number of times. |
+| [16. Nested loop practice](https://x.qiniu.com/editor/curator/Coding-Course-16/sprites/Kiko/code) | Repeat a pattern that itself contains a repeated sequence. Count one inner sequence per outer iteration. |
+| [28. Stop at a coordinate](https://x.qiniu.com/editor/curator/Coding-Course-28/sprites/Kiko/code) | Keep `step 10` in the loop. Compare the starter's `xpos >= Radish.xpos` condition with the course's fixed threshold `xpos > 80`. Check that Kiko stops once the condition becomes true. |
+| [29. Wait for maturity](https://x.qiniu.com/editor/curator/Coding-Course-29/sprites/Kiko/code) | Add `turnTo Radish` and `stepTo Radish` after the starter's `waitUntil Radish.IsMature`. Watch for movement after the radish matures. |
+
+The `repeat` example from project 15 turns 60 degrees before each of five steps. For a closed regular five-sided route, use a turn magnitude of `360 / 5`, or 72 degrees.
+
+## 4. Store and update a number
+
+| Project | What to try and observe |
+| --- | --- |
+| [19. Store a distance](https://x.qiniu.com/editor/curator/Coding-Course-19/sprites/Kiko/code) | Change `var x float64 = 100` to `var x float64 = 160` and leave `step x` alone. Check the difference in travel distance. |
+| [20. Store the loop count](https://x.qiniu.com/editor/curator/Coding-Course-20/sprites/Kiko/code) | Use `var n int = 3` with `repeat n` and a body callback. Change `n` and count the resulting segments. |
+| [21. Read a distance in the body](https://x.qiniu.com/editor/curator/Coding-Course-21/sprites/Kiko/code) | Set `var stepN float64 = 100` before the loop. Turn left and run `step stepN` inside it. All three forward moves use the same distance. |
+| [22. Variable in a loop practice](https://x.qiniu.com/editor/curator/Coding-Course-22/sprites/Kiko/code) | Use a variable in the body and change its initial value. Confirm which parts of the route change. |
+| [25. Change the distance each time](https://x.qiniu.com/editor/curator/Coding-Course-25/sprites/Kiko/code) | Start at `x = 145` and use `step x` then `step -x` for an outward and return movement. Change the starter's `x = x + 20` to the course's `x = x + 70`. Check the three outward distances are 145, 215, and 285. |
+| [23. Variable practice](https://x.qiniu.com/editor/curator/Coding-Course-23/sprites/Kiko/code), [24. Further variable practice](https://x.qiniu.com/editor/curator/Coding-Course-24/sprites/Kiko/code) | Set up the variables for the new route. Predict which values get read or changed on each repeat, then compare with the preview. |
+
+Continue with [practice set 1](/docs/xbuilder/code-kiko/practice#practice-set-1-routes-and-loops).

@@ -1,0 +1,68 @@
+---
+title: C 和 C++ 支持
+sidebarTitle: C/C++ 支持
+description: 使用现有绑定、链接自己的 C 或 C++ 代码，或把 LLGo 库导出给 C 程序。
+---
+
+LLGo 使用 C 应用二进制接口（ABI），也就是目标平台传递值和调用原生函数时遵循的规则。根据调用方向选择下表中的任务。这些路径使用 LLGo `v1.0.10` 和原生工具链。[安装 LLGo](/zh-CN/docs/llgo/getting-started/installation)
+
+| 我想做什么 | 从哪里开始 | 预期结果 |
+| --- | --- | --- |
+| 构建已经使用 `import "C"` 的 Go 包 | [运行 cgo 包](#运行-cgo-包) | 在本机分别用 Go 和 LLGo 运行同一份源码。 |
+| 调用已有的 C 库 | [使用 LLGo 绑定](/zh-CN/docs/llgo/tutorials/bindings) | 通过 `github.com/goplus/lib/c/math` 调用 C 的 `sqrt`。 |
+| 为某个库查找绑定 | [浏览 LLAR Hub](/zh-CN/docs/llgo/bindings-and-examples/ecosystem/llarhub) | 选定版本并确认原生依赖。 |
+| 绑定自己编写的 C 或 C++ 函数 | [链接本地 C 函数](/zh-CN/docs/llgo/tutorials/native-library) | 编译包装函数并从 Go 调用它。C 和 C++ 版本均输出 `42`。 |
+| 从库的头文件生成声明 | [使用 llcppg 生成绑定](/zh-CN/docs/llgo/bindings-and-examples/ecosystem/llcppg) | 从 C 头文件生成 Go 包，再和原生实现一起编译。 |
+| 从 C 调用 Go 函数 | [把 LLGo 库导出给 C](/zh-CN/docs/llgo/tutorials/export-c-library) | 在 macOS 上构建共享库和 C 头文件，再编译 C 调用程序。 |
+
+## 运行 cgo 包
+
+如果现有 Go 包已经使用 cgo，可以先用 LLGo 在本机编译运行，再判断是否需要另写绑定。下面的程序调用 C 标准库的 `div` 函数，从返回的结构体中读取商和余数。
+
+确认 `PATH` 中有本机的 C 编译器，在空目录中执行以下命令。第一条应输出 `1`，表示 cgo 已启用。
+
+```sh
+go env CGO_ENABLED
+go mod init example.com/cgo-div
+```
+
+将程序保存为 `main.go`。`import "C"` 正上方的注释是 cgo 的前导代码。在其中引入 `stdlib.h` 后，Go 代码就可以通过 `C.div` 调用头文件中声明的函数。
+
+```go title="main.go" verify="go run . && llgo run ."
+package main
+
+// #include <stdlib.h>
+import "C"
+
+import "fmt"
+
+func main() {
+	result := C.div(17, 5)
+	fmt.Printf("quotient %d, remainder %d\n", result.quot, result.rem)
+}
+```
+
+分别用两个编译器运行程序。
+
+```sh
+go run .
+llgo run .
+```
+
+两条命令均输出以下一行。
+
+```text
+quotient 3, remainder 2
+```
+
+如果包调用其他库，需为目标平台安装该库的头文件和链接时所需的库文件。LLGo v1.0.10 在原生操作系统上构建时可以使用 Go 的 cgo 前端。面向 Emscripten 或 WASI 时，可用 `LLGoFiles` 编译 C 源码，用 `go:linkname` 绑定符号。[链接本地 C 函数](/zh-CN/docs/llgo/tutorials/native-library)
+
+## 选择工具链绑定
+
+用 `github.com/llarhub/clang-c` 通过 libclang 解析 C 或 C++ 源码并查看语法树。用 `github.com/llarhub/llvm-c` 构造或查看 LLVM 模块和中间表示（IR）。这两个绑定都通过 `llvm-config` 查询原生库目录。如果要直接调用 Python/C API，可使用 `github.com/llarhub/py` 和与它匹配的 CPython 库。[LLAR Hub 版本与链接参数](/zh-CN/docs/llgo/bindings-and-examples/ecosystem/llarhub)
+
+## 检查调用边界
+
+Go 模块提供绑定声明，原生工具链提供编译器和链接器，库或包装代码提供绑定调用的符号。根据绑定中的链接指令确认需要哪些库，并让库的架构与 LLGo 目标一致。[检查原生依赖](/zh-CN/docs/llgo/tutorials/bindings#检查原生依赖)
+
+编写小型 C++ 适配层时，可导出 `extern "C"` 入口，把 C++ 类型留在适配层内部。如果接口传递结构体或回调，要匹配原生布局和调用约定。确认指针指向的数据由哪一端管理，以及它在何时失效。[C 类型映射](/zh-CN/docs/llgo/reference-and-internals/reference/c-types) · [调用约定和宿主布局](/zh-CN/docs/llgo/reference-and-internals/reference/calling-conventions) · [链接名称参考](/zh-CN/docs/llgo/reference-and-internals/reference/linknames)

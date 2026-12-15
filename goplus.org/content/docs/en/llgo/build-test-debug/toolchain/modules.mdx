@@ -1,0 +1,87 @@
+---
+title: Manage modules with LLGo
+description: Share a Go module between compilers, check which files LLGo selects, and try a source change with a build overlay.
+---
+
+A Go module can provide different implementations for LLGo and the standard Go compiler. Use a build constraint to select each implementation and `llgo list` to check which files the package loader picked. The example uses a POSIX shell and the native toolchain from [your first LLGo program](/docs/llgo/getting-started/first-program).
+
+## Select files with the llgo build tag
+
+Create a module and save both files below in its root directory.
+
+```sh
+mkdir selector
+cd selector
+llgo mod init example.com/selector
+```
+
+```go title="standard.go" verify="go run ."
+//go:build !llgo
+
+package main
+
+import "fmt"
+
+func main() { fmt.Println("standard Go") }
+```
+
+```go title="native.go" verify="llgo run ."
+//go:build llgo
+
+package main
+
+import "fmt"
+
+func main() { fmt.Println("LLGo") }
+```
+
+List the files each compiler will use for this package.
+
+```sh
+go list -f '{{.GoFiles}}' .
+llgo list -f '{{.GoFiles}}' .
+```
+
+```text
+[standard.go]
+[native.go]
+```
+
+LLGo supplies the `llgo` build tag. If you pass `-tags` to `llgo list`, the driver combines your tags with its defaults. For a named `-target`, it also applies the profile's operating system, architecture, and build tags.
+
+## Maintain shared dependencies
+
+Use `llgo mod tidy` to update the module's requirements and `llgo mod vendor` to copy its dependencies into `vendor/`. LLGo delegates both commands to the Go toolchain. Both consider imports in files guarded by `//go:build llgo`, so a dependency used only by `native.go` can still be retained and vendored. Keep the directory containing the Go executable on `PATH` as an absolute path.
+
+Native build commands accept `-mod` to select the module resolution mode and `-modfile` to read an alternate module file.
+
+## Try a source change with an overlay
+
+An overlay lets you build a modified file while keeping the original on disk. From `selector/`, make a preview copy with a different message.
+
+```sh
+sed 's/"LLGo"/"preview"/' native.go > preview.txt
+```
+
+Save the mapping as `overlay.json` in the same directory.
+
+```json title="overlay.json"
+{
+  "Replace": { "native.go": "preview.txt" }
+}
+```
+
+Run the package once with the overlay and once with its original source.
+
+```sh
+cd ..
+llgo run -C selector -overlay=overlay.json .
+llgo run -C selector .
+```
+
+```text
+preview
+LLGo
+```
+
+Place `-C` immediately after the subcommand. LLGo resolves the overlay file and both paths in the mapping relative to the selected working directory. A new `.go` key adds a source file to the build, and an empty value removes one. LLGo v1.0.10 accepts only Go source paths as keys. Native headers, embedded assets, and files opened by the running program come from the filesystem.

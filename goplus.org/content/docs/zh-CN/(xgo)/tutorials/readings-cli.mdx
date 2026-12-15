@@ -1,0 +1,92 @@
+---
+title: 编写汇总本地数据文件的命令行工具
+sidebarTitle: "综合练习：编写文件汇总工具"
+description: 综合运用基础课知识，读取文件、校验数据并生成可执行程序。
+---
+
+做一个能统计整数个数和总和的小工具。使用者只需传入文件路径。这里会用到[函数](/zh-CN/docs/tutorials/functions)、[循环](/zh-CN/docs/tutorials/control-flow)、[集合](/zh-CN/docs/tutorials/process-collections)和[错误处理](/zh-CN/docs/tutorials/error-handling)。
+
+## 准备输入
+
+安装 XGo 和 Go 后，新建一个空模块。
+
+```sh
+mkdir readings
+cd readings
+xgo mod init example.com/readings
+```
+
+把下列数据保存为 `readings.txt`。每个以空白分隔的整数是一项测量值。
+
+```text title="readings.txt"
+12 15
+9
+```
+
+## 读取并校验文件
+
+将 `main.xgo` 与输入文件放在同一目录。函数返回三个值，调用方可以区分空文件和无效数据。转换失败时，错误信息给出该项测量值的位置，第一项编号为 1。
+
+```xgo title="main.xgo" verify="xgo run . readings.txt"
+import (
+    "fmt"
+    "math"
+    "os"
+    "strconv"
+    "strings"
+)
+
+func summarize(path string) (int, int, error) {
+    data, err := os.ReadFile(path)
+    if err != nil {
+        return 0, 0, err
+    }
+    fields := strings.Fields(string(data))
+    total := 0
+    for i, field := range fields {
+        n, err := strconv.Atoi(field)
+        if err != nil {
+            return 0, 0, fmt.Errorf("reading %d: invalid integer %q", i+1, field)
+        }
+        if (n > 0 && total > math.MaxInt-n) || (n < 0 && total < math.MinInt-n) {
+            return 0, 0, fmt.Errorf("reading %d: running sum is out of range for int", i+1)
+        }
+        total += n
+    }
+    return len(fields), total, nil
+}
+
+if len(os.Args) != 2 {
+    fmt.Fprintln(os.Stderr, "usage: readings FILE")
+    os.Exit(2)
+}
+count, total, err := summarize(os.Args[1])
+if err != nil {
+    fmt.Fprintln(os.Stderr, err)
+    os.Exit(1)
+}
+echo "count:", count, "sum:", total
+```
+
+```text
+count: 3 sum: 36
+```
+
+`math.MinInt` 和 `math.MaxInt` 分别是目标平台上 `int` 的最小值和最大值。如果加上当前测量值会使累计和超出这个范围，函数就返回错误。
+
+## 运行并检查错误
+
+在模块目录执行下面的第一条命令。往数据文件末尾另起一行写入 `21`，再运行一次，结果变成 `count: 4 sum: 57`。然后把数据文件内容改成 `12 bad 9`，程序会将 `reading 2: invalid integer "bad"` 写入标准错误并以失败状态退出。
+
+```sh
+xgo run . readings.txt
+xgo build -o readings .
+```
+
+恢复原始数据，在 macOS 或 Linux 下执行 `./readings readings.txt`。Windows 下用 `xgo build -o readings.exe .` 构建，再执行 `.\readings.exe readings.txt`。可执行文件会输出最初的个数和总和。传入空文件会得到 `count: 0 sum: 0`。
+
+在 64 位目标平台上，把数据文件内容改为 `9223372036854775807 1`，然后重新运行可执行文件。两项测量值都在 `int` 的范围内，但它们的和大于 `math.MaxInt`。程序会将 `reading 2: running sum is out of range for int` 写入标准错误，并以状态码 1 退出。
+
+## 继续练习
+
+按[多文件项目教程](/zh-CN/docs/tutorials/organize-projects)将 `summarize` 拆到第二个源文件。再按[包测试指南](/zh-CN/docs/toolchain/test-package)检查函数返回的错误，以后修改代码也能复测无效输入。

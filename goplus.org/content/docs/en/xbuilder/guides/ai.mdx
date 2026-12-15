@@ -1,0 +1,16 @@
+---
+title: Use AI in the editor and in a game
+description: Work with Copilot suggestions while editing, and identify games that call the AI service at runtime.
+---
+
+## Review a change from Copilot
+
+Open a sprite's **Code** tab and select the part of its start handler that you want explained. In Copilot, ask what should happen when the sprite starts. The editor supplies context about the active file and selection. You can also inspect the instruction directly by hovering over its name or looking it up in the API reference.
+
+When a reply includes a suggested replacement, read the removed and added lines before choosing **Apply**. An insertable code block has an **Insert** action in an editable script. If the original lines have changed since the suggestion was produced, review the current file before trying to apply a new suggestion. Run the project and check the effect on the sprite.
+
+## Give a game an AI player
+
+An AI player interacts with the game during play. In the SPX API, an `ai.Player` can receive a role through `setRole`, register game commands through `onCmd`, and send a message with `think`. An `onErr` handler lets the game display a fallback when a request fails. A game can use ordinary scripted dialogue such as `say` when the response should always be the same.
+
+In a project that uses AI interaction, XBuilder prepares the project description and connects the runner to its AI service. Running that project requires sign-in. Test the rest of the scene independently when the service or the account's quota is unavailable. The upstream guide shows the player lifecycle and a complete example. [AI interaction in XBuilder](https://github.com/goplus/builder/blob/d95a46c26870e526c51cc44b00e9463da9b259a3/docs/product/ai-interaction.md)

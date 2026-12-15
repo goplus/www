@@ -1,0 +1,75 @@
+---
+title: 如何在 XGo 中调用 Python 库分析一组测量数据
+description: 将 XGo 程序生成 Go 源码，再用 LLGo 调用 Python 的 statistics 模块计算平均值。
+---
+
+从五个测量值出发，在 XGo 程序中用 Python 标准库的 `statistics.mean` 函数计算算术平均值。先用 XGo 生成 Go 包，再用 LLGo 编译程序，并通过嵌入的 CPython 解释器运行它。
+
+## 准备模块
+
+请在 Unix shell 中完成练习。需要[安装 XGo](/zh-CN/docs/getting-started/installation) 和 [LLGo v1.0.10](/zh-CN/docs/llgo/getting-started/installation)，并准备 CPython 3.12 或更新版本、对应的开发库和 `pkg-config`。
+
+检查 Python 解释器和开发库的主版本和次版本是否一致。如果 `pkg-config` 找不到 `python3-embed`，按[从 Go 调用 Python](/zh-CN/docs/llgo/tutorials/python#调用-python-标准库)中的步骤配置环境。
+
+```sh
+xgo version
+llgo version
+python3 --version
+pkg-config --modversion python3-embed
+pkg-config --libs python3-embed
+mkdir measurements
+cd measurements
+```
+
+创建 `go.mod`，沿用 XGo 上游统计示例的依赖版本。`go` 指令后的注释为该 XGo 模块选择 LLGo 支持。
+
+```text title="go.mod"
+module example.com/measurements
+
+go 1.18 // llgo 1.0
+
+require github.com/goplus/lib v0.2.0
+```
+
+```sh
+go mod download github.com/goplus/lib
+```
+
+## 计算平均值
+
+创建 `measurements.xgo`。XGo 将 `py`、`py/statistics` 和 `c` 解析为 `github.com/goplus/lib` 下的绑定包。
+
+```xgo title="measurements.xgo" verify="xgo go . && llgo run ."
+import (
+    "c"
+    "py"
+    "py/statistics"
+)
+
+list := py.list(1.0, 2.0, 3.0, 4.0, 4.0)
+mean := statistics.mean(list)
+c.printf c"mean(1, 2, 3, 4, 4) = %f\n", mean.float64
+```
+
+```text
+mean(1, 2, 3, 4, 4) = 2.800000
+```
+
+生成 Go 包，再编译并运行。生成步骤会创建 `xgo_autogen.go`。
+
+```sh
+xgo go .
+llgo run .
+```
+
+`py.list` 创建 Python 列表。`statistics.mean` 通过嵌入的解释器调用 Python 标准库函数，因此这个例子只需要 CPython 和 Go 绑定。`mean.float64` 把结果转换成适合传给 `c.printf` 的值。五个测量值的和是 `14`，除以 `5` 得到 `2.8`。固定版本的绑定在编译时可能打印 `//llgo:type C` 的弃用提示。
+
+## 修改输入并核对结果
+
+把最后一个测量值从 `4.0` 改成 `5.0`，同时把输出标签从 `mean(1, 2, 3, 4, 4)` 改成 `mean(1, 2, 3, 4, 5)`。重新生成 Go 包并运行。此时总和是 `15`，平均值是 `3`。
+
+```text
+mean(1, 2, 3, 4, 5) = 3.000000
+```
+
+若要使用第三方 Python 包，或排查 Python 链接、导入错误，可以继续阅读[从 Go 调用 Python](/zh-CN/docs/llgo/tutorials/python)。XGo 生成和 LLGo 编译的步骤也适用于这些 [C、C++ 和 Python 示例](/zh-CN/docs/llgo/bindings-and-examples/examples)。

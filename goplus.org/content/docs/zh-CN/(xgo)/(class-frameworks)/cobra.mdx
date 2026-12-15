@@ -1,0 +1,72 @@
+---
+title: 用 Cobra xcmd 编写命令行工具
+sidebarTitle: Cobra xcmd
+description: 用 Cobra xcmd 类文件定义 version 子命令和布尔选项。
+---
+
+创建一个带 `version` 子命令的命令行程序。Cobra xcmd 会为每个 `_cmd.gox` 类文件注册一个命令。
+
+## 创建命令
+
+安装 XGo，然后在空目录中运行以下命令。
+
+```sh
+xgo mod init hellocli
+go get github.com/goplus/cobra@v1.10.8
+```
+
+在 `go.mod` 中，把 Cobra 依赖的注释设为 `//xgo:class`，让 XGo 加载其类框架。
+
+将以下内容保存为 `version_cmd.gox`。`flag` 字段标签定义选项 `--verbose`，其简写是 `-v`。`short` 指令设置帮助文本。
+
+```xgo title="version_cmd.gox" verify="xgo mod tidy && xgo run . version -v"
+var Verbose bool `flag:"verbose, short: v, usage: print verbose information"`
+
+short "print the example version"
+
+run => {
+    echo "version 1.0", "verbose:", Verbose
+}
+```
+
+运行该命令。
+
+```sh
+xgo mod tidy
+xgo run . version -v
+```
+
+```text
+version 1.0 verbose: true
+```
+
+使用 `xgo run . --help` 查看已注册的命令。使用 `xgo install .` 安装该模块的可执行文件，即可在其他目录中运行 `hellocli version`。请确保 Go 安装可执行文件的目录位于 `PATH` 中。
+
+## 添加参数和子命令
+
+处理程序需要位置参数时，使用 `run args => { ... }`。要定义嵌套命令 `mod init`，在 `mod_cmd.gox` 中定义父命令，在 `mod_init_cmd.gox` 中定义子命令。
+
+Cobra xcmd 子命令和选项的变化可在 [Cobra xcmd 发布说明](/zh-CN/changelog?project=goplus/cobra)中查看。
+
+## 跟踪嵌套命令和参数透传
+
+用 XGo `c70869bd` 从新检出的框架仓库运行 `godemo`。下面三次调用分别进入三个处理函数。
+
+```sh
+git clone https://github.com/goplus/cobra.git
+cd cobra
+git checkout --detach 8eb28b24b21808ca3ceef1f9b80a7e03fd5f5647
+xgo run ./xcmd/demo/godemo mod tool list
+xgo run ./xcmd/demo/godemo backward -v
+xgo run ./xcmd/demo/godemo mod init -v example.org/sample
+```
+
+```text
+list tools ...
+args: [-v]
+call go mod init [example.org/sample]: llgo=true, verbose=true
+```
+
+前两条命令写入标准输出。`mod init` 命令把这一行写入标准错误。
+
+`mod_cmd.gox`、`mod_tool_cmd.gox` 和 `mod_tool_list_cmd.gox` 对应第一条命令的三级结构。单独运行父命令会显示帮助。`backward_cmd.gox` 使用 `flagOff`，所以处理函数收到的位置参数为 `-v`。`mod_init_cmd.gox` 会解析 `-v`，其中 `llgo` 标志默认值为 true。这个处理函数只打印参数，不会创建模块。

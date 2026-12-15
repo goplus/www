@@ -1,0 +1,54 @@
+---
+title: Calculate movement, overlap, and rotation
+description: Use spbase vectors, rectangles, and quaternions to test sprite geometry in a Go program.
+---
+
+Check a sprite's movement and two overlapping hit boxes before opening the game. In an empty directory, create a Go module and install the SPX support library.
+
+```sh
+go mod init example.com/sprite-math
+go get github.com/goplus/spbase/mathf@v0.1.1
+```
+
+Save `main.go` and run `go run .`. The first pair of vectors uses floating-point coordinates. `Mulf` scales both components by a number. `Mul` multiplies two vectors component by component.
+
+```go title="main.go" verify="go run ."
+package main
+
+import (
+	"fmt"
+
+	"github.com/goplus/spbase/mathf"
+)
+
+func main() {
+	v := mathf.NewVec2(3, 4)
+	w := mathf.NewVec2(1, 2)
+	fmt.Println(v.Add(w), v.Sub(w), v.Mulf(2), v.Dot(w), v.Length())
+	unit := v.Normalize()
+	fmt.Printf("%.1f %.1f\n", unit.X, unit.Y)
+
+	a := mathf.NewRect2(0, 0, 10, 10)
+	b := mathf.NewRect2(5, 0, 10, 10)
+	fmt.Println(a.HasPoint(mathf.NewVec2(5, 5)), a.HasPoint(mathf.NewVec2(10, 5)))
+	fmt.Println(a.Intersection(b).Area(), a.Merge(b).Area(), a.Grow(1).Area())
+
+	turn := mathf.NewQuaternion(0, 0, 1, 0)
+	facing := mathf.NewVec3(1, 0, 0)
+	turned := turn.RotateVec3(facing)
+	back := turn.Inverse().RotateVec3(turned)
+	fmt.Println(turned.X, back.X)
+}
+```
+
+```text
+(4, 6) (2, 2) (6, 8) 11 5
+0.6 0.8
+true false
+50 150 144
+-1 1
+```
+
+The two rectangles overlap across five columns and ten rows. A point on the right edge is outside the first rectangle. Growing all four edges by one produces a 12-by-12 rectangle. Use `NewRect2i` and integer vectors for integer coordinates, or convert before combining rectangles of different types.
+
+The unit quaternion `(0, 0, 1, 0)` describes a half-turn around the Z axis. Applying its inverse brings the facing vector back to its starting direction. These are geometric coordinates. To translate a sprite or mouse position into stage or camera coordinates, see [Coordinate systems](/docs/spx/coordinate-systems).

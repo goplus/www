@@ -1,0 +1,108 @@
+---
+title: Use goplus/lib
+description: Select a binding from goplus/lib, run the native and Python demos, and call Python's statistics module from Go.
+---
+
+`github.com/goplus/lib` is LLGo's library module for C, C++, and Python bindings. Use LLGo `v1.0.10` with `goplus/lib v0.7.2` for the repository demos below. The statistics example uses `v0.5.1`.
+
+| Package family | Examples | Use it for |
+| --- | --- | --- |
+| `c/` | `c/math`, `c/os`, `c/pthread`, `c/ffi` | C types, system interfaces, and native libraries |
+| `cpp/` | `cpp/inih` | C++ libraries with package-specific compiler and linker requirements |
+| `py/` | `py/std`, `py/statistics`, `py/numpy`, `py/pandas` | Python objects, standard modules, and third-party modules |
+
+For a C call such as `math.Sqrt`, import `github.com/goplus/lib/c/math` and make the corresponding native library available to the linker. For a C++ package, check the package's compiler mode, C++ standard library, and wrapper sources. Generate bindings with llcppg if the library has no existing package. [Call a native library](/docs/llgo/tutorials/bindings) · [Generate bindings with llcppg](/docs/llgo/bindings-and-examples/ecosystem/llcppg)
+
+## Run the repository demos
+
+Clone `v0.7.2` in an empty directory. On macOS or Linux, install libffi's development files and confirm that `pkg-config --libs libffi` can find the library. Configure [the BDWGC library path](/docs/llgo/getting-started/first-program) if your linker needs it.
+
+```sh
+git clone --depth 1 --branch v0.7.2 https://github.com/goplus/lib.git
+cd lib
+GOWORK=off llgo run ./x/ffi/_demo/printf
+```
+
+```text
+hello world: 100
+ret: 17
+```
+
+The demo constructs a signature for the native variadic `printf` with one fixed argument, passes the addresses of the argument storage, and prints the native return value. Use a signature that matches the types passed after C's default argument promotions.
+
+Run the other commands from the same checkout. Static and shared library files must match the target's architecture.
+
+| Run from the checkout | What it shows |
+| --- | --- |
+| `llgo run ./x/ffi/_demo/cfunc`, `llgo run ./x/ffi/_demo/closure` | Call a C function taking a struct by value, pass a function pointer, or call a Go closure from C through libffi. The equivalent programs under `c/ffi/_demo` use the lower-level binding. |
+| `llgo run ./x/ffi/_demo/gofunc` | Build a dynamic call signature with Go interface, string, and slice parameters. The last line begins with `ret: 200`. |
+| `llgo run ./cpp/std/_demo/cpphello` | Convert a Go string to `std::string`, pass its data to C, and read its byte count. `Str()` gives a view backed by the original C++ object. Use the view before destroying the object, or copy the contents with `strings.Clone`. |
+| `llgo run ./cpp/llvm/_demo/demangle _Z3foov` | Decode a mangled symbol name to `foo()`. Put the LLVM tools and native libraries required by the binding on the build search paths. |
+| `llgo run ./c/os/_demo/readdir` | List the current working directory with C's directory iteration API. |
+| `printf 'hello\n' \| llgo run ./c/sys/_demo/selectdemo` | Wait for readable standard input and report the number of bytes read. The neighboring `selectdemo2` illustrates socket readiness against a hard-coded public address. |
+| `llgo run ./c/neco/_demo/gen`, `llgo run ./c/neco/_demo/cgen` | Use neco's generator API from a Go callback or a C helper to produce integers from 0 through 9. The C helper case also exits through its native wrapper after the sequence. |
+| `llgo run ./py/_demo/hellopy`, `llgo run ./py/_demo/clpy`, `llgo run ./py/_demo/callpy` | Run a Python string, compile and evaluate Python source, or call `math.sqrt` through the Python/C API. Use the CPython setup below. |
+
+The two `cpp/inih/_demo` directories show INI parsing through a callback and through the reader wrapper. Install the native inih headers and libraries, then run the programs from their own directories so that `config.ini` is available. The `c/debug/_demo` examples report duplicate native symbols with LLGo `v1.0.10` on macOS amd64. To inspect a stack trace with this release, use the [upstream stack-trace example](/docs/llgo/bindings-and-examples/upstream-demos#find-a-source-example).
+
+The `x/io` design sketches async operations in several languages and includes an experimental Go example. LLGo `v1.0.10` rejects that example at its `AsyncCall.Await` link directive. Its code illustrates a design under development.
+
+## Call Python's statistics module
+
+Call `statistics.mean` from Go and print the mean of three values. Install LLGo, Boehm GC (BDWGC), `pkg-config`, and a CPython distribution with an embeddable library. This example imports Python's standard library, so it needs no third-party Python packages. Install NumPy, pandas, PyTorch, or other extension packages into the environment used by the linked interpreter before calling their wrappers. [Python setup and troubleshooting](/docs/llgo/tutorials/python)
+
+Open a fresh directory and create a Go module with the pinned binding.
+
+```sh
+mkdir llgo-python-mean
+cd llgo-python-mean
+go mod init example.com/llgo-python-mean
+go get github.com/goplus/lib@v0.5.1
+pkg-config --modversion python3-embed
+pkg-config --libs python3-embed
+pkg-config --libs bdw-gc
+```
+
+LLGo first checks `LLGO_LIB_PYTHON`. If the variable is empty or unset, it uses `pkg-config --libs python3-embed`. For a manual override, set `LLGO_LIB_PYTHON=/path/to/libdir/python3.12` with the directory and library name. LLGo uses that value to add `-L` and `-l` options. Use the library name without the `lib` prefix or file extension and match the library to the Python environment you intend to use.
+
+Save the following as `main.go`.
+
+```go title="main.go" verify='llgo run -ldflags="-extldflags=$(pkg-config --libs-only-L bdw-gc)" .'
+package main
+
+import (
+	"github.com/goplus/lib/py"
+	"github.com/goplus/lib/py/statistics"
+	"github.com/goplus/lib/py/std"
+)
+
+func main() {
+	values := py.List(2.0, 4.0, 6.0)
+	defer values.DecRef()
+
+	result := statistics.Mean(values)
+	if result == nil {
+		py.ErrPrint()
+		panic("statistics.mean failed")
+	}
+	defer result.DecRef()
+
+	std.Print(result)
+}
+```
+
+Run the package with the BDWGC search path reported by `pkg-config`. This lets the linker find the library when it is installed outside the default search paths.
+
+```sh
+llgo run -ldflags="-extldflags=$(pkg-config --libs-only-L bdw-gc)" .
+```
+
+```text
+4.0
+```
+
+## Manage Python references
+
+LLGo's Go collector and CPython's reference counting manage separate objects. This program holds one owned Python reference to the list and one to the successful return value. It releases them with `DecRef`. The mean call keeps the caller's ownership of the list. Internally, `py.List` gives each converted item reference to CPython's `PyList_SetItem`. For other APIs, check the ownership contract before reusing a borrowed reference beyond its owner's lifetime or handing an owned reference to a function that takes ownership.
+
+Check build tags, native dependencies, and any `_wrap` sources when porting a binding to WebAssembly or an embedded target. Keep the LLGo version, binding version, and native library version together in a reproducible build.

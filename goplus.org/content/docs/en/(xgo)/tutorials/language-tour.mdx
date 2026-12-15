@@ -1,0 +1,62 @@
+---
+title: XGo language tour
+sidebarTitle: Learning path and language tour
+description: Follow nine XGo lessons and build a command-line tool that reads and summarizes a data file.
+---
+
+In the tour below, turn a greeting into uppercase. Then follow nine lessons to build the skills for the final project, a command-line tool that totals integers from a file and reports invalid input.
+
+## Learning path
+
+| Stage | What you will do |
+| --- | --- |
+| [01 to 04 · Write your first small program](/docs/tutorials/first-program) | Turn a greeting into a function, branch and loop over inputs, and handle a failed conversion. |
+| [05 to 07 · Process and model data](/docs/tutorials/process-collections) | Filter records, calculate with exact fractions, and define a type and methods for measurements. |
+| [08 to 09 · Organize a project and run code concurrently](/docs/tutorials/organize-projects) | Build a multi-file program, then pass scores between goroutines over a channel. |
+| [Final project · Summarize a data file](/docs/tutorials/readings-cli) | Read integers from a file, add them up, and check the program with valid and invalid input. |
+
+## Print a greeting
+
+Print a greeting, then use the Go standard library to change what appears on screen. With the [XGo CLI installed](/docs/getting-started/installation), create a directory for the two files in this tour.
+
+```sh
+mkdir tour
+cd tour
+xgo mod init example.org/tour
+```
+
+Save the following line in `hello.xgo` and run `xgo run hello.xgo`.
+
+```xgo title="hello.xgo"
+echo "Hello, Calf"
+```
+
+```text
+Hello, Calf
+```
+
+## Call a Go package
+
+Save this second program in `tour.xgo` and run `xgo run tour.xgo`. The outer call uses XGo command syntax. Its argument is the result of calling the Go function `strings.ToUpper`.
+
+```xgo title="tour.xgo"
+import "strings"
+
+echo strings.ToUpper("calf")
+```
+
+```text
+CALF
+```
+
+## Give the greeting to a sprite
+
+In the SPX Hello game, the same idea takes a different form. The `onStart` handler in `Calf.spx` calls `say "Hello XGo"` when the sprite starts. The game displays the words beside the sprite. Open the Hello project, change the words, and rerun it using the [SPX first game instructions](/docs/spx).
+
+## Where to go next
+
+For the first lesson, use a variable and a string to greet someone by name. [Start lesson 01](/docs/tutorials/first-program).
+
+To practice one language feature on its own, run a short program and check its output. [XGo by Example](/docs/tutorials/by-example).
+
+After the final project, choose an application area to explore. [Engineering](/docs/applications/engineering) · [STEM education](/docs/applications/stem-education) · [Data science](/docs/applications/data-science).

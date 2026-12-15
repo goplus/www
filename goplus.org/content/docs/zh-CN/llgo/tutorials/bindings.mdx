@@ -1,0 +1,66 @@
+---
+title: 使用 LLGo 绑定
+description: 通过现有绑定在 Go 中调用 C 库，并检查其原生依赖。
+---
+
+在 Go 模块中调用 C 数学库的 `sqrt` 函数，打印 2 的平方根。你会导入一个绑定包，也就是声明 LLGo 如何调用原生库函数的 Go 包。请使用 LLGo `v1.0.10` 和可用的本机工具链。 [安装 LLGo](/zh-CN/docs/llgo/getting-started/installation)
+
+## 调用 C 数学库
+
+新建一个空目录，将以下内容保存为 `go.mod`，固定本例使用的绑定版本。
+
+```text title="go.mod"
+module example.com/native-math
+
+go 1.20
+
+require github.com/goplus/lib v0.5.1
+```
+
+将程序保存为 `main.go`。
+
+```go title="main.go" verify="go mod tidy && llgo run ."
+package main
+
+import "github.com/goplus/lib/c/math"
+
+func main() {
+	println("sqrt(2) =", math.Sqrt(2))
+}
+```
+
+下载声明的依赖并运行程序。
+
+```sh
+go mod tidy
+llgo run .
+```
+
+```text
+sqrt(2) = 1.41421
+```
+
+这个 Go 包提供 `math.Sqrt`。LLGo 会将调用解析到 C 符号 `sqrt`，并将本机实现链接进来。要保留可执行文件，运行 `llgo build -o native-math .`，再用 `./native-math` 启动它。
+
+## 查找其他库的绑定
+
+LLAR Hub 指南列出了 `clang-c`、`llvm-c` 和 `py` 的原生链接参数，并给出从 Go 调用 libclang 的完整示例。[查找和使用 LLAR Hub 绑定](/zh-CN/docs/llgo/bindings-and-examples/ecosystem/llarhub)
+
+Go 模块提供绑定声明。本机头文件描述 C 或 C++ API，编译包含这些头文件的本机代码时需要它们。链接器从已编译的库中解析符号。如果绑定使用 `pkg-config`，它会读取已安装库的元数据，取得编译器和链接器选项。
+
+## 检查原生依赖
+
+libffi 的模块名是 `libffi`。安装开发文件后，用以下命令检查版本、编译参数和链接参数。最后一条命令显示原生库需要匹配的目标平台。
+
+```sh
+pkg-config --modversion libffi
+pkg-config --cflags libffi
+pkg-config --libs libffi
+llgo env GOOS GOARCH
+```
+
+如果 `pkg-config` 找不到该包，请检查已安装的开发包是否包含相应的元数据，以及 `pkg-config` 是否能找到元数据文件。使用 `llgo build -x .` 查看构建命令。如果仍有符号无法解析，请核对所选原生库的版本和架构是否符合绑定要求和 LLGo 构建目标。
+
+需要编写小型适配器，或调用绑定包还未公开的函数时，可以将自己的 C 或 C++ 源文件加入 Go 包。 [链接本地 C 函数](/zh-CN/docs/llgo/tutorials/native-library)
+
+要通过 `github.com/goplus/lib/py` 导入 Python 模块，可以按 Python 教程操作。 [从 Go 调用 Python](/zh-CN/docs/llgo/tutorials/python)

@@ -1,0 +1,62 @@
+---
+title: Generate and compile a Go program
+description: Use the code generator used by XGo to emit a main function and a closure, then compile the generated package.
+---
+
+Generate a Go source file, inspect it, and run it as a separate program. Both the documented XGo revision and LLGo v1.0.10 depend on gogen v1.26.7. Start in an empty directory with Go installed.
+
+## Inspect the upstream tutorial
+
+```sh
+go mod init example.com/generate
+go get github.com/goplus/gogen@v1.26.7
+mkdir output
+go run github.com/goplus/gogen/tutorial/01-Basic > output/main.go
+```
+
+Open `output/main.go`. It declares two variables `x` and `y` that the generated program never reads. Running `go run ./output` at this point reports `declared and not used` for both. The generator successfully emitted source. The Go compiler checks the complete program when you compile it.
+
+## Generate a runnable variant
+
+Save `generator.go` beside `go.mod`. `DefineVarStart` begins a short declaration, and `EndInit(2)` consumes two initial values. The closure takes one string parameter. After ending its body, the generator calls that closure with `"Hello"`.
+
+```go title="generator.go" verify="go run generator.go > output/main.go && go run ./output"
+package main
+
+import (
+	"go/token"
+	"go/types"
+	"log"
+	"os"
+
+	"github.com/goplus/gogen"
+)
+
+func main() {
+	pkg := gogen.NewPackage("", "main", nil)
+	printer := pkg.Import("fmt").Ref("Println")
+	arg := pkg.NewParam(token.NoPos, "word", types.Typ[types.String], false)
+	body := pkg.NewFunc(nil, "main", nil, nil, false).BodyStart(pkg)
+	body.DefineVarStart(token.NoPos, "word", "count").Val("Hi").Val(3).EndInit(2)
+	body.Val(printer).VarVal("word").VarVal("count").Call(2).EndStmt()
+	body.NewClosure(types.NewTuple(arg), nil, false).BodyStart(pkg).
+		Val(printer).Val(arg).Call(1).EndStmt().End().
+		Val("Hello").Call(1).EndStmt()
+	body.End()
+	if err := pkg.WriteTo(os.Stdout); err != nil {
+		log.Fatal(err)
+	}
+}
+```
+
+Emit the corrected file into the same output directory and run it.
+
+```sh
+go run generator.go > output/main.go
+go run ./output
+```
+
+```text
+Hi 3
+Hello
+```

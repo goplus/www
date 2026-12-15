@@ -1,0 +1,115 @@
+---
+title: 调试 XGo 程序并分析性能
+description: 从 panic 堆栈定位 XGo 源码，用 Delve 在生成的程序上设断点，并采集 CPU 性能数据。
+---
+
+构建一个 Go 与 XGo 混合程序，定位一次故意触发的 panic，再用 CPU 性能剖析找出基准测试的耗时位置。示例使用默认的 Go 编译后端。
+
+## 对照启用构建标签前后的程序
+
+在空目录中创建模块，并建立一个独立的 Go 包来放置使用构建标签的文件。
+
+```sh
+xgo mod init example.com/diagnostics
+mkdir settings
+```
+
+```go title="settings/mode_default.go" verify="xgo build -o demo ."
+//go:build !debug
+
+package settings
+
+func Mode() string {
+    return "default"
+}
+```
+
+```go title="settings/mode_debug.go" verify="xgo build -tags debug -o demo ."
+//go:build debug
+
+package settings
+
+func Mode() string {
+    return "debug"
+}
+```
+
+```xgo title="main.xgo" verify="xgo build -o demo ."
+package main
+
+import "example.com/diagnostics/settings"
+
+func fail() {
+    panic("debug example")
+}
+
+func main() {
+    echo settings.Mode()
+    fail()
+}
+```
+
+逐条执行以下命令。两次运行都会以故意触发的 panic 结束。
+
+```sh
+xgo build -o demo .
+./demo
+xgo build -tags debug -o demo .
+./demo
+```
+
+第一次运行打印 `default`，第二次打印 `debug`。构建标签 `debug` 用来选择导入的 Go 包中的实现。在本页使用的 XGo 修订中，如果把两个定义移到 `main.xgo` 所在目录，生成 Go 代码时会报告重复声明。将这两个实现保留在独立的 Go 包内。
+
+## 定位 XGo 源码行并设置断点
+
+panic 堆栈包含 `main.xgo:6` 的 `main.fail` 和 `main.xgo:11` 的 `main.main`。打开构建生成的 `xgo_autogen.go`，其中的 `//line main.xgo:6:1` 指令会将生成的 panic 语句映射到对应的 XGo 源码。
+
+[安装 Delve](https://github.com/go-delve/delve/tree/v1.27.2/Documentation/installation) 后，在禁用优化和内联的情况下构建可执行文件，再用调试器打开它。
+
+```sh
+xgo build -tags debug -gcflags='all=-N -l' -o demo .
+dlv exec ./demo
+```
+
+在 Delve 提示符处逐条执行以下命令。
+
+```text
+break main.fail
+continue
+stack
+quit
+```
+
+Delve 在 `main.fail` 的入口 `main.xgo:5` 停下。堆栈还会列出 `main.xgo:11` 的 `main.main`，这就是触发断点的调用位置。
+
+## 用 CPU 性能剖析定位耗时行
+
+在同一目录中创建 `workload_test.xgo`。该基准测试反复对 32 KiB 数据计算哈希。
+
+```xgo title="workload_test.xgo" verify="xgo test -run '^$' -bench '^BenchmarkDigest$' -benchtime=2s -cpuprofile cpu.pprof ."
+package main
+
+import (
+    "crypto/sha256"
+    "testing"
+)
+
+var digest [32]byte
+
+func BenchmarkDigest(b *testing.B) {
+    data := make([]byte, 32*1024)
+    for i := 0; i < b.N; i++ {
+        digest = sha256.Sum256(data)
+    }
+}
+```
+
+```sh
+xgo test -run '^$' -bench '^BenchmarkDigest$' -benchtime=2s -cpuprofile cpu.pprof .
+go tool pprof -top cpu.pprof
+go tool pprof -list BenchmarkDigest cpu.pprof
+```
+
+在 `-top` 报告中，`flat` 是函数本身的 CPU 采样时间，`cum` 也包含它调用其他函数所花的时间。查看 `BenchmarkDigest` 和 `crypto/sha256.Sum256` 的累计时间。`-list` 报告打开 `workload_test.xgo`，将对应的采样归到循环中的 `sha256.Sum256(data)` 一行。采样次数和时间会因机器而异。
+
+调整工作负载后，可以重新采样来比较 CPU 耗时。要定位断言失败，可查阅[测试 Go 与 XGo 混合包](/zh-CN/docs/toolchain/test-package)。

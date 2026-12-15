@@ -1,0 +1,16 @@
+---
+title: 排查 iXGo 命令与宿主问题
+description: 根据版本、构建结果、测试参数和注册文件定位问题。
+---
+
+先保留执行命令时的目录、`go version` 和 `ixgo version` 的输出。下面的文件路径对应[读数模块](/zh-CN/docs/ixgo/tutorials/test-a-package)。
+
+| 现象 | 如何核对 |
+| --- | --- |
+| 安装成功，终端找不到 `ixgo` | 用 `go env GOBIN` 检查可执行文件目录。若为空，检查 `go env GOPATH` 返回目录下的 `bin`，将实际安装目录加入 `PATH`。 |
+| `ixgo build .` 成功，但目录中没有可执行文件 | 该命令在内存中准备解释器。用 `ixgo run .` 运行并核对输出 `6`。 |
+| 测试提示 `flag provided but not defined: -cover` 或 `-fuzz` | 此版本未实现这两个选项。以 `ixgo test ./reading` 检查解释器中的包行为。 |
+| 在模块根目录执行 `ixgo export .` 得到 `not found packages` | 导出器会跳过 `main` 包。指定包含函数的库目录 `./reading`。 |
+| 编译宿主时找不到生成的注册包 | 从模块根目录再次执行 `ixgo export -outdir bindings ./reading`。核对文件 `bindings/example.com/readings/reading/export.go` 和宿主的空白导入路径。 |
+
+如果包导入的行为仍有差异，执行 `ixgo run -x .`，在输出中查找 `example.com/readings/reading`。这能帮助区分包从本地源码加载还是由宿主注册。记录复现步骤的方法见[验证解释器改动](/zh-CN/docs/ixgo/contributing)。

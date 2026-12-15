@@ -1,0 +1,55 @@
+---
+title: XGo 的设计初衷
+sidebarTitle: 为什么设计 XGo
+description: 了解 XGo 为什么选择以 Go 为基础、类框架如何抽象领域知识，以及适合你的第一篇教程。
+---
+
+XGo 原名 Go+，是一门扩展 Go 的通用编程语言。它让小程序更易读写，也保留 Go 的包和模块，作为构建大型项目的基础。XGo 项目的愿景是“让每个人都能成为世界的创造者”。
+
+## 易于学习，也能构建大型项目
+
+按 XGo 设计者的说法，遵循推荐写法时，日常编程需要掌握的语法比 Go 或 Python 更少。例如，下文第一个程序里的函数调用读起来就像一句指令。迷你规范将这套语法描述为图灵完备，即仅用这套语法就能表达任何可计算的算法。[阅读迷你规范](/zh-CN/docs/reference/mini-specification)。
+
+为什么要让课堂里的学生和工程团队使用同一门语言？XGo 项目从三个角度回答这个问题。
+
+- **软件工程。** 目标是让孩子也能学会这门语言，同时让工程团队可以沿用 Go 的包和模块来组织大型代码库。
+- **STEM 教育。** 学生为游戏角色写下第一个事件处理函数，日后开发专业软件时仍能用上同一门语言。
+- **数据科学。** 数据分析师和工程师可以用 XGo 一起阅读和维护同一段计算逻辑，同时复用提供算法的 Python 库。
+
+## 从第一行代码到共享代码库
+
+程序可以从一行代码开始，例如 `println "Hello world"`。XGo 工具链会补上程序入口，你可以先专注于这一行代码的作用。随着项目增长，你可以拆分函数和文件，用模块管理项目，并复用已有的 Go 包。同一个包中的 Go 文件和 XGo 文件可以互相调用函数。
+
+[语言导览](/zh-CN/docs/tutorials/language-tour#调用-go-包)里的程序导入 Go 的 `strings` 包，然后执行 `echo strings.ToUpper("calf")`。Go 的 `ToUpper` 把单词转成大写，XGo 的 `echo` 把结果 `CALF` 打印出来。要了解大小写转换规则，可以查 [Go 的 ToUpper 文档](https://pkg.go.dev/strings#ToUpper)。要了解为什么 `echo` 的参数可以直接跟在函数名后面，可以查 [XGo 的命令与函数调用](/zh-CN/docs/reference/function-calls)。
+
+[运行第一个程序](/zh-CN/docs/getting-started/hello-world) · [构建多文件项目](/zh-CN/docs/tutorials/organize-projects) · [混合 Go 和 XGo 文件](/zh-CN/docs/interoperability/go)
+
+## 用同一门语言解决不同领域的问题
+
+XGo 把这一设计原则称为**特定领域友好（Specific Domain Friendliness，SDF）**。不同领域共用同一门语言，并通过**类框架**表达各自的概念。类框架为一类应用提供约定、词汇和通用结构。**类文件（classfile）**是 XGo 源文件，工具链按照框架的约定处理这些文件。
+
+- **游戏开发。** 在 SPX 中，`Calf.spx` 描述一个角色的行为。`onStart` 事件触发后，角色会在对白气泡中显示 `Hello XGo`。[试一试 SPX 示例](/zh-CN/docs/spx)。
+- **Web 开发。** 在 YAP 中，文件名 `get.yap` 对应 `GET /` 路由。文件描述响应内容，YAP 负责注册路由。[创建一个 YAP 项目](/zh-CN/docs/yap)。
+
+这两个框架都沿用 XGo 的控制流语法，开发者从游戏转向 Web 时无须另学一门领域专用语言（DSL）。遇到正则表达式等专用记法时，可以用[领域文本字面量](/zh-CN/docs/reference/domain-text-literals)直接将它嵌入 XGo 源码。
+
+可以继续了解[类框架的工作方式](/zh-CN/docs/toolchain/classfiles)，或阅读项目关于[特定领域友好的设计文章](/zh-CN/blog/specific-domain-friendliness)。
+
+## XGo 希望连接哪些生态
+
+XGo 项目用公式 `XGo := C * Go * Python * JavaScript + Scratch` 描述愿景。它既希望让开发者复用不同生态的软件，也希望通过 Scratch 风格的游戏开发等方式降低编程入门门槛。各类互操作有各自的工具链要求。XGo 可以直接导入 Go 包。使用 Python 分析测量数据的教程则需要 LLGo、CPython 和绑定包。
+
+JavaScript 和 TypeScript 也在项目的互操作愿景之内。调用 C、C++ 和 Python 库的具体示例见 [LLGo 互操作指南](/zh-CN/docs/llgo/language-support/interoperability)。
+
+[比较 XGo 与 Go](/zh-CN/docs/concepts/xgo-and-go) · [用 Python 分析测量数据](/zh-CN/docs/llgo/tutorials/analyze-measurements) · [迁移旧版 Go+ 项目](/zh-CN/docs/getting-started/installation#升级-go-项目)
+
+## 从你熟悉的地方开始
+
+XGo 面向软件工程、STEM 教育和数据科学。你可以根据已有经验选择第一个任务。
+
+| 你的背景 | 可以尝试的任务 |
+| --- | --- |
+| 刚开始学编程 | [运行第一个程序](/zh-CN/docs/getting-started/hello-world)，再跟着下一课学习使用变量。 |
+| 已经在用 Go | [在 XGo 中复用 Go 包](/zh-CN/docs/interoperability/go)，试着在同一个包中使用两种源文件。 |
+| 有 Scratch 经验 | [用 SPX 构建游戏](/zh-CN/docs/spx/tutorials/score-game)，练习使用角色事件和计分。 |
+| 已经用 Python 处理数据 | [从 XGo 调用 Python 计算平均值](/zh-CN/docs/llgo/tutorials/analyze-measurements)，修改一项输入后比较结果。 |

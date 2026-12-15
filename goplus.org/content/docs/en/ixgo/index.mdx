@@ -1,0 +1,53 @@
+---
+title: iXGo interpreter
+description: Run a Go or XGo file, use the interactive REPL, and embed the iXGo interpreter in a Go program.
+---
+
+iXGo runs Go and XGo source as an interpreter. Start with a file in a terminal, then use one Go module to practice package tests, exports, and embedding.
+
+## Install the command
+
+Install the revision used throughout these tutorials and check the reported version. [Install iXGo](/docs/ixgo/getting-started#install-the-command).
+
+## Run an XGo file
+
+Run a short program that squares three numbers. Continue with a small Go module to learn how iXGo handles packages. [Run the script](/docs/ixgo/getting-started#run-an-xgo-file) · [Follow the module tutorials](/docs/ixgo/tutorials).
+
+## Try the REPL
+
+Start an interactive session locally or run the same calculation in a browser. [Terminal REPL](/docs/ixgo/getting-started#try-the-repl) · [Browser playgrounds](/docs/ixgo/web-playgrounds).
+
+## Embed iXGo
+
+In a separate directory, create a Go module.
+
+```sh
+go mod init example.com/ixgoembed
+go get github.com/goplus/ixgo@61dfa28e05d30b5e60b3cfa83b3c79e870cd629e
+```
+
+Save this program as `main.go`. The blank import registers the XGo builder so `RunFile` can process the `.xgo` source.
+
+```go title="main.go" verify="go mod tidy && go run ."
+package main
+
+import (
+    "github.com/goplus/ixgo"
+    _ "github.com/goplus/ixgo/xgobuild"
+)
+
+func main() {
+    _, err := ixgo.RunFile("main.xgo", `echo "Hello from embedded XGo"`, nil, 0)
+    if err != nil {
+        panic(err)
+    }
+}
+```
+
+Run `go mod tidy` and `go run .`. The program prints the following line.
+
+```text
+Hello from embedded XGo
+```
+
+For embedded Go source that imports standard-library packages, register the relevant exports, for example with a blank import of `github.com/goplus/ixgo/pkg/fmt`. The [iXGo host guide](/docs/ixgo/embedding) shows how to add direct-call adapters, return an interpreted callback to Go, and control memoization per interpreter context.

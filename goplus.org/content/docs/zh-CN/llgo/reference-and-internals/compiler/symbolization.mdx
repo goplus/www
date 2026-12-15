@@ -1,0 +1,74 @@
+---
+title: 运行时符号化与 PCLN 元数据
+description: 了解 LLGo 如何将程序计数器解析为源码位置，以及如何打包堆栈跟踪所用的元数据。
+---
+
+LLGo v1.0.10 使用程序计数器与行号元数据（PCLN），将执行位置解析为函数名、源文件和行号。`runtime.Caller`、`runtime.CallersFrames` 以及受支持的 panic 和 pprof 路径都会使用这组数据。LLDB 源码调试使用 DWARF，由独立的构建选项控制。[调试器选项](/zh-CN/docs/llgo/build-test-debug/debugging/debug-sessions)
+
+## 从程序计数器定位到源码
+
+1. 编译器记录函数及源码位置，并为目标生成地址锚点。函数记录对应实际编译出的函数，其中也包括编译器生成的包装函数。
+2. 原生链接器确定最终代码地址后，LLGo 可以将锚点与函数记录关联。在适用的 ELF 和 Mach-O 可执行文件中，链接后处理按入口 PC 排序并构建分桶索引。它利用已链接的符号识别真实函数入口，以及链接时内联复制的锚点。在无法重写出有效索引时，适用的原生运行时路径可以用程序映像中可用的数据建立索引。
+3. 运行时查询 PC 所在的函数范围，再查找该函数内的源码位置记录。将 `runtime.Callers` 采集的返回地址交给 `runtime.CallersFrames`，由运行时定位实际调用位置，并在元数据允许时还原内联栈帧。
+
+Stage 5 设计记录了源码位置归属需要遵守的规则。在支持帧指针回溯的原生路径上，运行时在限定范围内沿保存的帧指针链回溯，再查询略早于返回地址的位置，将栈帧归到调用语句。运行时自行建立索引的情况下，仍要遵守帧范围和地址调整规则。这条回溯路径取决于目标对帧指针的支持和相关元数据是否可用。Windows、WebAssembly 和嵌入式目标各有自己的运行时路径。
+
+## 选择打包方式
+
+| 选项 | 作用 |
+| --- | --- |
+| `-pclntab=embedded` | 默认方式，将运行时符号化元数据保存在可执行文件内。 |
+| `-pclntab=external` | 生成配对的 `<可执行文件>.pclntab`，在首次可以安全查询时加载。支持未指定命名目标的 Darwin 和 Linux 原生可执行程序（amd64、arm64），以及 WASI 和 JavaScript 宿主上的 Wasm 可执行模块。 |
+| `-pclntab=none` | 省略 LLGo 的函数和行号元数据。运行时根据目标的后备路径输出可用的诊断。 |
+
+外置模式需要构建可执行程序，配对标识与该次构建绑定。部署时应一起保留可执行文件和元数据文件。运行时会缓存首次加载结果，文件缺失或不匹配时也会缓存失败状态。重启进程后可以重新加载。致命错误的回溯路径会使用已有元数据，若此时无法安全加载，则直接采用后备路径。
+
+使用 Emscripten 时，即使构建输出名为 `app.mjs`，也应将 `app.wasm.pclntab` 与 `app.wasm` 放在同一位置。浏览器加载器通过 Wasm 模块 URL 查找元数据文件。使用 WASI 时，宿主需要向客户程序开放该目录，或者将 `LLGO_PCLNTAB` 设为客户程序可访问的绝对路径。[Wasm 宿主](/zh-CN/docs/llgo/reference-and-internals/reference/webassembly)
+
+## 去除 DWARF 后保留运行时源码位置
+
+在支持外置模式的原生目标使用 LLGo v1.0.10。在空目录内运行 `go mod init example.com/symbolization`，将下列程序保存为 `main.go`。
+
+```go title="main.go" verify="llgo build -ldflags=-w -pclntab=external -o app . && test -s app.pclntab && ./app"
+package main
+
+import (
+	"fmt"
+	"path/filepath"
+	"runtime"
+)
+
+//go:noinline
+func reportLocation() {
+	_, file, line, ok := runtime.Caller(0)
+	fmt.Println(filepath.Base(file), ok && line > 0)
+}
+
+func main() {
+	reportLocation()
+}
+```
+
+```sh
+llgo build -ldflags=-w -pclntab=external -o app .
+test -s app.pclntab
+./app
+```
+
+```text
+main.go true
+```
+
+省略 DWARF 后，该程序在运行时仍能查到源文件和大于零的行号。在 macOS amd64 实测时，移走 `app.pclntab` 后重新运行，输出变成了 `??? true`。后备路径仍返回正数行号，但文件名未知，因此检查源码位置时应同时核对文件名和行号。使用默认的内嵌模式，可以将程序和这组运行时元数据保存在同一个文件。
+
+## 离线还原 Wasm 的 panic 调用栈
+
+**适用于开发版提交 `5c132605`。** 使用 `-pclntab=external` 构建的 Wasm 程序如果在运行时加载符号表之前发生 panic，栈帧可能显示为 `???`，并附有位置编号 `[llgo-location=…]`。请保留此次构建生成的 Wasm 模块和配套的 `.pclntab` 文件。v1.0.10 的命令行工具执行下方命令时会报告 `unknown LLGo tool "symbolize"`。
+
+使用开发版命令行工具时，将 `app.wasm.pclntab` 与 `app.wasm` 放在同一目录，并从标准输入传入保存的调用栈。
+
+```sh
+llgo tool symbolize app.wasm < panic.log
+```
+
+工具会检查符号表是否与模块匹配，再将调用栈写到标准输出。能识别的位置编号会替换为函数名、源文件和行号，其余栈帧原样保留。符号表缺失或与模块不匹配时，工具会报错。

@@ -1,0 +1,28 @@
+---
+title: 让精灵接话，并为碰撞计分
+description: 修改 Weather 中两个精灵的对话，再调整 Dragon 每次碰撞时舞台监视器增加的分数。
+---
+
+先让一个精灵向另一个精灵提问，再修改两个精灵碰撞时的得分。使用[第一个游戏](/zh-CN/docs/spx)中准备好的 SPX v4.0.2 源码和运行时。在源码根目录运行以下命令，每次修改前先关闭游戏窗口。
+
+## 让下一个精灵接话
+
+```sh
+spx run --path tutorial/01-Weather
+```
+
+Kai 开场问 “Where do you come from?”，Jaime 回答 “I come from England.”。打开 `tutorial/01-Weather/Kai.spx`。在 `onStart` 中，Kai 先显示两秒钟的问题，然后调用 `broadcast "1"`。打开 `Jaime.spx` 找到对应的 `onMsg "1"`。Jaime 说完会发出消息 `"2"`，让 Kai 提出下一个问题。
+
+把第一句提问改为 `say "Where is your hometown?", 2`，把 Jaime 的第一句回答改为 `say "My hometown is York.", 2`。保留原来的消息名，再次运行 Weather。依次核对两个对白气泡中的文字，再看 Kai 能否继续提问。如果对话只显示第一句，检查 Kai 广播的消息名和 Jaime 监听的消息名是否相同。
+
+## 改变监视器显示的得分
+
+```sh
+spx run --path tutorial/02-Dragon
+```
+
+Dragon 在舞台上移动，碰到 Shark 就得分。在 `tutorial/02-Dragon/Dragon.spx` 的 `touching("Shark")` 分支中找到 `score++`，改为 `score += 2` 后重新运行。监视器初始显示 0，碰到一次显示 2，再碰一次显示 4。
+
+打开 Dragon 项目的 `assets/index.json`，在 `zorder` 中找到监视器。它的 `target` 是 `"Dragon"`，`val` 是 `"getVar:score"`。修改监视器的标签会改变屏幕上的说明文字，修改 Dragon 脚本中的赋值会改变显示的分数。
+
+接下来让玩家控制移动。在[制作碰撞计分游戏](/zh-CN/docs/spx/tutorials/score-game)中，用方向键开动小车，碰到信标后得分并回到起点。

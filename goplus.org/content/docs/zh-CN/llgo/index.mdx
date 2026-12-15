@@ -1,0 +1,64 @@
+---
+title: LLGo 编译器
+description: 从编译第一个原生程序开始，学习如何用基于 LLVM 的 Go 编译器调用 C 和 Python 库，以及为 WebAssembly 和嵌入式设备构建程序。
+---
+
+LLGo 是一个基于 LLVM 的 Go 编译器，旨在让 Go 更好地融入 C 生态，包括 Python 和 JavaScript。它是 XGo 项目的子项目。
+
+LLGo 希望拓展 Go/XGo 的应用边界，让开发者能够用它们探索更多领域，例如：
+
+- 游戏开发
+- 人工智能与数据科学
+- WebAssembly
+- 嵌入式开发
+- ……
+
+LLGo 如何做到这一点？
+
+```yaml
+LLGo := Go * C ecosystem
+```
+
+LLGo 通过 C 的<strong>应用二进制接口（ABI）</strong>与 C 生态兼容，同时在<strong>源码层面</strong>与 Go 兼容。这个生态涵盖能够提供 C 兼容接口的语言，例如 C/C++、Python、JavaScript、Objective-C 和 Swift。
+
+## 编译并运行
+
+跟着[用 LLGo 编译第一个 Go 程序](/zh-CN/docs/llgo/getting-started/first-program)创建模块，使用 LLGo 构建程序，并运行生成的本机可执行文件。
+
+## 按任务选择学习路径
+
+想从头完成一个项目，可以按[教程路线图](/zh-CN/docs/llgo/tutorials)逐步学习。也可以直接选择下面的专题。
+
+<Cards>
+  <Card title="Go 支持" href="/zh-CN/docs/llgo/language-support/go-support" description="迁移已有模块前，先核对 Go 语法、标准库和运行时的兼容范围。" />
+  <Card title="C/C++ 支持" href="/zh-CN/docs/llgo/language-support/c-cpp-support" description="从 Go 调用现有库，为自己的头文件生成绑定，或导出供 C 调用的共享库。" />
+  <Card title="Python 支持" href="/zh-CN/docs/llgo/language-support/python-support" description="配置 CPython 环境，从 Go 调用标准库和第三方模块，处理 Python 对象的生命周期。" />
+  <Card title="WebAssembly" href="/zh-CN/docs/llgo/compilation-targets/webassembly" description="按浏览器、Node.js 或 WASI 宿主选择构建目标和交付文件。" />
+  <Card title="嵌入式开发" href="/zh-CN/docs/llgo/compilation-targets/embedded" description="选择板卡或模拟器，生成固件，并通过串口输出确认程序启动。" />
+</Cards>
+
+## LLGo 提供的能力
+
+- 使用 LLVM 为本机平台、WebAssembly 和部分嵌入式目标生成代码。
+- 在有宿主操作系统的平台上使用 BDWGC 进行保守式垃圾回收，在裸机目标上使用源自 TinyGo 的垃圾回收器。
+- 通过 `go:linkname` 按 C 或 C++ ABI 直接调用函数。普通的链接调用无需经过 cgo 的栈切换。
+- 通过 `github.com/goplus/lib/py` 系列包和 llpyg 绑定层调用 Python。
+- 沿用 Go 按包组织项目的工作方式，并明确规定各命令和参数的兼容范围。
+
+文档列出的本机平台支持 Go 标准库。其他目标可用的操作系统服务和运行时能力可能不同。选择部署环境前，可先查阅[目标平台支持情况](/zh-CN/docs/llgo/compilation-targets/targets)。
+
+## 版本与运行时模型
+
+本节面向稳定版的教程使用 LLGo `v1.0.10` 和 Go 1.27。LLGo 的源码兼容目标从 Go 1.20 起算。编译器运行时和命令行接口有各自的版本，独立于 Go 工具链。
+
+在本机平台，每个 goroutine 对应一个操作系统线程，使用原生线程栈。默认垃圾回收器为 BDWGC。只有在程序及其依赖库都能满足关闭垃圾回收后的内存管理要求时，才应使用 `nogc` 构建标签。
+
+## 接下来可以做什么
+
+- [查找 C 或 Python 绑定](/zh-CN/docs/llgo/bindings-and-examples/ecosystem)
+- [安装 LLGo](/zh-CN/docs/llgo/getting-started/installation)
+- [编译第一个 Go 程序](/zh-CN/docs/llgo/getting-started/first-program)
+- [调用 C、C++ 和 Python](/zh-CN/docs/llgo/language-support/interoperability)
+- [查阅命令参考](/zh-CN/docs/llgo/build-test-debug/toolchain/commands)
+- [运行测试并收集覆盖率](/zh-CN/docs/llgo/build-test-debug/testing)
+- [参与 LLGo 开发](/zh-CN/docs/llgo/reference-and-internals/contributing)

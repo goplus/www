@@ -1,0 +1,109 @@
+---
+title: "Collections and pointers"
+description: "Practice arrays, shared slices, map lookups, pointer updates, and list comprehensions."
+---
+
+Reserve fixed slots, update a view of a slice, and look up stock counts. Save each example in the file named above its code block. Run it with `xgo run filename.xgo`, substituting the actual filename.
+
+For more examples of how to filter and index records, follow the [collection tutorial](/docs/tutorials/process-collections).
+
+## Arrays
+
+Allocate three fixed slots and fill one of them. Every uninitialized slot starts at the element type’s zero value. The array length belongs to its type. Assigning an array copies its elements.
+
+```xgo title="fixed-slots.xgo" playground
+var slots [3]int
+slots[1] = 7
+saved := slots
+slots[1] = 9
+echo saved, slots
+printf "%T %d\n", slots, len(slots)
+```
+
+```text
+[0 7 0] [0 9 0]
+[3]int 3
+```
+
+## Slices
+
+Take a window into an existing slice. The window shares the underlying array, so assigning an element changes both views. Use `make` and `copy` to get independent storage. Length counts accessible elements and capacity counts how far the slice can extend from its starting index before it needs a new array.
+
+```xgo title="slice-window.xgo" playground
+scores := [10, 20, 30, 40]
+window := scores[1:3]
+echo len(window), cap(window)
+window[0] = 25
+saved := make([]int, len(window))
+copy(saved, window)
+saved[0] = 99
+echo scores, saved
+window = append(window, 35)
+echo scores, window
+```
+
+```text
+2 3
+[10 25 30 40] [99 30]
+[10 25 30 35] [25 30 35]
+```
+
+## Maps
+
+Look up two keys with the two-result form. A zero count can mean an existing entry or a missing key. The Boolean distinguishes them. The next two lines show how XGo infers literal types for compatible untyped numbers and for a mix of numbers and strings.
+
+```xgo title="stock-count.xgo" playground
+stock := {"tape": 0, "labels": 4}
+count, found := stock["tape"]
+echo count, found
+count, found = stock["boxes"]
+echo count, found
+printf "%T\n", {"one": 1, "half": 0.5}
+printf "%T\n", {"one": 1, "label": "half"}
+```
+
+```text
+0 true
+0 false
+map[string]float64
+map[string]interface {}
+```
+
+## Structs and pointers
+
+Define a struct and use a pointer to update it in a function. The `&` operator gets the address of a variable and `*` dereferences the pointer. Field selection through a pointer implicitly dereferences it, so `counter.Count` means `(*counter).Count` in `advance`.
+
+```xgo title="counter-pointer.xgo" playground
+type Counter struct {
+    Count int
+}
+
+func advance(counter *Counter) {
+    counter.Count++
+}
+
+counter := Counter{Count: 2}
+advance(&counter)
+echo counter.Count
+```
+
+```text
+3
+```
+
+## List comprehensions
+
+Collect labels for entries that pass a condition. The `if` clause filters entries before the expression on the left creates each result.
+
+```xgo title="passing-labels.xgo" playground
+scores := [92, 58, 76]
+labels := ["Pass: ${score}" for score in scores if score >= 60]
+for label in labels {
+    echo label
+}
+```
+
+```text
+Pass: 92
+Pass: 76
+```

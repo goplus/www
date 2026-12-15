@@ -1,0 +1,38 @@
+---
+title: 创建克隆并播放命中动画
+description: 给克隆编号，调整飞机发射子弹的频率，再放慢敌人中弹后的动画。
+---
+
+先让精灵每被点击一次就创建一个副本，再用同一种方法发射子弹，让目标被击中时播放动画。以下命令均在 [SPX v4.0.2 源码](/zh-CN/docs/spx)的根目录运行。进入下一节前请关闭当前游戏窗口。
+
+## 找出最后创建的克隆
+
+```sh
+spx run --path tutorial/03-Clone
+```
+
+点击 Calf。新克隆会移动 50 个单位，并短暂显示自己的编号。再次点击一头小牛，舞台上的计数就会增加。点击箭头一次，最后创建的克隆会消失。
+
+结合三个脚本看这个过程。`main.spx` 声明共享计数器 `gid`。在 `Calf.spx` 中，每个新克隆都会递增计数器，再把当前值存到自己的 `id`。在 `Arrow.spx` 中，`broadcastAndWait "undo"` 会等待编号满足 `id == gid` 的小牛销毁自己，随后箭头再将计数减一。把 `Calf.spx` 中的 `step 50` 改为 `step 25` 并重新运行。新克隆会出现在距离被点击小牛更近的位置，编号仍然逐次加一。
+
+## 调整发射间隔
+
+```sh
+spx run --path tutorial/04-Bullet
+```
+
+在舞台上移动鼠标，飞机会跟随指针并自动发射。打开该项目的 `MyAircraft.spx`。循环先等待 0.1 秒，再克隆 Bullet，然后把飞机移到指针位置。将 `wait 0.1` 改为 `wait 0.3` 并重新运行。保持指针静止，观察相邻子弹的间距变化。
+
+在 `Bullet.spx` 中，每个克隆的初始 x 坐标与飞机相同，y 坐标比飞机高五个单位。子弹调用 `show` 后持续移动，直到 `touching(Edge)` 成立才调用 `destroy`。这样的写法让发射循环和每颗子弹的生命周期彼此独立。
+
+## 放慢命中动画
+
+```sh
+spx run --path tutorial/05-Animation
+```
+
+将鼠标移到一个下落的敌人下方瞄准。在 `SmallEnemy.spx` 中，克隆的初始生命值是 `life = 3`。每触发一次 `onTouchStart "Bullet"` 就扣一点生命。生命值归零时，敌人调用 `die`，播放退场动画后消失。
+
+为了方便观察，将克隆的初始生命值改为 `1`。打开 `assets/index_pack.json` 中的 `sprites.SmallEnemy.fAnimations.die`。该示例附有合并索引，里面的精灵条目优先于单独的造型配置。将它和 `assets/sprites/SmallEnemy/index.json` 中对应的 `fAnimations.die` 一起修改，把 `frameFps` 从 `20` 改为 `5`，保留 `frameFrom` 的 `"die-0"` 和 `frameTo` 的 `"die-3"`。重新运行，击中一个敌人一次。同样的四个造型现在会以原来四分之一的帧率播放。`onStart.play` 指定的音效仍在动画开始时响起。
+
+接下来可以对比只播放一次的音效与随动画循环的音效。见[动画音效](/zh-CN/docs/spx/animation-audio)。

@@ -1,0 +1,9 @@
+{
+  "title": "Guides",
+  "pages": [
+    "assets-and-collisions",
+    "../coordinate-systems",
+    "../animation-audio",
+    "geometry"
+  ]
+}

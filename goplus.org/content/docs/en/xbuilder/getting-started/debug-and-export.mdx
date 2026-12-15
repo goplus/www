@@ -1,0 +1,20 @@
+---
+title: Find a script error and export your game
+description: Use the code editor and console to diagnose a greeting script, then save and reopen an XBP copy.
+---
+
+Use the greeting project from the [animation exercise](/docs/xbuilder/getting-started/animate-sprite). You will leave with a working game and a local copy of its scripts and assets.
+
+## Find a mistake before running
+
+1. Stop the preview. Select the greeting sprite and open **Code**. Find the `say` instruction inside its start handler. Temporarily change only its name to `sayMissing`.
+2. Inspect the marker under the unknown name. Hover there to read the diagnostic. If you choose **Run** with code errors still present, the preview can warn you and name the affected script. Return to the editor and restore `say`.
+3. Change the greeting text and run again. Check that the bubble contains the new words. The **Console** shows runtime output during a debug run. When an entry has a file and line number, select that link to inspect the source. A speech bubble appears on the stage, so a successful greeting can leave the console empty.
+4. Choose **Stop** to return to editing. If the runtime failed during startup, the preview stays open until you stop it. For the next run, inspect the earliest error first.
+
+## Export and reopen a copy
+
+1. Check the cloud status beside the project title. For a project you own in automatic save mode, wait for **Saved**. If the editor reports **Failed to save** or a lost connection, export your current work before leaving the project.
+2. Open the project menu and choose **Export project file**. Look for an `.xbp` download named after the project.
+3. To check the file, use **New project...** to create a separate practice project. Open its project menu and choose **Import project file...**. The confirmation names the content that will be replaced. Continue and choose your downloaded file.
+4. Run the imported game. Check the new greeting and the two poses. The practice project keeps its own URL. See [project contents and sharing](/docs/xbuilder/project-model) for the metadata XBuilder carries with the file.

@@ -1,0 +1,98 @@
+---
+title: Test and translate Go Plan 9 assembly
+description: Check which assembly files a package uses, run a translated function with LLGo, and inspect its LLVM IR.
+---
+
+Build a small Go package that calls a Plan 9 assembly function, then inspect translated LLVM intermediate representation (IR). LLGo `v1.0.10` uses `github.com/xgo-dev/plan9asm` `v0.6.2` for this translation.
+
+## Run an assembly-backed function
+
+Use Go 1.27 and LLGo `v1.0.10` on a macOS or Linux amd64 host. In an empty directory, create a module. [Install LLGo](/docs/llgo/getting-started/installation)
+
+```sh
+go mod init example.com/plan9-answer
+```
+
+Save the Go declaration and caller in `main.go`.
+
+```go title="main.go" verify="go run . && llgo build -o answer . && ./answer"
+package main
+
+import "fmt"
+
+func addOne(value int64) int64
+
+func main() {
+    fmt.Println(addOne(41))
+}
+```
+
+In the same directory, save the implementation as `add_amd64.s`. The `_amd64.s` suffix selects the architecture. `value+0(FP)` and `ret+8(FP)` name the argument and return slots used by the Go assembly declaration.
+
+```text title="add_amd64.s" verify="go run . && llgo build -o answer . && ./answer"
+#include "textflag.h"
+
+TEXT ·addOne(SB), NOSPLIT, $0-16
+    MOVQ value+0(FP), AX
+    ADDQ $1, AX
+    MOVQ AX, ret+8(FP)
+    RET
+```
+
+Run the program with Go and then build it with LLGo. If the native linker needs the Boehm GC library path, see [Compile your first Go program](/docs/llgo/getting-started/first-program).
+
+```sh
+go run .
+llgo build -o answer .
+./answer
+```
+
+```text
+42
+42
+```
+
+Check which assembly file the LLGo package loader selected.
+
+```sh
+llgo list -f '{{.SFiles}}' .
+```
+
+```text
+[add_amd64.s]
+```
+
+## Inspect generated LLVM IR
+
+Use Go 1.27 and LLVM 22 with its development headers and libraries to build the standalone tools. Run the following from the root of a `plan9asm` checkout at tag `v0.6.2`. The target flags select Linux assembly even when the tool runs on a different host.
+
+On macOS, the Go LLVM binding expects the Homebrew `llvm@22` prefix by default. Verify that the development installation contains `include/llvm-c/Core.h`.
+
+List the assembly selected for the standard library, then translate a package and a single file. Single-file mode reads Go declarations from the file's package to resolve function signatures.
+
+```sh
+out=$(mktemp -d)
+go run -C cmd/plan9asm . list -goos=linux -goarch=amd64 std
+go run -C cmd/plan9asm . transpile -goos=linux -goarch=amd64 -dir "$out/math" math
+go run -C cmd/plan9asm . transpile -goos=linux -goarch=amd64 \
+  -i "$(go env GOROOT)/src/math/floor_amd64.s" -o "$out/floor.ll"
+```
+
+Look in `"$out/math"` for the package's `.ll` files and in `"$out/floor.ll"` for the single-file result.
+
+Use `cmd/plan9asmll` to list the inputs without translating, or to compile them to object files and keep a JSON report. With `-compile`, use LLVM 22's `llc` on `PATH` or pass its path via `-llc`.
+
+```sh
+go run -C cmd/plan9asmll . -patterns=math -goos=linux -goarch=amd64 -list-only
+go run -C cmd/plan9asmll . -patterns=math -goos=linux -goarch=amd64 \
+  -compile -keep-obj -out "$out/objects" -report "$out/report.json"
+```
+
+The report records successes and failures. On failure, check the reported file, instruction and operand form. Use `-targets=linux/386,windows/386` to select a matrix or `-all-targets` for the built-in matrix, and `-h` to see the available options. The available standard-library sources depend on your Go toolchain version. See `doc/plan9asm-corpus.md` in the checkout for the tested instruction forms.
+
+## Check build and ABI boundaries
+
+- The standalone translator accepts `386`, `amd64`, `arm`, `arm64` and `wasm`. LLGo `v1.0.10` enables translation by default for applicable packages on `386`, `amd64`, `arm64` and `wasm`. A package may use a target-specific replacement, so check the actual build.
+- `LLGO_PLAN9ASM_PKGS` replaces the default selection. `all` enables translation for all packages, `off` disables it, and a comma-separated list enables only the specified import paths. Changing it affects dependencies too, including the standard library. If a selected `.s` file contains executable assembly and its package lacks an alternative, disabling translation can fail with `selected .s files require plan9asm translation`.
+- Check the operand forms and test the result on the intended target. Assembly that relies on Go's internal registers, stack layout or private runtime symbols may need adaptation.
+- The separate native physical-register backend covers Darwin and Linux on `amd64` and `arm64` for a restricted set of foreign functions. The source and caller own the target's application binary interface (ABI), including register use and stack alignment. See `doc/native-arm64.md` for the register and call conventions.

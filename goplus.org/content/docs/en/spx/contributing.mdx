@@ -1,0 +1,35 @@
+---
+title: Contribute to SPX
+description: Run focused upstream tests for sprite sensing and Web export, locate the code that owns each behavior, and describe a reproducible change.
+---
+
+Use the [v4.0.2 checkout and host setup](/docs/spx) to reproduce the behavior before changing it. Run these tests from the SPX repository root. The release lock specifies Go 1.26.5.
+
+## Reproduce a sprite or export issue
+
+To check which shapes participate in sprite sensing, run the two cases from `sprite_query_test.go`.
+
+```sh
+GOTOOLCHAIN=go1.26.5 go test -count=1 -run '^(TestTouchingModeIsIndependentOfPhysics|TestShapeTouchingRequiresTriggerGeometry)$' .
+```
+
+A passing run prints `ok` for `github.com/goplus/spx/v4`. The first case checks that enabling physics preserves the default sensing mode. The second checks how trigger geometry participates in shape-based sensing. If a sprite behaves differently in your game, keep the smallest pair of sprites that exhibits the difference and include their costume and trigger settings.
+
+For a Web export issue, exercise the standard and Worker workflows and their missing prerequisites.
+
+```sh
+GOTOOLCHAIN=go1.26.5 go test -count=1 -run '^(TestWebExportModeWorkflows|TestWebExportRejectsMissingModeOverlay|TestWebExportMissingPrerequisites)$' ./cmd/spx/internal/command
+```
+
+Look for `ok` followed by the command package path. The tests use prepared fixtures. To check the actual browser runtime, run the same game with the corresponding Web assets and include its mode and browser in your report. [CLI and export workflows](/docs/spx/cli)
+
+## Find the implementation
+
+| Behavior | Where to start |
+| --- | --- |
+| Public sprite sensing and physics APIs | `sprite_query.go`, `sprite_physics.go` and `sprite_query_test.go` in the root package |
+| How the project reads and combines asset indices | `internal/core/project`, including `packed_resources.go` and `project_test.go` |
+| Web packaging or missing template errors | `cmd/spx/internal/command/export_web.go` and `export_web_test.go` |
+| Engine-side behavior | `godot_modules/spx` and the separate Godot checkout pinned in `internal/release/runtime.lock.json` |
+
+When changing the engine module, set `GODOT_SRC` to the pinned Godot checkout. Use `make help` to find the build target for the affected platform. For a report, include the SPX revision, Go and XGo versions, operating system, runtime mode, command, expected result, and observed output. [Upstream contribution guide](https://github.com/goplus/spx/blob/f9af8b87b54c43ee8e3951bf5029310021db7dd1/CONTRIBUTING.md)

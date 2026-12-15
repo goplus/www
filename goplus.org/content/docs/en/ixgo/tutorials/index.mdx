@@ -1,0 +1,11 @@
+---
+title: iXGo tutorials
+description: Use one reading converter to learn interpreted execution, package tests, and integration with a Go host.
+---
+
+These lessons share a Go module. [Install iXGo](/docs/ixgo/getting-started), then work through them in order.
+
+1. [Run and test a reading converter](/docs/ixgo/tutorials/test-a-package). Write a library and a main program that prints `6`. Change the calculation and watch the package test catch the error.
+2. [Export the library for a Go host](/docs/ixgo/tutorials/export-a-package). Generate a package registration and interpret the same main program in a host. Change its input to `5` and check that the host prints `10`.
+
+If your host needs to call an interpreted function repeatedly, continue with [callbacks and memoization](/docs/ixgo/embedding). For a single expression, try the [browser REPL](/docs/ixgo/web-playgrounds).

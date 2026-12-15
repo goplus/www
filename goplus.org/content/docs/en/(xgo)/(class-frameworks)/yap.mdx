@@ -1,0 +1,139 @@
+---
+title: How to build and test a JSON endpoint with YAP
+sidebarTitle: YAP
+description: Serve HTML and JSON with YAP, test a route with yaptest, and query an in-memory SQLite database with YDB.
+---
+
+Build a JSON endpoint that reads an ID from the URL. By the end, a request to `/p/123` returns HTTP 200 and `{"id":"123"}`, and a yaptest test checks both values. The same server also serves an HTML home page.
+
+## Create a YAP project
+
+Install XGo. Run this in a new directory.
+
+```sh
+xgo mod init example.com/yaphello
+go get github.com/goplus/yap@1caa1d123c9ab24ffec95d0d8cbb472d6c87862d
+```
+
+In `go.mod`, replace the comment on the YAP dependency with `//xgo:class` so XGo loads its class framework.
+
+Save the home page handler as `get.yap`, which maps to `GET /`.
+
+```xgo title="get.yap" verify="xgo mod tidy && xgo test -v ."
+html `<html><body>Hello, YAP!</body></html>`
+```
+
+Save the parameterized handler as `get_p_#id.yap`, which maps to `GET /p/:id`. YAP makes the route parameter available as `${id}`.
+
+```xgo title="get_p_#id.yap" verify="xgo mod tidy && xgo test -v ."
+json {
+    "id": ${id},
+}
+```
+
+Start the server.
+
+```sh
+xgo mod tidy
+xgo run .
+```
+
+From another terminal, check both responses.
+
+```sh
+curl -fsS http://localhost:8080/
+curl -fsS http://localhost:8080/p/123
+```
+
+The first response contains `Hello, YAP!` and the second contains `{"id":"123"}`. Press Ctrl+C in the server terminal to stop it.
+
+## Check the route with yaptest
+
+Add a file named `routes_ytest.gox` in the same project.
+
+```xgo title="routes_ytest.gox" verify="xgo mod tidy && xgo test -v ."
+mock "foo.com", new(AppV2)
+
+get "http://foo.com/p/123"
+ret 200
+json {
+    "id": "123",
+}
+```
+
+Run `xgo test -v .`. The test checks the status code and JSON response through a mock HTTP server. For a test that reaches a real HTTP listener on a random local port, replace the `mock` directive with `testServer "foo.com", new(AppV2)`.
+
+## Templates and static assets
+
+A handler can call `yap "article", {"id": ${id}}` to render `yap/article_yap.html` using Go template syntax. Inside the template, `{{.id}}` accesses the supplied value. Define static routes in `main.yap`, for example `static "/foo", FS("public")` serves the files under `yap/public` at `/foo`.
+
+## Insert and query a row with YDB
+
+YDB classfiles use the `_ydb.gox` suffix. Create this example in a separate directory. It requires Go with cgo enabled and a C compiler for the SQLite driver.
+
+```sh
+xgo mod init example.com/ydbbooks
+go get github.com/goplus/yap@1caa1d123c9ab24ffec95d0d8cbb472d6c87862d
+```
+
+In `go.mod`, mark the YAP dependency as `//xgo:class`. Save the following as `books_ydb.gox`.
+
+```xgo title="books_ydb.gox" verify="xgo mod tidy && xgo run ."
+import _ "github.com/goplus/yap/ydb/sqlite3"
+
+type Book struct {
+    Id    string `CHAR(32) UNIQUE`
+    Title string
+}
+
+engine "sqlite3"
+table Book, "book v0.1.0"
+use "book"
+
+insert &Book{Id: "b1", Title: "A Field Guide"}
+
+var found Book
+query "id=?", "b1"
+ret &found
+
+echo found.Title
+```
+
+```sh
+xgo mod tidy
+xgo run .
+```
+
+```text
+A Field Guide
+```
+
+The blank import registers the SQLite engine, whose default YDB data source is in memory. `table` creates the schema from the `Book` fields, and `use` chooses the active table. The `query` call binds `"b1"` to the `?` placeholder, and `ret &found` reads the resulting row into the struct.
+
+Before upgrading YAP, check the routing and template changes in the [YAP release notes](/changelog?project=goplus/yap).
+
+## Exercise the framework examples
+
+From an empty directory, use Git and XGo `c70869bd` to run the shipped tests.
+
+```sh
+git clone https://github.com/goplus/yap.git
+cd yap
+git checkout --detach 1caa1d123c9ab24ffec95d0d8cbb472d6c87862d
+xgo test -count=1 ./ytest/demo/basic ./ytest/demo/foo ./ytest/demo/jwtdemo
+xgo run ./ytest/demo/match/hello
+xgo run ./ytest/demo/match/diveinto
+xgo run ./ytest/demo/match/complex
+```
+
+The three test packages report `ok`. `basic` registers a server with `runMock`. In `foo`, two files exercise the same route using a mock and a local HTTP listener. `jwtdemo` attaches a locally signed test token. The runnable `_yapt.gox` matching scripts use a different entry point. The first two print `OK` after checking an HTTP response, and `complex` prints `hello` captured from a nested object. Running `xgo test` on these three directories reports `[no test files]`.
+
+Run `xgo run ./ytest/demo/match/simple` separately to see a failed assertion. After binding the value 3 the script deliberately compares it with 5 and exits with `unmatched value - expected: 3, got: 5`.
+
+| Task | Files to open in the same checkout |
+| --- | --- |
+| Compare a route in Go and XGo | `demo/hello`, `demo/classfile_hello`, and `demo/classfile2_hello` implement HTML at the root and JSON for a path parameter. In the last variant, `get_p_#id.yap` declares the parameter in the filename. |
+| Render an article | `demo/blog`, `demo/classfile_blog`, and `demo/classfile2_blog` pass the captured ID to an article template. `demo/blog_emb` embeds the template files. `demo/blog_nestetemplate` and `demo/classfile_nestetemplate` share a layout between templates. |
+| Serve files | In `demo/classfile2_static/main.yap`, `/foo` serves the `public` directory and `/` serves the default static files. `demo/classfile2_statichttp` uses a remote HTTP filesystem and requires network access. |
+| Write a test for an existing service | `ytest/demo/_example/example_ytest.gox` maps a logical host to a local listener and illustrates authenticated POSTs. Supply a running service and its test authorization before using the template. |
+| Model articles and users | In `ydb/demo/foo`, the two `_ydb.gox` files define database operations and `foo.gop` provides helpers. For a self-contained executable SQLite example, use the YDB section above. |

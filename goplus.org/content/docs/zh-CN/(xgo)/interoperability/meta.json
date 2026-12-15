@@ -1,0 +1,8 @@
+{
+  "title": "从 Go 到 XGo",
+  "pages": [
+    "../concepts/xgo-and-go",
+    "go",
+    "go-resources"
+  ]
+}

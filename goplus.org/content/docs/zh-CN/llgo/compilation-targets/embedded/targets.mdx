@@ -1,0 +1,66 @@
+---
+title: 选择嵌入式目标
+description: 比较目标配置，并用本页的复位和中断处理函数链接一个小型 Cortex-M 可执行文件。
+---
+
+按芯片、板卡或模拟器选择目标配置。构建前，可以用 LLGo `v1.0.10` 查询目标设置。
+
+## 查看目标配置
+
+```sh
+llgo env -target=esp32c3-basic LLGO_TARGET_LLVM_TARGET LLGO_TARGET_LIBC LLGO_TARGET_FLASH_COMMAND LLGO_TARGET_EMULATOR
+llgo env -target=rp2040 LLGO_TARGET_LLVM_TARGET LLGO_TARGET_LIBC LLGO_TARGET_FLASH_METHOD
+llgo env -target=cortex-m-qemu LLGO_TARGET_LLVM_TARGET LLGO_TARGET_LIBC LLGO_TARGET_EMULATOR
+```
+
+| 目标配置 | LLVM 目标与 C 库 | 固件与启动方式 |
+| --- | --- | --- |
+| `esp32c3-basic` | `riscv32-esp-elf`, `newlib-esp32` | 通过 `esp32c3.memory.ld` 链接。Espressif QEMU 模拟 `esp32c3` 机型。使用开发板时，`esptool.py` 将二进制文件写入偏移地址 `0x0`。 |
+| `rp2040` | `thumbv6m-unknown-unknown-eabi`, `picolibc` | 以大容量存储方式烧录时，将 UF2 文件以 `firmware.uf2` 为名复制到 `RPI-RP2` 卷。`pico` 板卡配置进一步指定了 2 MiB 闪存容量和第二阶段启动代码。 |
+| `cortex-m-qemu` | `thumbv7m-unknown-unknown-eabi`, `picolibc` | `qemu-system-arm` 在 `lm3s6965evb` 机型上直接加载 ELF。 |
+
+运行 `llgo env -json -target=rp2040` 可查看芯片实际采用的配置。使用通用 `rp2040` 配置时，只含空 `main` 函数的包会因缺少 `__flash_size`、`Reset_Handler` 等符号而链接失败。请选择与板卡匹配的配置以确定闪存布局，并补齐实现复位处理函数的启动代码。
+
+Nordic 的 `nrf52840` 配置选用 Cortex-M4、`nrf52840.ld` 链接脚本和 `nrf52840.s` 设备汇编文件。寄存器描述来自 Nordic 的系统视图描述（SVD）文件。实际烧录地址和方式取决于板卡与引导程序配置。
+
+## 选择固件输出格式
+
+对于 ESP32-C3 串口程序，`llgo build -target=esp32c3-basic -obin -o hello.elf .` 会生成 ELF 和 `hello.bin`。其他开发板或引导程序可能要求 Intel HEX（`-ohex`）、固件镜像（`-oimg`）、UF2（`-ouf2`）或 ZIP/DFU 归档（`-ozip`）。这些格式选项都需要与目标配置一起使用。[构建 ESP32-C3 程序](/zh-CN/docs/llgo/compilation-targets/embedded) · [运行或烧录固件](/zh-CN/docs/llgo/compilation-targets/embedded/build-and-flash)
+
+## 链接 Cortex-M ELF
+
+创建独立模块，验证 Cortex-M 链接器和启动符号。该目标的中断向量指向 `Reset_Handler`。示例在名为 `C` 的包中提供这个符号，复位后程序会在该函数内循环。
+
+```sh
+mkdir cortex-link
+cd cortex-link
+go mod init example.com/cortex-link
+mkdir C
+```
+
+```go title="main.go" verify="llgo build -target=cortex-m-qemu -o hello-cortex.elf ."
+package main
+
+import _ "example.com/cortex-link/C"
+
+func main() {}
+```
+
+```go title="C/c.go" verify="llgo build -target=cortex-m-qemu -o hello-cortex.elf ."
+package C
+
+func XhandleHardFault() {}
+func XhandleInterrupt() {}
+
+func Reset_Handler() {
+	for {
+	}
+}
+```
+
+```sh
+llgo build -target=cortex-m-qemu -o hello-cortex.elf .
+file hello-cortex.elf
+```
+
+`file` 会将生成的文件识别为 32 位 ARM ELF 可执行文件。该程序不会产生串口输出。如果 `PATH` 中已有支持 ARM 的 GDB 和 `qemu-system-arm`，可运行 `llgo debug -target=cortex-m-qemu .`，在 GDB 中执行 `break Reset_Handler` 和 `continue`，让程序停在复位处理函数处。[调试会话](/zh-CN/docs/llgo/build-test-debug/debugging/debug-sessions)

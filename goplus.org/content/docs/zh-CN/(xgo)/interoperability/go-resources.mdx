@@ -1,0 +1,30 @@
+---
+title: 为 XGo 项目查阅 Go 文档
+description: 查找编写、构建和维护 XGo 项目时用得上的 Go 文档和工具。
+---
+
+查 XGo 语法和扩展时，使用 XGo 语言参考。查 Go 的语言规则、导入包的 API 或 Go 工具链行为时，可以从下表对应的 Go 文档开始。
+
+| 任务 | Go 文档 | XGo 文档 |
+| --- | --- | --- |
+| 学习 Go 基础，包括接口和方法集 | [Go 语言之旅](https://go.dev/tour/)与 [Go 语言规范](https://go.dev/ref/spec) | [XGo 语言参考](/zh-CN/docs/reference/language)与 [Go 互操作](/zh-CN/docs/interoperability/go) |
+| 查询标准库或第三方 API | [Go 标准库](https://pkg.go.dev/std)与 [Go 包搜索](https://pkg.go.dev/) | [调用 Go 函数和方法](/zh-CN/docs/reference/function-calls) |
+| 管理模块依赖、版本或工作区 | [Go 模块参考](https://go.dev/ref/mod)与 [Go 工作区教程](https://go.dev/doc/tutorial/workspaces) | [XGo 的 go.mod 扩展](/zh-CN/docs/toolchain/modules)与[生成 Go 源码](/zh-CN/docs/toolchain/command-reference#格式化源码和生成-go-代码) |
+| 测试和诊断 | [testing 包](https://pkg.go.dev/testing)、[Go 命令参考](https://go.dev/cmd/go/)与 [Go 诊断工具](https://go.dev/doc/diagnostics) | [测试 XGo 包](/zh-CN/docs/toolchain/test-package)与[测试覆盖率](/zh-CN/docs/toolchain/code-coverage) |
+| 并发和同步 | [Go 内存模型](https://go.dev/ref/mem)与 [sync 包](https://pkg.go.dev/sync) | [在 goroutine 之间传递值](/zh-CN/docs/tutorials/concurrency) |
+
+HTTP 服务、数据库等标准 Go 工作流的教程见 [Go 文档索引](https://go.dev/doc/)。当前文档所需的 Go 版本见 [XGo 安装指南](/zh-CN/docs/getting-started/installation)。项目如果选用 [LLGo](/zh-CN/docs/llgo) 等其他编译后端，请查阅对应编译器的参考文档。
+
+## 方法与接口
+
+可以先运行右栏的 XGo 短例，再查对应的 Go 规则。
+
+| 主题 | Go 规则 | XGo 站内练习 |
+| --- | --- | --- |
+| 方法值与方法表达式 | [方法值](https://go.dev/ref/spec#Method_values)已绑定接收者，[方法表达式](https://go.dev/ref/spec#Method_expressions)需要把接收者作为首个实参传入。 | [方法值与方法表达式](/zh-CN/docs/tutorials/by-example/methods-and-packages#方法值和方法表达式) |
+| 接口满足 | 对照类型的[方法集](https://go.dev/ref/spec#Method_sets)与[接口实现](https://go.dev/ref/spec#Implementing_an_interface)要求的方法。 | [接口满足](/zh-CN/docs/tutorials/by-example/interfaces#实现接口) |
+| 接口值 | 区分带有动态类型的[接口变量](https://go.dev/ref/spec#Variables)和 nil 接口。 | [接口值](/zh-CN/docs/tutorials/by-example/interfaces#nil-接口值) |
+| 类型断言 | 用[类型断言](https://go.dev/ref/spec#Type_assertions)检查动态类型。双结果形式会报告断言是否成功。 | [类型断言](/zh-CN/docs/tutorials/by-example/interfaces#类型断言) |
+| 类型分支 | 用[类型 switch](https://go.dev/ref/spec#Type_switches)按动态类型选择分支。 | [类型分支](/zh-CN/docs/tutorials/by-example/interfaces#类型选择) |
+
+在程序中使用方法的例子见[结构体和方法](/zh-CN/docs/tutorials/structs-and-methods)。XGo 专有的写法见[类文件的隐式接收者](/zh-CN/docs/toolchain/classfile-specification#隐式接收者改写)和[方法重载](/zh-CN/docs/reference/overloads#方法重载)。

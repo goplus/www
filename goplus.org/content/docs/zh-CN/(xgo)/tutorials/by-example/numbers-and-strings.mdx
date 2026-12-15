@@ -1,0 +1,68 @@
+---
+title: "数字、布尔值和字符串"
+description: "比较整数进制、浮点运算、精确分数、复数和字符串字面量。"
+---
+
+比较几种数字运算的结果，再为货件生成标签。 把每个示例分别保存为代码块标注的文件名，然后运行 `xgo run filename.xgo`，把命令中的文件名换成实际保存的文件名。
+
+## 整数和布尔值
+
+用十进制、二进制、八进制和十六进制表示同一个整数，再组合布尔表达式判断数量是否在范围内。XGo 扩展见[大整数和布尔转换](/zh-CN/docs/tutorials/exact-arithmetic)。
+
+```xgo title="integer-bases.xgo" playground
+count := 0b1010
+echo 10, count, 0o12, 0xA
+inRange := count >= 1 && count <= 12
+echo inRange, !inRange
+```
+
+```text
+10 10 10 10
+true false
+```
+
+## 浮点数
+
+将两个浮点变量相加，查看实际存储的近似值。运算前，两个操作数已经舍入为 `float64`。最后一行用分数表示精确和。
+
+```xgo title="float-rounding.xgo" playground
+a, b := 0.1, 0.2
+printf "%.17g\n", a + b
+echo 1/10r + 1/5r
+```
+
+```text
+0.30000000000000004
+3/10
+```
+
+## 复数
+
+构造一个复数，加上一个虚数字面量，再查看结果的分量。内建函数 `real` 和 `imag` 分别返回实部和虚部。
+
+```xgo title="complex-components.xgo" playground
+value := complex(2.0, 3.0) + 4i
+echo real(value), imag(value)
+```
+
+```text
+2 7
+```
+
+## 字符串和插值
+
+在字符串中插入变量的值和计算结果，生成标签。反引号标记原始字符串，第二行会原样打印反斜杠和字母 `n`。
+
+```xgo title="label.xgo" playground
+item := "Box"
+count := 3
+echo "${item}: ${count * 2} units"
+echo `line\nnext`
+```
+
+```text
+Box: 6 units
+line\nnext
+```
+
+继续[练习分支和循环](/zh-CN/docs/tutorials/by-example/control-flow)。

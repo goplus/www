@@ -1,0 +1,34 @@
+---
+title: Map C types to Go types
+description: Choose Go declarations that match the C ABI and preserve pointer and aggregate layout.
+---
+
+Use the table to declare the parameters and results of a C function in Go. Match the width and signedness specified by the C header for your target. When a pointer refers to a struct or an array, check the layout of the data it points to separately.
+
+| C type | Go type |
+| --- | --- |
+| `char` | `c.Char` or `int8` |
+| `short` | `int16` |
+| `int` | `c.Int` |
+| `long` | `c.Long` |
+| `unsigned int` | `c.Uint` |
+| `unsigned long` | `c.Ulong` |
+| `long long` | `int64` |
+| `unsigned char` | `byte` |
+| `unsigned long long` | `uint64` |
+| `size_t` | `uintptr` |
+| `float` | `float32` |
+| `double` | `float64` |
+| `void*` | `c.Pointer` |
+| `T*` | `*T` |
+| C function pointer parameter | `func` |
+
+Use the `c` types from `github.com/goplus/lib/c` when the native header uses platform-defined C widths. A C function pointer stored in a struct is represented as a C pointer, while a function pointer parameter can use a Go function type.
+
+In a C parameter list, `T[N]` decays to a pointer, so declare the Go parameter as `*T`. As a struct member the same spelling reserves inline storage for N elements, so use `[N]T`.
+
+For a struct shared with C, check the size and offset of each field on the target. On Wasm Memory32, a C pointer occupies four bytes and an ordinary Go pointer occupies eight. This also affects arrays of pointers and fields that follow a pointer. [Go and C widths by Wasm profile](/docs/llgo/reference-and-internals/reference/webassembly#match-go-and-c-layouts) · [Calling conventions and host layout](/docs/llgo/reference-and-internals/reference/calling-conventions)
+
+## Verify a layout against C
+
+When a binding reads the wrong field, compare what the native compiler and LLVM emitted for the same target. A Go expression such as unsafe.Sizeof may have been folded into a constant before LLGo generated LLVM types. The upstream layout tests compile C records separately and compare their sizes and field offsets with those from translated Go declarations. Match the target and compiler flags, especially flags that change enum width.

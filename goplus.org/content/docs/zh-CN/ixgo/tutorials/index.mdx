@@ -1,0 +1,11 @@
+---
+title: iXGo 教程
+description: 用同一个读数项目练习解释执行、包测试和 Go 宿主集成。
+---
+
+这两课共用一个 Go 模块。先按 [iXGo 入门](/zh-CN/docs/ixgo/getting-started)安装解释器，再按顺序完成。
+
+1. [运行并测试读数程序](/zh-CN/docs/ixgo/tutorials/test-a-package)。创建库和主程序，让 iXGo 打印 `6`。改变计算公式，观察测试发现错误。
+2. [将库导出给 Go 宿主](/zh-CN/docs/ixgo/tutorials/export-a-package)。为库生成注册代码，在宿主中解释同一个主程序。将输入改为 `5`，核对宿主打印 `10`。
+
+需要从宿主多次调用解释执行的函数时，继续[练习回调与记忆化](/zh-CN/docs/ixgo/embedding)。只想快速尝试一个表达式，可以先用[浏览器交互终端](/zh-CN/docs/ixgo/web-playgrounds)。

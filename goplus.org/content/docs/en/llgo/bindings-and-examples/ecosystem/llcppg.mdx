@@ -1,0 +1,114 @@
+---
+title: Generate C and C++ bindings with llcppg
+description: Generate a Go declaration from a C header and call the native function with LLGo.
+---
+
+Use `llcppg` to generate a Go binding for a C function, compile the function with LLGo, and call it from a Go program. The example uses llcppg `v0.13.7`, LLGo `v1.0.10`, Go `1.27.4`, and LLVM `22.1.4` on macOS amd64. The same generator also accepts C++ headers.
+
+## Build the generator
+
+Prepare a native LLGo toolchain and an LLVM installation that includes both `llvm-config` and libclang. Put the matching LLVM `bin` directory on `PATH`. The bundled Clang toolchain in the macOS LLGo release contains both. On macOS the native build also needs the Xcode Command Line Tools, Boehm GC, and its `pkg-config` metadata. [Install LLGo](/docs/llgo/getting-started/installation)
+
+From a directory where you can create two new subdirectories, check the tools and build the generator from its release tag.
+
+```sh
+go version
+llgo version
+llvm-config --version
+pkg-config --libs bdw-gc
+git clone --branch v0.13.7 --depth 1 https://github.com/goplus/llcppg.git
+cd llcppg
+llgo build -ldflags="-extldflags=$(pkg-config --libs-only-L bdw-gc)" -o llcppg ./cmd/llcppg
+LLCPPG="$PWD/llcppg"
+cd ..
+```
+
+The generator itself links libclang. Its Clang binding looks for `-lclang` in the directory printed by `llvm-config --libdir` before trying the linker's default search paths.
+
+## Generate a package from a header
+
+Create a new module and prepare separate directories for the input headers and generated package. Add the C type package before running the generator. The generator reads its `llcppg.pub` metadata from the dependency resolved by this module.
+
+```sh
+mkdir -p llcppg-demo/headers llcppg-demo/nativeadd/_wrap
+cd llcppg-demo
+go mod init example.com/llcppg-demo
+go get github.com/goplus/lib/c@v0.7.1
+```
+
+Save the declaration as `headers/add.h`.
+
+```c title="headers/add.h"
+int add(int a, int b);
+```
+
+Save this configuration as `headers/llcppg.cfg`. `Name` sets the Go package name. `Dir` selects headers relative to the configuration directory.
+
+```json title="headers/llcppg.cfg"
+{
+  "Name": "nativeadd",
+  "Language": "c",
+  "Dir": "."
+}
+```
+
+Pass the output directory first and the input directory second.
+
+```sh
+"$LLCPPG" ./nativeadd ./headers
+ls nativeadd
+```
+
+The generator writes `add.go` and `llcppg.pub`. Open `add.go` and find `func Add(a c.Int, b c.Int) c.Int` and its link to the C symbol `add`. The header declares the function signature. The next step provides the implementation.
+
+## Link the implementation and call it
+
+Save the function in `nativeadd/_wrap/add.c`.
+
+```c title="nativeadd/_wrap/add.c"
+#include "../../headers/add.h"
+
+int add(int a, int b) {
+    return a + b;
+}
+```
+
+Save this build metadata alongside the generated Go file as `nativeadd/native.go`. LLGo compiles the C file when it builds the package.
+
+```go title="nativeadd/native.go" verify='llgo run -ldflags="-extldflags=$(pkg-config --libs-only-L bdw-gc)" .'
+package nativeadd
+
+const LLGoFiles = "_wrap/add.c"
+```
+
+Save the caller as `main.go`.
+
+```go title="main.go" verify='llgo run -ldflags="-extldflags=$(pkg-config --libs-only-L bdw-gc)" .'
+package main
+
+import (
+    "fmt"
+
+    "example.com/llcppg-demo/nativeadd"
+)
+
+func main() {
+    fmt.Println(nativeadd.Add(19, 23))
+}
+```
+
+Run the module.
+
+```sh
+llgo run -ldflags="-extldflags=$(pkg-config --libs-only-L bdw-gc)" .
+```
+
+```text
+42
+```
+
+## Adapt the configuration to a library
+
+For an external library, set `Language` to `c` or `c++`, give `Dir` the directory containing the public headers, and use `Files` to select specific headers when needed. The `LLGoPackage` configuration field can provide the link flags for the library. When `CFlags` is set, the generator can also produce native wrappers for some inline functions or methods. Inspect the resulting declarations and wrapper sources alongside the original headers.
+
+If generation misses a declaration, check which headers and feature macros your configuration selects. If LLGo reports an unresolved symbol, run `llgo build -x .` and check the library search paths and target architecture. Test pointer ownership, native layouts, and callbacks with the library and compiler versions you plan to ship. [C type mapping](/docs/llgo/reference-and-internals/reference/c-types) · [Calling conventions](/docs/llgo/reference-and-internals/reference/calling-conventions)

@@ -1,0 +1,70 @@
+---
+title: Create and run an SPX project from the command line
+description: Scaffold an SPX project, run its stage script headlessly, and choose the right command for a desktop, Web, or export workflow.
+---
+
+Create an SPX `v4.0.2` project and check that its stage script runs. Set up the matching `spx` command and runtime using the [SPX first game guide](/docs/spx).
+
+## Scaffold a project
+
+From a directory where you keep your projects, choose a new subdirectory and pass it with `--path`.
+
+```sh
+spx init --path ./stage-demo
+```
+
+```files
+stage-demo/
+├── assets/
+│   └── index.json
+├── go.mod
+└── main.spx
+```
+
+The scaffold contains `main.spx` for stage code, `assets/index.json` with a 480 by 360 stage, and `go.mod` with a dependency on `github.com/goplus/spx/v4` marked `//xgo:class`. Version 4.0.2 reads the target directory from `--path`. If you supply only a positional directory, it writes the scaffold in the current directory. Look for a `go.mod` in the target directory to confirm where initialization wrote the project.
+
+## Check the stage script
+
+Run the scaffold without opening a window.
+
+```sh
+spx run --path ./stage-demo --headless
+```
+
+The stage's `onStart` handler prints these lines to the terminal.
+
+```text
+Hello, SPX!
+Project started successfully!
+```
+
+Press Ctrl+C to end the run. Edit either message in `stage-demo/main.spx` and rerun the command to see your change. Omit `--headless` to open the game window.
+
+## Choose a command for your target
+
+| Command | What it does |
+| --- | --- |
+| `spx run --path ./stage-demo` | Interprets the project using the matching runtime. |
+| `spx build --path ./stage-demo` | Builds the host dynamic library. |
+| `spx runnative --path ./stage-demo` | Builds the native project and launches it with the desktop runtime. |
+| `spx rune --path ./stage-demo` | Starts the project with the editor runtime and imports assets when needed. |
+| `spx runweb --path ./stage-demo` | Packages and serves the project with the standard Web runtime. |
+| `spx runwebworker --path ./stage-demo` | Packages and serves the project with the Web Worker runtime. |
+| `spx stopweb --path ./stage-demo` | Stops the project's Web server. |
+| `spx export --path ./stage-demo` | Exports a desktop package using a matching export template. |
+
+From the SPX checkout, prepare Web assets with `make setup-web MODE=normal` for `runweb` or `make setup-web MODE=worker` for `runwebworker`. Use the same mode when exporting with `spx exportweb` or `spx exportwebworker`.
+
+Run `spx help` for the full command and flag list. In this release, the reserved `runm` and `exportbot` commands exit with an error. For the examples in the SPX checkout, use `make list-demos` to see available tutorial indices and `make run DEMO_INDEX=2` to run Hello in interpreted mode.
+
+## Find the package and diagnose an export
+
+| Target | After preparing the runtime |
+| --- | --- |
+| Desktop | Run `spx export --path ./stage-demo` with the Godot export template for your host. Check `stage-demo/project/.builds/pc/` for the platform package. |
+| Standard Web | Use `spx exportweb --path ./stage-demo` with normal-mode assets. The generated `stage-demo/project/.builds/web/` contains `index.html` and `game.zip`. Use `runweb` to serve a local preview. |
+| Web Worker | Use `spx exportwebworker --path ./stage-demo` with worker-mode assets. When testing the game in a browser, inspect `crossOriginIsolated` and the availability of `SharedArrayBuffer` if the threaded runtime fails to start. |
+| Android or iOS | `exportapk` needs an Android SDK/NDK and JDK. `exportios` needs the Apple toolchain and signing setup. Both require the matching engine template. |
+| WeChat mini-game or mini-program | Prepare the corresponding `minigame` or `miniprogram` mode before using `exportminigame` or `exportminiprogram`. |
+
+If the native engine cannot be found, run `make doctor` in the release checkout and compare the detected runtime version with `spx version`. For a Web export reporting `web dir file not found`, read the directory name in the error and prepare the matching mode with `make setup-web`. If packaging succeeds but the local preview server fails to start, check that Python is installed for the bundled server. Add `-v` to the failing SPX command to see the invoked tools and output paths. [Run the upstream export tests](/docs/spx/contributing)

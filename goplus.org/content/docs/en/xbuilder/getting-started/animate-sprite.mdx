@@ -1,0 +1,19 @@
+---
+title: Animate a sprite with two costumes
+description: Group two poses, change the duration of one cycle, and play the animation in a running game.
+---
+
+Make the greeting sprite alternate between two poses while it stands still. Start with the sprite from the [first game preview](/docs/xbuilder#create-and-run-a-project).
+
+## Make a two-frame animation
+
+1. Stop the preview and select the greeting sprite. Open **Costumes**. If it has only one pose, use **Select local file** in the add menu to import a second image. Pick two poses you can tell apart even when the sprite is small.
+2. Arrange the two costumes in the list in the order you want them to play. Open **Animations**, select **Group costumes as animation**, and choose both costumes. The preview follows their order in the costume list.
+3. Clear **Remove chosen costumes from the sprite’s costume list** to keep both originals available. Select **Add animation**. Select the new animation and rename it `idle`.
+4. Set **Duration** to `1` second and watch its preview. Change it to `2` seconds. The same two poses now take twice as long to complete one cycle.
+
+## Play it at game start
+
+Open **Binding** for `idle`, select **Default**, and confirm. Choose **Run**. The sprite cycles through its poses when idle, and its existing start handler still displays the greeting. **Step** binds an animation to movement and **Die** binds one to the death state. For this exercise, leave those bindings available for other animations.
+
+Stop the preview. Enlarge the map and compare the same character at two camera zoom levels. [Set the camera position and zoom](/docs/xbuilder#set-the-camera-position-and-zoom)

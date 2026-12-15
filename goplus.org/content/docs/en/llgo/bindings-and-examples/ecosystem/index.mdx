@@ -1,0 +1,45 @@
+---
+title: Bindings and ecosystem projects
+description: Choose an LLGo package, binding generator, or build tool for a native dependency.
+---
+
+Start with the interface your library exposes. You may be able to import an existing Go package without generating declarations yourself.
+
+| Task | Where to start |
+| --- | --- |
+| Call C math functions or Python modules from Go | [goplus/lib](/docs/llgo/bindings-and-examples/ecosystem/lib) provides importable packages. Python wrappers also require a matching CPython environment. |
+| Parse C/C++ source, construct LLVM IR, or use the CPython C API directly | [LLAR Hub](/docs/llgo/bindings-and-examples/ecosystem/llarhub) hosts independently versioned bindings. Check the native dependencies for clang-c, llvm-c, or py. |
+| Generate declarations from your own headers | [llcppg](/docs/llgo/bindings-and-examples/ecosystem/llcppg) reads C/C++ declarations. For a single function, you can also [compile a local C wrapper](/docs/llgo/tutorials/native-library). |
+
+## Build and packaging tools
+
+- `setup-llgo` selects the LLGo release, Go version, and LLVM major version for a GitHub Actions runner.
+- `cppkg` collects C/C++ packaging recipes, including a Conan recipe for zlib.
+- `llpkgstore` contains tooling for generating binding packages.
+- [Call a Rust library from LLGo](/docs/llgo/bindings-and-examples/ecosystem/rust) builds the pinned CSV wrapper and shows the ownership boundary for returned strings.
+- [Translate Plan 9 assembly](/docs/llgo/bindings-and-examples/ecosystem/plan9asm) converts Go assembly to LLVM IR with the active `xgo-dev/plan9asm` module.
+
+## Run package tests in GitHub Actions
+
+Add this workflow to a repository containing a Go module and package tests. It installs the selected toolchain on an Ubuntu runner, prints the LLGo version, and runs the tests for each package. If your module links additional native libraries, install their dependencies before the test step.
+
+```yaml title=".github/workflows/llgo.yml"
+name: LLGo tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: xgo-dev/setup-llgo@4b2f2c9aed3fd28f139615fe636dee5e2ce5bc91
+        with:
+          llgo-version: v1.0.10
+          go-version: '1.27.4'
+          llvm-version: '22'
+      - run: llgo version
+      - run: llgo test -v ./...
+```
+
+The commit pins the installer. Check the `llgo version` output and the result of `llgo test` in your workflow log.

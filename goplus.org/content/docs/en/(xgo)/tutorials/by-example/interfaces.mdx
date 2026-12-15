@@ -1,0 +1,189 @@
+---
+title: Interfaces by example
+description: Match method sets, distinguish nil interface values, and inspect a value with assertions and a type switch.
+---
+
+Save each example in its own `.xgo` file and run it with `xgo run <filename>`.
+
+## Interface satisfaction
+
+Assign a pointer to an interface and call its method.
+
+```xgo title="satisfaction.xgo" playground
+type Adder interface {
+    Add(int)
+}
+
+type Counter int
+
+func (c *Counter) Add(value int) {
+    *c += Counter(value)
+}
+
+count := Counter(5)
+var target Adder = &count
+target.Add(4)
+echo count
+```
+
+```text
+9
+```
+
+A type satisfies an interface when its method set includes the required methods. The pointer receiver puts `Add` in the method set of `*Counter`. Pass `&count` to satisfy `Adder`.
+
+## Nil interface values
+
+Compare a zero interface value with an interface holding a nil pointer.
+
+```xgo title="nil-interface.xgo" playground
+var empty any
+var ptr *int
+var boxed any = ptr
+echo empty == nil
+echo boxed == nil
+```
+
+```text
+true
+false
+```
+
+The first interface has no dynamic type or value. The second has dynamic type `*int` and a nil pointer value, so its comparison with nil is false.
+
+### Compare interface values
+
+Compare interface values that hold comparable data. Then compare two interfaces that each hold a slice.
+
+```xgo title="compare-interfaces.xgo" playground
+func compareSlices() {
+    defer func() {
+        if recover() != nil {
+            echo "Cannot compare slices"
+        }
+    }()
+    var left any = [1, 2]
+    var right any = [1, 2]
+    echo left == right
+}
+
+var number any = 2
+var word any = "2"
+echo number == 2
+echo number == word
+compareSlices()
+```
+
+```text
+true
+false
+Cannot compare slices
+```
+
+Two interfaces compare equal when both are nil, or when their dynamic types are identical and their dynamic values are equal. If they share an uncomparable dynamic type, comparison panics. A deferred call recovers here so you can see the result.
+
+## Implement the error interface
+
+Return a custom error whose message carries the rejected input.
+
+```xgo title="custom-error.xgo" playground
+type Rejected string
+
+func (r Rejected) Error() string {
+    return "unknown color: " + string(r)
+}
+
+func checkColor(name string) error {
+    if name == "blue" {
+        return nil
+    }
+    return Rejected(name)
+}
+
+if err := checkColor("lime"); err != nil {
+    echo err.Error()
+}
+```
+
+```text
+unknown color: lime
+```
+
+The return type is `error`. `Rejected` supplies its `Error` method, so callers can check and print the returned error. Try passing `"blue"` to exercise the successful path.
+
+## Type assertions
+
+Use the two-result form of a type assertion to test what the interface holds.
+
+```xgo title="assertion.xgo" playground
+var value any = 42
+number, ok := value.(int)
+echo number, ok
+word, ok := value.(string)
+echo len(word), ok
+```
+
+```text
+42 true
+0 false
+```
+
+The assertion succeeds when the dynamic type is `int`. On failure the two-result form gives the asserted type’s zero value and `false`. A failed single-result assertion panics.
+
+An assertion can also target an interface. Check whether the reader can be closed.
+
+```xgo title="assert-interface.xgo" playground
+import (
+    "io"
+    "strings"
+)
+
+var reader io.Reader = io.NopCloser(strings.NewReader("wind"))
+if closer, ok := reader.(io.Closer); ok {
+    echo closer.Close() == nil
+}
+
+var empty io.Reader
+_, ok := empty.(io.Closer)
+echo ok
+```
+
+```text
+true
+false
+```
+
+The dynamic type of the reader must implement the target interface. A nil interface has no dynamic type, so the two-result assertion fails.
+
+## Type switches
+
+Dispatch on several possible dynamic types.
+
+```xgo title="type-switch.xgo" playground
+func describe(value any) {
+    switch item := value.(type) {
+    case int:
+        echo "Double:", item * 2
+    case string:
+        echo "Text:", item
+    default:
+        echo "Other value"
+    }
+}
+
+describe(6)
+describe("wind")
+describe(false)
+```
+
+```text
+Double: 12
+Text: wind
+Other value
+```
+
+A case with one type gives `item` that type inside the case. Try adding a `case bool` and watch what happens to the last call.
+
+Further reading
+
+- [Go specification on interface types](https://go.dev/ref/spec#Interface_types)

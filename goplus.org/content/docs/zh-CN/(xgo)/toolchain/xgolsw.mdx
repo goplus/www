@@ -1,0 +1,83 @@
+---
+title: 在浏览器中集成 XGo 语言服务
+description: 将 xgolsw 构建为 WebAssembly，并把内存中的 LSP API 接入浏览器编辑器。
+sidebarTitle: 'xgolsw：浏览器语言服务器'
+---
+
+`xgolsw` 是在 `xgols` 之后推出、面向浏览器集成的 XGo 语言服务器。它是一个编译为 WebAssembly 的轻量级 XGo 语言服务器。它在浏览器中运行，通过 JavaScript API 交换语言服务器协议（LSP）消息，适合浏览器编辑器、教学工具和将项目文件保存在内存中的 XGo Playground。当前模块的 `go.mod` 声明使用 Go 1.26.0。
+
+## 选择 xgols 还是 xgolsw
+
+| | `xgols` | `xgolsw` |
+| --- | --- | --- |
+| 运行位置 | 本地进程 | 浏览器中的 WebAssembly 模块 |
+| 项目范围 | 包含多个项目的工作区 | 单个项目 |
+| 源文件语言 | Go 和 XGo | 纯 XGo |
+| 集成方式 | 编辑器启动 LSP 进程 | 应用通过 JavaScript 回调传递 LSP 消息 |
+| 文件来源 | 服务器读取本地工作区 | 应用提供内存中的文件映射 |
+
+本地编辑器工作流请使用 [xgols](/zh-CN/docs/toolchain/xgols)。编辑器和项目都运行在 Web 应用中时，可以使用 `xgolsw`。`xgolsw` 后于 `xgols` 推出，重点支持浏览器集成。
+
+## 构建 WebAssembly 模块
+
+克隆 [xgolsw 项目](https://github.com/goplus/xgolsw)，然后在项目根目录运行：
+
+~~~sh
+go generate ./internal/pkgdata ./internal/server
+GOOS=js GOARCH=wasm go build -trimpath -ldflags "-s -w" -o xgolsw.wasm
+cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" .
+~~~
+
+如果仓库已经包含所需的包数据，可以跳过生成步骤。最后一条命令从构建 `xgolsw.wasm` 时使用的 Go 工具链中复制 `wasm_exec.js`。这个支持文件必须与编译器版本匹配。
+
+## 连接 JavaScript API
+
+将下面的 `main.js` 与 `wasm_exec.js`、`xgolsw.wasm` 放在同一目录。在该目录创建一个包含 `<script type="module" src="./main.js"></script>` 的 `index.html`。通过 HTTP 提供这个目录，并为 `xgolsw.wasm` 设置 `application/wasm` 媒体类型。
+
+导入 `wasm_exec.js` 后即可使用全局构造函数 `Go`。首次调用 `go.run(instance)` 时，`xgolsw` 会将 `NewXGoLanguageServer` 注册到全局对象。该函数可用后即可创建服务器。`go.run` 返回的 Promise 在 Go 程序退出时才完成。
+
+~~~js title="main.js"
+import './wasm_exec.js'
+
+const go = new globalThis.Go()
+const { instance } = await WebAssembly.instantiateStreaming(
+  fetch('./xgolsw.wasm'),
+  go.importObject,
+)
+go.run(instance).catch(console.error)
+
+const createServer = globalThis.NewXGoLanguageServer
+if (typeof createServer !== 'function') {
+  throw new Error('xgolsw did not register NewXGoLanguageServer')
+}
+
+const files = {
+  'main.xgo': {
+    content: new TextEncoder().encode('println "Hello"\n'),
+    modTime: Date.now(),
+  },
+}
+
+const server = createServer(() => files, (message) => console.log(message))
+if (server instanceof Error) throw server
+
+const error = server.handleMessage({
+  jsonrpc: '2.0',
+  id: 1,
+  method: 'initialize',
+  params: { processId: null, rootUri: null, capabilities: {} },
+})
+if (error) throw error
+~~~
+
+试运行时，在该目录执行 `python3 -m http.server --bind 127.0.0.1 8000`，然后打开 `http://127.0.0.1:8000/`。浏览器控制台会显示带有 `result.capabilities` 的 `initialize` 响应。
+
+接入编辑器时，用相对于项目根目录的路径作为键，用 `Uint8Array` 表示文件内容。每次内容变化时更新该文件的 `modTime`。将回调收到的响应和服务器通知转发给 LSP 客户端。收到初始化响应后，通过 `handleMessage` 发送 `initialized`，再使用 `textDocument/didOpen` 和 `textDocument/didChange` 等消息同步文档。
+
+项目关闭时调用 `server.dispose()`。这个方法会释放项目和回调引用，并取消排队的请求。释放后继续调用会返回错误。
+
+## 支持的语言功能
+
+当前服务器支持文档同步、诊断、悬停信息、补全和补全项解析、签名帮助、跳转、查找引用、格式化、重命名、代码操作、语义标记、内嵌提示和工作区命令。它还提供资源重命名、输入槽查询和属性查询等 XGo 专用命令，并在属性通过 `textDocument/rename` 重命名后发送通知。请读取 `initialize` 响应，确认客户端可以使用的具体能力。解析补全项时，应将返回项中的数据原样发送回同一个服务器实例。
+
+完整的 JavaScript 类型定义见 [index.d.ts](https://github.com/goplus/xgolsw/blob/41e6bbbcf183f074ae21b305803f22d8a6b53334/index.d.ts)，当前实现的 LSP 方法见项目 README。

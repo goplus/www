@@ -1,0 +1,42 @@
+---
+title: Your first XGo program
+description: Write, run, and understand a minimal XGo program.
+---
+
+Print a greeting, then change it and run the program again.
+
+## Run it in your browser
+
+Open **Try this example** below the code and select **Run**. You can also paste the line into the [XGo Playground](/docs/toolchain/playground).
+
+{/* upstream-snippet:hello-world:start */}
+```xgo title="hello.xgo"
+println "Hello world"
+```
+{/* upstream-snippet:hello-world:end */}
+
+The program prints this greeting.
+
+```text
+Hello world
+```
+
+## Run it locally
+
+[Install Go and XGo](/docs/getting-started/installation). Save `println "Hello world"` in a file named `hello.xgo`. Open a terminal in that file's folder and run the following command. It prints `Hello world`.
+
+```bash
+xgo run hello.xgo
+```
+
+## Change the greeting
+
+Change the message between the quotation marks from `Hello world` to `Hello, Ada!`. In your browser, select **Run** again. If you are working locally, save the file and repeat the command. This time the output is `Hello, Ada!`.
+
+This program uses a command-style function call. The argument follows the function name without parentheses. `println` writes the value to standard output. XGo also provides `echo` as an alias for `println`.
+
+To compile the file without running it, use `xgo build hello.xgo`. Run `xgo help` to see the available commands.
+
+Continue with [Build a small XGo program](/docs/tutorials/first-program) to declare a variable and insert its value into a string.
+
+Ready to work across files? [Organize, run, and build a project](/docs/tutorials/organize-projects).

@@ -1,0 +1,14 @@
+{
+  "title": "类文件与框架",
+  "pages": [
+    "---理解和编写类框架---",
+    "../toolchain/classfiles",
+    "../toolchain/classfile-specification",
+    "../toolchain/gox-mod",
+    "../toolchain/build-a-class-framework",
+    "---使用现有类框架---",
+    "mcp",
+    "yap",
+    "cobra"
+  ]
+}

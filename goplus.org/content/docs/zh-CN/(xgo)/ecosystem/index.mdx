@@ -1,0 +1,40 @@
+---
+title: XGo 生态项目
+sidebarTitle: 生态项目
+description: 查阅 XGo 语言、LLGo、iXGo、XBuilder、SPX 和 XGo 类框架的指南。
+---
+
+import { XBuilderLogo, XGoLogo } from '@/components/xgo-logo';
+import { Cpu, Gamepad2, Network, Server, SquareTerminal, Terminal } from 'lucide-react';
+
+<Cards>
+  <Card title="XGo" icon={<XGoLogo className="w-10!" />} href="/zh-CN/docs" description="安装 XGo 并编写第一个程序。" />
+  <Card title="LLGo" icon={<Cpu />} href="/zh-CN/docs/llgo" description="用基于 LLVM 的编译器编译并运行 Go 程序。" />
+  <Card title="iXGo" icon={<Terminal />} href="/zh-CN/docs/ixgo" description="运行 XGo 脚本、使用交互式解释器，或在应用中嵌入解释器。" />
+  <Card title="XBuilder" icon={<XBuilderLogo />} href="/zh-CN/docs/xbuilder" description="在浏览器中制作并预览游戏。" />
+  <Card title="SPX" icon={<Gamepad2 />} href="/zh-CN/docs/spx" description="运行游戏，为精灵添加行为。" />
+  <Card title="MCP 和 mcptest" icon={<Network />} href="/zh-CN/docs/mcp" description="为模型上下文协议构建并测试一个问候工具。" />
+  <Card title="YAP、yaptest 和 YDB" icon={<Server />} href="/zh-CN/docs/yap" description="为 HTTP 请求配置路由、测试响应并查询内存数据库。" />
+  <Card title="Cobra xcmd" icon={<SquareTerminal />} href="/zh-CN/docs/cobra" description="创建带命名选项的命令行工具。" />
+</Cards>
+
+## 编辑器与工具
+
+- 使用 [xgols 语言服务器](/zh-CN/docs/toolchain/xgols)为 Go/XGo 项目提供本地补全、诊断和跳转。[Visual Studio Code 配置指南](/zh-CN/docs/toolchain/vscode)介绍扩展工作流。
+- 可以试用 [Zed](https://github.com/goplus/zed-xgo) 和 [GoLand](https://github.com/goplus/goland-xgo) 的实验性扩展。安装前请查看扩展的环境要求。
+- 如果需要在浏览器中集成编辑器，请阅读 [xgolsw 指南](/zh-CN/docs/toolchain/xgolsw)。它后于 `xgols` 推出，重点介绍如何通过 WebAssembly API 为单个纯 XGo 项目提供语言服务。源码和类型定义见 [xgolsw 项目](https://github.com/goplus/xgolsw)。
+- 本地调试见[调试 XGo 程序并分析性能](/zh-CN/docs/toolchain/debug-and-profile)。有关 XGo 调试器项目，参阅 [xgodlv](https://github.com/goplus/xgodlv)。
+- 在 GitHub Actions 中配置 Go 和 XGo 工具链，参阅 [setup-xgo](https://github.com/goplus/setup-xgo)。
+
+<div id="类框架和其他工具" className="scroll-m-28" />
+
+## 库与语言集成
+
+- [GSH](/zh-CN/docs/toolchain/gsh) 演示如何从 XGo 运行 shell 命令并捕获输出。
+- [DQL](/zh-CN/docs/reference/dql) 介绍已迁入 XGo 标准库的查询语言。另见 [DQL 包 API](https://pkg.go.dev/github.com/goplus/xgo/dql) 和 [从 HTML 中提取链接的示例](/zh-CN/docs/examples/data-and-text#从-html-中提取链接)。
+- [运行伪代码程序](/zh-CN/docs/examples/data-and-text#运行伪代码程序) 使用 XGo 附带的 GCSE 伪代码示例。[pseudo 项目](https://github.com/goplus/pseudo)维护一套独立实现。
+- [构建类框架](/zh-CN/docs/toolchain/build-a-class-framework) 演示怎样使用 `go.mod` 和 XGo 类文件搭建项目。如果你找到了[旧版类文件项目模板](https://github.com/goplus/classfile-project-template)，可以从这篇指南开始。
+
+## Go+ 教程资料
+
+[按例学习 XGo](/zh-CN/docs/tutorials/by-example) 提供适用于当前工具链的短程序。早期案例可查阅 [XGo Tutorials](https://github.com/goplus/tutorial) 和 [Go+ by Tutorials](https://github.com/goplus/gopbyexample)。

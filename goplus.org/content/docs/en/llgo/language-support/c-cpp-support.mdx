@@ -1,0 +1,68 @@
+---
+title: C and C++ support
+sidebarTitle: C/C++ support
+description: Choose an existing binding, link your own C or C++ code, or export an LLGo library to C.
+---
+
+LLGo uses the C application binary interface (ABI), the platform rules for passing values and calling native functions. Start with the task that matches the direction of the call. These paths use LLGo `v1.0.10` and a native toolchain. [Install LLGo](/docs/llgo/getting-started/installation)
+
+| I want to | Start here | Expected result |
+| --- | --- | --- |
+| Build a Go package that already uses `import "C"` | [Run a cgo package](#run-a-cgo-package) | Run the same source with Go and LLGo on your host. |
+| Call an existing C library | [Use LLGo bindings](/docs/llgo/tutorials/bindings) | Call C's `sqrt` through `github.com/goplus/lib/c/math`. |
+| Find bindings for a specific library | [Browse LLAR Hub](/docs/llgo/bindings-and-examples/ecosystem/llarhub) | Select a version and identify its native dependency. |
+| Bind a function from my own C or C++ source | [Link a local C function](/docs/llgo/tutorials/native-library) | Compile a wrapper and call it from Go. The C and C++ versions both print `42`. |
+| Generate declarations from library headers | [Generate bindings with llcppg](/docs/llgo/bindings-and-examples/ecosystem/llcppg) | Generate a Go package from a C header and compile it with the native implementation. |
+| Call Go functions from C | [Export an LLGo library to C](/docs/llgo/tutorials/export-c-library) | Build a shared library and C header on macOS, then compile a C caller. |
+
+## Run a cgo package
+
+If your Go package already uses cgo, try it with LLGo on a native target before writing new bindings. This example calls the C standard library's `div` function and reads both fields of the struct it returns.
+
+With a native C compiler on `PATH`, run the following commands in an empty directory. The first should print `1`, indicating that cgo is enabled.
+
+```sh
+go env CGO_ENABLED
+go mod init example.com/cgo-div
+```
+
+Save the program as `main.go`. The comment immediately above `import "C"` is the cgo preamble. Including `stdlib.h` there makes the declaration of `div` available as `C.div`.
+
+```go title="main.go" verify="go run . && llgo run ."
+package main
+
+// #include <stdlib.h>
+import "C"
+
+import "fmt"
+
+func main() {
+	result := C.div(17, 5)
+	fmt.Printf("quotient %d, remainder %d\n", result.quot, result.rem)
+}
+```
+
+Run the package with each compiler.
+
+```sh
+go run .
+llgo run .
+```
+
+Each command prints the same line.
+
+```text
+quotient 3, remainder 2
+```
+
+For a package that calls another library, install its headers and linker inputs for the target. LLGo v1.0.10 uses the Go cgo frontend for hosted native builds. For Emscripten and WASI, use `LLGoFiles` to compile C source and `go:linkname` to bind its symbols. [Link a local C function](/docs/llgo/tutorials/native-library)
+
+## Choose a toolchain binding
+
+Use `github.com/llarhub/clang-c` to parse C or C++ and inspect the syntax tree using libclang. Use `github.com/llarhub/llvm-c` to construct or inspect LLVM modules and intermediate representation (IR). Both bindings query `llvm-config` for a native library directory. For direct access to the Python/C API, use `github.com/llarhub/py` with a matching CPython library. [LLAR Hub versions and linker inputs](/docs/llgo/bindings-and-examples/ecosystem/llarhub#pick-a-binding)
+
+## Check the boundary
+
+The Go module provides the binding declarations. The native toolchain supplies the compiler and linker. The library or wrapper supplies the symbols the binding calls. Use the binding's link directive to identify the required library and match its architecture to the LLGo target. [Native dependency checks](/docs/llgo/tutorials/bindings#check-native-dependencies)
+
+For a small C++ adapter, expose an `extern "C"` entry point and keep C++ types inside the adapter. For APIs that exchange structs or callbacks, match the native layout and calling convention. Confirm which side owns pointer-backed data and how long it stays valid. [C type mappings](/docs/llgo/reference-and-internals/reference/c-types) · [Calling conventions and host layout](/docs/llgo/reference-and-internals/reference/calling-conventions) · [Linkname reference](/docs/llgo/reference-and-internals/reference/linknames)

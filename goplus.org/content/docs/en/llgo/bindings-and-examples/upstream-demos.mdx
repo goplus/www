@@ -1,0 +1,186 @@
+---
+title: Run upstream LLGo demos
+description: Pass a C struct through a Go callback and find source examples for C++, Go I/O, and other LLGo targets.
+---
+
+Pass a two-field struct from a Go program to C and return the updated value from a Go callback. Then run the complete ABI, C++, and I/O demos in the LLGo `v1.0.10` checkout.
+
+## Pass a struct through a C callback
+
+Use Go 1.27 and the LLGo `v1.0.10` native toolchain. This example was run on macOS amd64. [Install LLGo](/docs/llgo/getting-started/installation)
+
+Start in an empty directory.
+
+```sh
+go mod init example.com/point-callback
+mkdir _wrap
+```
+
+Save this file as `main.go`. The `structs.HostLayout` marker selects the native struct layout. The callback type uses `//llgo:cdecl` to match the C calling convention. `offset` is a direct function reference with no captured variables.
+
+```go title="main.go" verify="llgo run ."
+package main
+
+import (
+	"fmt"
+	"structs"
+	_ "unsafe"
+)
+
+const LLGoFiles = "_wrap/point.c"
+
+type Point struct {
+	_ structs.HostLayout
+	X int32
+	Y int32
+}
+
+//llgo:cdecl
+type Transform func(Point) Point
+
+//go:linkname applyPoint C.apply_point
+func applyPoint(point Point, transform Transform) Point
+
+func offset(point Point) Point {
+	point.X++
+	point.Y += 2
+	return point
+}
+
+func main() {
+	result := applyPoint(Point{X: 41, Y: 40}, offset)
+	fmt.Println(result.X, result.Y)
+}
+```
+
+Save the C file as `_wrap/point.c`. `LLGoFiles` compiles it with the package, and the linkname declaration connects `applyPoint` to its `apply_point` symbol. The struct uses two signed 32-bit fields in both languages.
+
+```c title="_wrap/point.c" verify="llgo run ."
+#include <stdint.h>
+
+struct point {
+    int32_t x;
+    int32_t y;
+};
+
+typedef struct point (*transform_fn)(struct point);
+
+struct point apply_point(struct point point, transform_fn transform) {
+    return transform(point);
+}
+```
+
+Build and run the package. If the native linker needs the Boehm GC library path, configure it as shown in [Compile your first Go program](/docs/llgo/getting-started/first-program).
+
+```sh
+llgo run .
+```
+
+```text
+42 42
+```
+
+C calls `offset` with the struct passed by value. It returns the value produced by the callback. For a binding with pointers or platform-defined C widths, check field offsets and sizes for your target. [Calling conventions and host layout](/docs/llgo/reference-and-internals/reference/calling-conventions)
+
+## Run complete demos from the checkout
+
+In a different directory, clone the LLGo repository at the release tag. Each demo group, such as `_demo/c` or `_demo/go`, has its own Go module.
+
+```sh
+git clone --branch v1.0.10 --depth 1 https://github.com/xgo-dev/llgo.git
+cd llgo
+```
+
+Run these commands in a POSIX shell from the checkout root. The C++ example requires the native C++ toolchain and library for your target.
+
+```sh
+(cd _demo/c/cabi && GOWORK=off llgo run .)
+(cd _demo/c/cppintf && GOWORK=off llgo run .)
+(cd _demo/go/osfile && GOWORK=off llgo run .)
+(cd _demo/go/commandrun && GOWORK=off llgo run .)
+```
+
+- `cabi` checks how differently shaped C structs are passed and returned, including callbacks that return a struct by value. Look for `callback1 ret: 100,200` in its output.
+- `cppintf` checks C++ string conversion and calls through single and multiple inheritance. Its first virtual callback returns `1`, and the second computes the square root of `2`. The demo uses platform-specific virtual table and calling-convention code, including C++ adapters for Windows 386. For a new binding with a C entry point, start with [Link a local C or C++ function](/docs/llgo/tutorials/native-library).
+- `osfile` prints `fileio ok` after checking temporary files, directory creation, random-access reads and writes, file truncation, directory listing, and missing-path errors.
+- `commandrun` prints `process ok` after checking program lookup, the child working directory, and captured output. The Unix version also checks the C `execlp` and Go `syscall.Exec` process replacement APIs from child processes. On Windows, the corresponding Go case runs `cmd.exe` as a child.
+
+## Install the cargs demo library
+
+On macOS or Linux amd64, install the same cargs demo archive that the release's CI uses. The following commands assume you are at the root of the LLGo release checkout. For Apple silicon, change the asset name to `cargs_darwin_arm64.zip`. For Linux amd64, use `cargs_linux_amd64.zip`.
+
+```sh
+asset=cargs_darwin_amd64.zip
+prefix=$(mktemp -d)
+curl -fL "https://github.com/xgo-dev/llpkg/releases/download/cargs/v1.0.0/$asset" -o "$prefix/$asset"
+unzip -q "$prefix/$asset" -d "$prefix"
+for template in "$prefix"/lib/pkgconfig/*.pc.tmpl; do
+  sed "s|{{.Prefix}}|$prefix|g" "$template" > "${template%.tmpl}"
+done
+export PKG_CONFIG_PATH="$prefix/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+pkg-config --modversion cargs
+(cd _demo/c/cargs && GOWORK=off llgo run .)
+```
+
+```text
+1.2.0
+```
+
+The original demo finishes silently. It supplies a fixed `-h` argument to cargs and checks the returned option. Leave `LLGO_FULL_RPATH` unset or enable it so the executable can find the shared library.
+
+## Find a source example
+
+The paths in the first two tables are relative to the release checkout. For a native case, enter its directory before running `GOWORK=off llgo run .`.
+
+| C or C++ case | What to look for |
+| --- | --- |
+| `_demo/c/hello`, `_demo/c/qsort` | Write to C standard streams, work with C memory, or pass a comparison function to `qsort`. [C stream and callback examples](/docs/llgo/bindings-and-examples/examples) |
+| `_demo/c/cabi`, `_demo/c/cabisret`, `_demo/c/cppintf` | Check C structs, large value returns, and C++ virtual dispatch. |
+| `_demo/c/cgofull` | Exercise `import "C"` with C macros, C structs, `errno`, callbacks, and CPython. It needs the CPython headers and `python3-embed` pkg-config metadata. [Run a cgo package](/docs/llgo/language-support/c-cpp-support#run-a-cgo-package) |
+| `_demo/c/cargs` | Check that functions bound as Go methods parse the controlled `-h` argument. [Install the pinned cargs demo library](#install-the-cargs-demo-library) |
+| `_demo/c/asmfullcall`, `_demo/c/stacksave` | Inspect LLGo inline assembly with target-specific build constraints, and compare the current stack pointer reported by two paths. [Plan 9 assembly conversion](/docs/llgo/bindings-and-examples/ecosystem/plan9asm) covers Go `.s` files. |
+| `_demo/c/catomic`, `_demo/c/thread` | Check C atomic operations and POSIX thread-local data. The thread case needs pthreads. |
+| `_demo/c/ctime`, `_demo/c/setjmp` | Check native time and random-number wrappers, or the target-specific setjmp case. |
+| `_demo/c/fcntl`, `_demo/c/netdbdemo` | Work with native file operations or resolve `localhost:80` with `getaddrinfo`. The resolver case does not start a server. |
+| `_demo/c/socket/server`, `_demo/c/socket/client` | Exchange one message over TCP port `1234` on a test host. The server listens on all IPv4 interfaces. Start the client after the server begins listening. |
+| `_demo/c/llama2-c` | Run local inference with the model and tokenizer files described in its README. [Llama2 prerequisites and example](/docs/llgo/bindings-and-examples/examples#read-a-native-inference-example) |
+
+| Go or Python case | What to look for |
+| --- | --- |
+| `_demo/go/commandrun`, `_demo/go/osfile` | Run a subprocess or check native filesystem operations. |
+| `_demo/go/createtemp-1654`, `_demo/go/sysopen-1654`, `_demo/go/syscallraw` | Stress temporary-file creation, check the error for an existing path opened exclusively, or write through the host system-call API. |
+| `_demo/go/abimethod`, `_demo/go/cabi`, `_demo/go/ifaceconv`, `_demo/go/linkname` | Check receivers, ABI lowering, interface conversions and promoted methods, or symbol binding. |
+| `_demo/go/gobuild`, `_demo/go/reflect`, `_demo/go/stdlib` | Exercise Go build metadata and type APIs, reflection, or standard-library packages including math, logging and templates. |
+| `_demo/go/sync`, `_demo/go/timer`, `_demo/go/issue1538` | Verify goroutine coordination, timer behavior, and numeric conversions. |
+| `_demo/go/failed/stacktrace` | Trigger an intentional panic through a generic method and a generic function. Look for `panic: panic occurs here` and the application frames in the traceback. |
+| `_demo/go/export` | Expose Go functions, callbacks, and data types in generated C headers for shared libraries and archives. The upstream `test.sh` also builds a C caller. [Export a C library](/docs/llgo/tutorials/export-c-library) |
+| `_demo/py/basic`, `_demo/py/matrix`, `_demo/py/tensor` | Call Python built-ins and standard-library modules, add NumPy arrays, or create a PyTorch tensor. [Configure CPython and third-party packages](/docs/llgo/tutorials/python) |
+
+These examples use a specific build target or a dedicated workflow.
+
+| Case | Target or workflow |
+| --- | --- |
+| `_demo/c/helloc` | Call C `printf` in the WASI C interface example. [Build for WebAssembly](/docs/llgo/compilation-targets/webassembly) |
+| `_demo/embed/esp32/hello`, `_demo/embed/esp32/libc`, `_demo/embed/esp32/rt` | Inspect serial output, the embedded C library, and compiler runtime routines on ESP32. The neighboring `watchdog` directory is a helper package. |
+| `_demo/embed/esp32c3/float-1664`, `_demo/embed/esp32c3/print-float-1723` | Inspect narrow floating-point conversions and floating-point formatting on ESP32-C3. |
+| `_demo/embed/export`, `_demo/embed/targetsbuild` | Check native symbol exports and smoke-test firmware builds with the scripts beside the examples. |
+| `_demo/embed/testdata/esp32-serial` | Check serial startup output against each fixture's `expect.txt`. [Build and run embedded programs](/docs/llgo/compilation-targets/embedded/build-and-flash) |
+
+The ordinary native CI job discovers Go files one directory below `_demo/c`, `_demo/go`, and `_demo/py`. The script skips the WASI and model cases by default and selects embedded cases separately. Run the nested TCP pair in two processes. Run the intentional panic case separately to inspect its traceback. See `.github/workflows/test_demo.sh` in the release checkout for platform filters and optimized build profiles.
+
+The release README's original `doc/_readme/llgo_py_list` package built on macOS amd64 but terminated with a segmentation fault during execution with CPython 3.12.14 and NumPy 1.26.4. Use the tutorial's matrix program to check each value in the result. [Add NumPy from a virtual environment](/docs/llgo/tutorials/python#add-numpy-from-a-virtual-environment)
+
+## Compare the Go and C greetings
+
+In a separate empty directory, check out the two starter programs. The first calls `fmt.Printf`. The second passes a C string to `c.Printf` using the `github.com/goplus/lib` v0.7.1 dependency pinned in this checkout. Run both commands from the repository root.
+
+```sh
+git clone https://github.com/xgo-dev/demo.git
+git -C demo checkout --detach ae2e786fe618390334a5657c9a70e4c6fcc5aaa9
+(cd demo && llgo run ./hello-go && llgo run ./hello-c)
+```
+
+```text
+Hello Go
+Hello LLGo
+```

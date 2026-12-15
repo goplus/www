@@ -1,0 +1,80 @@
+---
+title: Run and test a Go module with iXGo
+description: Build a reading converter, run it under iXGo, and check its calculation with a package test.
+---
+
+Build a program that doubles a reading. By the end, the program prints `6` and a package test checks the same calculation. Keep this module for the next lesson. Use the command from [iXGo setup](/docs/ixgo/getting-started).
+
+## Create the module
+
+From an empty directory, initialize the module and make a folder for the calculation.
+
+```sh
+go mod init example.com/readings
+mkdir reading
+```
+
+Save the calculation as `reading/reading.go`. Keeping it in an importable package lets the command, test, and later the embedded interpreter share the function.
+
+```go title="reading/reading.go" verify="ixgo run ."
+package reading
+
+func Double(n int) int {
+	return 2 * n
+}
+```
+
+At the module root, create `main.go`.
+
+```go title="main.go" verify="ixgo run ."
+package main
+
+import (
+	"fmt"
+
+	"example.com/readings/reading"
+)
+
+func main() {
+	fmt.Println(reading.Double(3))
+}
+```
+
+## Check and run the program
+
+```sh
+ixgo build .
+ixgo run .
+```
+
+The build prepares the package in memory and exits silently on success. The run executes `main` and prints the value.
+
+```text
+6
+```
+
+## Test the calculation
+
+Add `reading/reading_test.go` beside the function.
+
+```go title="reading/reading_test.go" verify="ixgo test ./reading"
+package reading
+
+import "testing"
+
+func TestDouble(t *testing.T) {
+	if got := Double(3); got != 6 {
+		t.Fatalf("Double(3) = %d, want 6", got)
+	}
+}
+```
+
+Run the test from the module root.
+
+```sh
+ixgo test ./reading
+```
+
+Look for `PASS` followed by an `ok` line for the test package. Change `2 * n` to `3 * n` and run the test again. It now reports `Double(3) = 9, want 6`. Restore `2 * n` and check that the test passes.
+
+The next lesson uses this module to [export a package and call it from a Go host](/docs/ixgo/tutorials/export-a-package).

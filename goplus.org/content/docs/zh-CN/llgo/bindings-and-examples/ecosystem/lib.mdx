@@ -1,0 +1,108 @@
+---
+title: 使用 goplus/lib
+description: 从 goplus/lib 选择绑定，运行原生和 Python 示例，并在 Go 中调用 Python 的 statistics 模块。
+---
+
+`github.com/goplus/lib` 是 LLGo 的 C、C++ 和 Python 绑定库。下文的仓库示例使用 LLGo `v1.0.10` 和 `goplus/lib v0.7.2`。求平均值的示例使用 `v0.5.1`。
+
+| 包系列 | 示例 | 用途 |
+| --- | --- | --- |
+| `c/` | `c/math`、`c/os`、`c/pthread`、`c/ffi` | C 类型、系统接口和原生库 |
+| `cpp/` | `cpp/inih` | 带有各自编译和链接要求的 C++ 库 |
+| `py/` | `py/std`、`py/statistics`、`py/numpy`、`py/pandas` | Python 对象、标准模块和第三方模块 |
+
+要使用 `math.Sqrt` 等 C 函数，可以导入 `github.com/goplus/lib/c/math`，并确保链接器能找到所需的原生库。使用 C++ 包时，请核对编译模式、C++ 标准库和包装层源码。如果还没有可用的包，可以用 llcppg 生成绑定。[调用原生库](/zh-CN/docs/llgo/tutorials/bindings) · [使用 llcppg 生成绑定](/zh-CN/docs/llgo/bindings-and-examples/ecosystem/llcppg)
+
+## 运行仓库示例
+
+在空目录检出 `v0.7.2`。在 macOS 或 Linux 上，安装 libffi 开发文件，并用 `pkg-config --libs libffi` 确认能找到库。如果链接器需要额外配置，请设置 [BDWGC 库路径](/zh-CN/docs/llgo/getting-started/first-program)。
+
+```sh
+git clone --depth 1 --branch v0.7.2 https://github.com/goplus/lib.git
+cd lib
+GOWORK=off llgo run ./x/ffi/_demo/printf
+```
+
+```text
+hello world: 100
+ret: 17
+```
+
+示例为只有一个固定参数的 C 可变参数函数 `printf` 构造调用签名，将参数所在的地址传给 libffi，再打印 C 函数的返回值。签名中的类型应与 C 默认实参提升后的类型一致。
+
+在同一检出目录运行其他示例。静态库和共享库的架构应与目标一致。
+
+| 从仓库检出目录执行 | 可以查看的用法 |
+| --- | --- |
+| `llgo run ./x/ffi/_demo/cfunc`、`llgo run ./x/ffi/_demo/closure` | 调用按值接收结构体的 C 函数，传入函数指针，或通过 libffi 从 C 调用 Go 闭包。`c/ffi/_demo` 下有使用底层绑定的对应示例。 |
+| `llgo run ./x/ffi/_demo/gofunc` | 构造包含 Go 接口、字符串和切片参数的动态调用签名。最后一行以 `ret: 200` 开头。 |
+| `llgo run ./cpp/std/_demo/cpphello` | 将 Go 字符串转成 `std::string`，把数据传给 C，再读取字节数。`Str()` 返回共享 C++ 对象存储的视图。在销毁对象之前访问视图，或者先用 `strings.Clone` 复制内容。 |
+| `llgo run ./cpp/llvm/_demo/demangle _Z3foov` | 将编码后的函数符号名还原为 `foo()`。让构建工具能找到绑定所用的 LLVM 工具和原生库。 |
+| `llgo run ./c/os/_demo/readdir` | 使用 C 的目录迭代接口列出进程当前工作目录。 |
+| `printf 'hello\n' \| llgo run ./c/sys/_demo/selectdemo` | 等待标准输入可读并报告读取的字节数。相邻的 `selectdemo2` 用写死的公网地址演示套接字就绪检查。 |
+| `llgo run ./c/neco/_demo/gen`、`llgo run ./c/neco/_demo/cgen` | 分别用 Go 回调和 C 辅助函数经 neco 的生成器接口产出 0 到 9。C 辅助函数示例在输出序列后还会通过原生包装层退出。 |
+| `llgo run ./py/_demo/hellopy`、`llgo run ./py/_demo/clpy`、`llgo run ./py/_demo/callpy` | 运行 Python 字符串、编译并求值 Python 源码，或通过 Python/C API 调用 `math.sqrt`。CPython 环境的设置见下文。 |
+
+`cpp/inih/_demo` 下有两个 INI 解析示例，分别使用回调和读取器封装。安装 inih 的原生头文件与库后，请进入各自目录运行，保证程序能找到 `config.ini`。`c/debug/_demo` 示例在 macOS amd64 上使用 LLGo `v1.0.10` 会报原生符号重复定义。用这一版本检查堆栈可参阅[上游堆栈示例](/zh-CN/docs/llgo/bindings-and-examples/upstream-demos#查找源码示例)。
+
+`x/io` 的设计文档比较了多种语言的异步写法，并附有实验性的 Go 示例。LLGo `v1.0.10` 会在示例的 `AsyncCall.Await` 链接指令处报错。这部分代码体现了仍在演进的设计。
+
+## 调用 Python 的 statistics 模块
+
+在 Go 中调用 `statistics.mean`，输出三个数的平均值。先安装 LLGo、Boehm 垃圾回收器（BDWGC）、`pkg-config`，以及提供可嵌入库的 CPython 发行版。示例只用到 Python 标准库。若要使用 NumPy、pandas、PyTorch 等第三方绑定，需要把相应的 Python 包安装到所链接的解释器使用的环境中。[Python 环境配置与故障排查](/zh-CN/docs/llgo/tutorials/python)
+
+创建目录和 Go 模块，固定绑定版本。
+
+```sh
+mkdir llgo-python-mean
+cd llgo-python-mean
+go mod init example.com/llgo-python-mean
+go get github.com/goplus/lib@v0.5.1
+pkg-config --modversion python3-embed
+pkg-config --libs python3-embed
+pkg-config --libs bdw-gc
+```
+
+LLGo 先读取 `LLGO_LIB_PYTHON`。变量为空或未设置时，它使用 `pkg-config --libs python3-embed`。手动覆盖时，可以按 `LLGO_LIB_PYTHON=/path/to/libdir/python3.12` 的格式设置库目录和名称。LLGo 据此添加 `-L` 和 `-l` 选项。库名省略 `lib` 前缀和文件扩展名，并确保该库与使用的 Python 环境匹配。
+
+将以下代码保存为 `main.go`。
+
+```go title="main.go" verify='llgo run -ldflags="-extldflags=$(pkg-config --libs-only-L bdw-gc)" .'
+package main
+
+import (
+	"github.com/goplus/lib/py"
+	"github.com/goplus/lib/py/statistics"
+	"github.com/goplus/lib/py/std"
+)
+
+func main() {
+	values := py.List(2.0, 4.0, 6.0)
+	defer values.DecRef()
+
+	result := statistics.Mean(values)
+	if result == nil {
+		py.ErrPrint()
+		panic("statistics.mean failed")
+	}
+	defer result.DecRef()
+
+	std.Print(result)
+}
+```
+
+运行程序时，从 `pkg-config` 读取并传入 BDWGC 的库目录。这样即使 BDWGC 安装在默认搜索路径之外，链接器也能找到它。
+
+```sh
+llgo run -ldflags="-extldflags=$(pkg-config --libs-only-L bdw-gc)" .
+```
+
+```text
+4.0
+```
+
+## 管理 Python 引用
+
+LLGo 的 Go 垃圾回收器和 CPython 的引用计数各自管理对象。示例持有列表和成功返回的结果各一个 Python 引用，并用 `DecRef` 释放。计算平均值时，列表引用仍归调用方所有。在 `py.List` 内部，每个元素转换后的引用会交给 CPython 的 `PyList_SetItem` 接管。调用其他接口时，先查引用所有权规则，再决定是否可以跨越原持有者的生命周期使用借用引用，或将自己持有的引用交给会接管它的函数。
+
+把绑定移植到 WebAssembly 或嵌入式目标前，检查构建标签、原生依赖和 `_wrap` 源码。要复现构建结果，请同时记录 LLGo 版本、绑定版本和原生库版本。

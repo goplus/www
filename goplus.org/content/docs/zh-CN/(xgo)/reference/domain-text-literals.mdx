@@ -1,0 +1,264 @@
+---
+title: 领域文本字面量
+description: 解析内嵌数据和正则表达式，向领域适配器传入参数并处理错误。
+---
+
+领域文本字面量把内嵌的文本传给负责解析或处理它的包。标识符紧挨起始反引号。反引号内是原始文本，正则表达式中的反斜杠可以原样传给适配器，无需额外转义。
+
+## 内置格式
+
+以下独立示例都可以使用 `xgo run` 加文件名运行。
+
+### 文本处理语言（TPL）
+
+TPL 用文法规则描述文本。XGo 在解析源码时检查文法语法，并生成对 `tpl.NewEx` 的调用，传入源码位置和改写结果的回调函数（如果有）。第一个 `!` 取出构造函数的成功结果，第二个取出输入解析的成功结果。`tpl.dump` 打印解析结构。[TPL 参考](/zh-CN/docs/reference/tpl)
+
+```xgo title="parse-expression.xgo"
+import "xgo/tpl"
+
+grammar := tpl`
+expr = term % ("+" | "-")
+term = INT % ("*" | "/")
+`!
+
+result := grammar.parseExpr("10+5*2", nil)!
+tpl.dump result
+```
+
+```text
+[
+  10
+  [
+    [
+      +
+      [
+        5
+        [
+          [* 2]
+        ]
+      ]
+    ]
+  ]
+]
+```
+
+### JSON
+
+`json` 适配器在运行时解码一个 JSON 值。本例的结果是对象，`config.port` 读取其中的 `port` 字段。
+
+```xgo title="read-json.xgo"
+config := json`{
+    "server": "localhost",
+    "port": 8080,
+    "features": ["auth", "logging"]
+}`!
+echo config.port
+```
+
+```text
+8080
+```
+
+要练习筛选并读取多个字段，参见[筛选需要检查的传感器读数](/zh-CN/docs/examples/data-and-text#筛选需要检查的传感器读数)。
+
+### XML
+
+`xml` 适配器返回 `*xml.Node`。用 DQL 后代选择器查找 `port` 并读取其文本。[DQL 参考](/zh-CN/docs/reference/dql)
+
+```xgo title="read-xml.xgo"
+doc := xml`
+<configuration>
+    <database>
+        <host>localhost</host>
+        <port>5432</port>
+    </database>
+</configuration>
+`!
+echo doc.Name.Local
+echo doc.**.port._text
+```
+
+```text
+configuration
+5432
+```
+
+### CSV
+
+`csv` 适配器通过 Go 的 `encoding/csv` 读取所有记录，表头是第一条记录。将 `records` 显式声明为 `[][]string`，即可按下标访问行和列。
+
+```xgo title="read-csv.xgo"
+var records [][]string = csv`
+name,age,city
+Alice,30,NYC
+Bob,25,SF
+`!
+echo records[1][0], records[1][2]
+```
+
+```text
+Alice NYC
+```
+
+### HTML
+
+没有名为 `html` 的导入时，`html` 字面量使用 XGo 的 HTML 适配器，返回 `*html.Node` 和一个错误值。
+
+```xgo title="parse-html.xgo"
+page := html`
+<html>
+    <body>
+        <h1>Welcome</h1>
+        <p>Domain-specific literals in action</p>
+    </body>
+</html>
+`!
+printf "%T\n", page
+```
+
+```text
+*html.Node
+```
+
+### YAML
+
+`yaml` 适配器解码一个 YAML 值。它的构造函数还可以接收 `github.com/goccy/go-yaml` 的可选解码选项。
+
+```xgo title="read-yaml.xgo"
+settings := yaml`
+name: XGo
+port: 8080
+`!
+echo settings.name
+```
+
+```text
+XGo
+```
+
+### 正则表达式
+
+`regexp` 使用 Go 的 `regexp.Compile`。`regexposix` 使用 `regexp.CompilePOSIX`，它接受 POSIX 扩展正则表达式，并在最早匹配的位置选择最长结果。最后一行中，两个匹配都从 `ab` 的首字符开始。`regexp` 取最先匹配的分支 `a`，`regexposix` 取 `ab`。
+
+```xgo title="match-regex.xgo"
+pattern := regexp`^[a-z]+\[[0-9]+\]$`!
+if pattern.matchString("item[42]") {
+    echo "Match found"
+}
+posixPattern := regexposix`[[:alpha:]]+`!
+echo posixPattern.findString("XGo 42")
+
+first := regexp`a|ab`!
+longest := regexposix`a|ab`!
+echo first.findString("ab"), longest.findString("ab")
+```
+
+```text
+Match found
+XGo
+a ab
+```
+
+### 源码和路径
+
+`golang` 和 `xgo` 将源码文本解析成文件对象，可用来查询抽象语法树，也就是解析器对源码的树形表示。`fs` 接收目录路径，直接返回 DQL 节点集合。[查询源码和路径](/zh-CN/docs/reference/dql#查询示例)
+
+```xgo title="parse-source.xgo"
+goFile := golang`package sample
+var Count = 1
+`!
+xgoFile := xgo`package sample
+var Count = 2
+`!
+root := fs`.`
+printf "%T %T %T\n", goFile, xgoFile, root
+```
+
+```text
+*golang.File *xgo.File fs.NodeSet
+```
+
+## 选择适配器和传入参数
+
+XGo 先查找与反引号前标识符同名的导入，导入别名也参与匹配。如果没有匹配的导入，则尝试对应的内置适配器。例如，在没有同名导入时，`json` 标签会调用 `github.com/goplus/xgo/encoding/json.New`。如果导入名为 `json`，则所选包需要提供自己的 `New`。
+
+对于普通适配器，`New` 的第一个参数是原始文本。要提供其他参数，在起始行写 `>` 和一个空格，接着写逗号分隔的 XGo 表达式。下一行开始写正文。XGo 先传入正文，再按顺序传入这些表达式。`tpl` 标签在反引号内使用专门的文法语法。
+
+## 创建自定义格式
+
+要添加适配器，创建一个提供导出函数 `New` 的 Go 包。本例去掉 SQL 语句首尾的空白并加上标签，以便展示。在空目录中初始化模块并建立包目录。
+
+```sh
+xgo mod init example.com/domain-text
+mkdir sqltext
+```
+
+将下面的文件保存为 `sqltext/query.go`。
+
+```go title="sqltext/query.go" verify="xgo run ."
+package sqltext
+
+import (
+    "errors"
+    "strings"
+)
+
+func New(raw string, group string, name string) (string, error) {
+    query := strings.TrimSpace(raw)
+    if query == "" {
+        return "", errors.New("empty query")
+    }
+    return group + "/" + name + "\n" + query, nil
+}
+```
+
+将 `main.xgo` 保存在 `go.mod` 所在目录。编译器会生成对 `query.New` 的调用，依次传入 SQL 文本、`group` 的值和 `"active"`。表达式为适配器提供参数。正文中的 `${name}` 等字符会作为原始文本传入。
+
+```xgo title="main.xgo" verify="xgo run ."
+import query "example.com/domain-text/sqltext"
+
+group := "reports"
+statement, err := query`> group, "active"
+SELECT id, name, email
+FROM users
+WHERE active = true
+`
+if err != nil {
+    panic(err)
+}
+echo statement
+```
+
+从模块目录运行。
+
+```sh
+xgo run .
+```
+
+```text
+reports/active
+SELECT id, name, email
+FROM users
+WHERE active = true
+```
+
+## 错误处理
+
+结果的个数和类型由适配器的函数签名决定。如果最后一个返回值是 `error`，可显式接收错误，也可用 `!` 在错误非空时触发 panic。`json` 和 `csv` 适配器在程序运行时解析文本并返回错误。
+
+```xgo title="invalid-json.xgo"
+_, err := json`{"invalid": }`
+echo err != nil
+```
+
+```text
+true
+```
+
+要观察 panic，将以下代码保存为单独文件并执行 `xgo run panic-json.xgo`。命令会以非零状态退出，诊断以 `panic: invalid character '}' looking for beginning of value` 开头。
+
+```xgo title="panic-json.xgo" verify="xgo run panic-json.xgo"
+_ = json`{"invalid": }`!
+```
+
+如果要从当前函数返回错误，参见[处理错误](/zh-CN/docs/tutorials/error-handling)。

@@ -1,0 +1,85 @@
+---
+title: Test a mixed Go and XGo package
+description: Write a test in XGo, run it with the Go backend, and track a failing assertion to the original source.
+---
+
+Test a greeting function that uses a Go helper to trim a name. Start in the `greeting` module with `names.go` and `greet.xgo` from the [Go package walkthrough](/docs/interoperability/go#how-to-use-an-existing-go-package-in-xgo). This tutorial uses the standard Go backend.
+
+## Write and run a test
+
+Create `greet_test.xgo` next to the two source files. The test uses Go's `testing` package and calls `Greet` with spaces around the name.
+
+```xgo title="greet_test.xgo" verify="xgo test -run '^TestGreet$' -v ."
+package greeting
+
+import "testing"
+
+func TestGreet(t *testing.T) {
+    got := Greet("  Ada  ")
+    want := "Hello, Ada"
+    if got != want {
+        t.Fatalf("Greet returned %q, want %q", got, want)
+    }
+}
+```
+
+Run the named test from `greeting`. The `-run` pattern selects `TestGreet`, and `-v` shows its outcome.
+
+```sh
+xgo test -run '^TestGreet$' -v .
+```
+
+The output includes `--- PASS: TestGreet` and `ok` for `example.com/greeting`. XGo generates `xgo_autogen.go` and `xgo_autogen_test.go` for this package before running Go's test command.
+
+## Locate a failing assertion
+
+Change `want := "Hello, Ada"` to `want := "Hi, Ada"` and run the same command again. It exits with status 1 and prints this diagnostic.
+
+```text
+    greet_test.xgo:9: Greet returned "Hello, Ada", want "Hi, Ada"
+```
+
+Open `greet_test.xgo` at line 9 to see the assertion. The generated test code maps the failure back to the XGo source. Restore `want := "Hello, Ada"`, then use `xgo test ./...` to run the module's tests.
+
+## Check tests for data races
+
+On a platform supported by Go's race detector, enable cgo and use your Go toolchain's C compiler. Run the existing tests in `greeting` with the detector enabled.
+
+```sh
+xgo test -race .
+```
+
+The greeting test passes. The detector checks memory accesses that occur during the run. If it reports a race, read the two access stacks to locate the conflicting operations.
+
+## Try the greeting with generated inputs
+
+Save `greet_fuzz_test.xgo` in the same package. The seed inputs include a name with spaces. For each generated input, the test checks that the greeting contains the trimmed name.
+
+```xgo title="greet_fuzz_test.xgo" verify="xgo test -run '^$' -fuzz '^FuzzGreet$' -fuzztime 2s ."
+package greeting
+
+import (
+    "strings"
+    "testing"
+)
+
+func FuzzGreet(f *testing.F) {
+    f.Add("Ada")
+    f.Add("  Ada  ")
+    f.Fuzz(func(t *testing.T, name string) {
+        got := Greet(name)
+        want := "Hello, " + strings.TrimSpace(name)
+        if got != want {
+            t.Fatalf("Greet(%q) returned %q, want %q", name, got, want)
+        }
+    })
+}
+```
+
+```sh
+xgo test -run '^$' -fuzz '^FuzzGreet$' -fuzztime 2s .
+```
+
+The fuzz runner gathers baseline coverage, generates inputs for about two seconds, and reports `PASS`. The number of inputs varies. Use `xgo test .` to rerun the seed inputs with the other tests.
+
+After the tests pass, [use the generated package from Go](/docs/interoperability/go#use-the-generated-package-from-go) or [measure unit test coverage](/docs/toolchain/code-coverage).

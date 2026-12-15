@@ -1,0 +1,33 @@
+---
+title: iXGo command reference
+description: Look up interpreter commands, build and test behavior, package exports, and diagnostics.
+---
+
+The package and filenames below come from the [reading converter tutorial](/docs/ixgo/tutorials/test-a-package). Run these commands at the module root.
+
+| Command | Result |
+| --- | --- |
+| `ixgo version` | Prints the interpreter version, build Go version, and host platform. |
+| `ixgo` or `ixgo repl` | Starts an interactive session. Use `ixgo repl -go` for Go syntax. |
+| `ixgo build .` | Loads and checks the package and creates an interpreter in memory. The build does not emit a standalone executable. |
+| `ixgo run .` | Runs the current main package. Use `ixgo run main.go` for a single file. Put program arguments after the package or filename. |
+| `ixgo test ./reading` | Runs the library's package tests. This revision rejects `-cover` and `-fuzz`. |
+| `ixgo export -outdir bindings ./reading` | Generates registration code under the full import path in the output directory. Omitting `-outdir` writes the source to standard output. |
+
+The standalone `qexp` command uses the same exporter as `ixgo export`. Installing `ixgo` supplies everything needed for the [package export tutorial](/docs/ixgo/tutorials/export-a-package).
+
+## Run options
+
+Place options between `ixgo run` and the input package or file. For example, `ixgo run -x .` lists package imports and where they come from, then runs the program.
+
+| Option | Purpose |
+| --- | --- |
+| `-mod readonly`, `-mod vendor`, `-mod mod` | Select the module loading mode. |
+| `-tags` | Supply a comma-separated list of build tags. |
+| `-v` | Print the loaded package path before running the program. |
+| `-x` | Inspect imports resolved from registered packages and source files. |
+| `-ssa` | Print instructions in static single assignment (SSA) form. |
+| `-ssa-trace` | Trace interpreter instructions as they execute. |
+| `-exp-gc=false` | Disable the experimental `runtime.GC` support that is enabled by default. |
+
+Use `ixgo help run`, `ixgo help build`, or `ixgo help export` for the corresponding command's usage. Available flags vary by command.
