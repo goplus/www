@@ -12,12 +12,12 @@ const oldSha = 'a'.repeat(40);
 const newSha = 'b'.repeat(40);
 const digest = (value) => crypto.createHash('sha256').update(value).digest('hex');
 
-function fixture(t, { content = 'before\n', status = 'ahead', missing = false, baselineHash = digest('before\n'), files = ['doc/test.md'], sourcePaths = ['doc/test.md'], licensePath, oldContent = 'before\n', verifiedContent, pagePath = 'content/docs/example.mdx', pageText, pageMetadata = {} } = {}) {
+function fixture(t, { content = 'before\n', status = 'ahead', missing = false, baselineHash = digest('before\n'), files = ['doc/test.md'], sourcePaths = ['doc/test.md'], licensePath, sourceCommit, oldContent = 'before\n', verifiedContent, pagePath = 'content/docs/example.mdx', pageText, pageMetadata = {} } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'xgo-sync-test-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   for (const directory of ['scripts', 'content', 'upstream-sync']) fs.mkdirSync(path.join(root, directory));
   fs.writeFileSync(path.join(root, 'scripts/upstream-manifest.json'), JSON.stringify({ repository: 'goplus/xgo', ref: 'main', files }));
-  fs.writeFileSync(path.join(root, 'content/sources.json'), JSON.stringify({ licensePath, pages: sourcePaths.length ? { [pagePath]: { sourcePath: sourcePaths[0], additionalSourcePaths: sourcePaths.slice(1), ...pageMetadata } } : {} }));
+  fs.writeFileSync(path.join(root, 'content/sources.json'), JSON.stringify({ licensePath, sourceCommit, pages: sourcePaths.length ? { [pagePath]: { sourcePath: sourcePaths[0], additionalSourcePaths: sourcePaths.slice(1), ...pageMetadata } } : {} }));
   if (pageText) {
     fs.mkdirSync(path.dirname(path.join(root, pagePath)), { recursive: true });
     fs.writeFileSync(path.join(root, pagePath), pageText);
@@ -30,6 +30,7 @@ function fixture(t, { content = 'before\n', status = 'ahead', missing = false, b
     requests.push(url);
     let value;
     if (url.endsWith('/commits/main')) value = { sha: newSha, commit: { committer: { date: '2026-11-24T00:00:00Z' } } };
+    else if (sourceCommit && url.endsWith(`/commits/${sourceCommit}`)) value = { sha: sourceCommit, commit: { committer: { date: '2026-11-23T00:00:00Z' } } };
     else if (url.includes('/compare/')) value = { status };
     else if (url.includes(`/${oldSha}/`)) value = oldContent;
     else if (url.includes(`/${'c'.repeat(40)}/`) && verifiedContent) value = verifiedContent;
@@ -145,10 +146,9 @@ test('a license change flags local pages and leaves external source revisions un
 });
 
 test('explicit initialization records a clean pinned baseline and rejects pending page candidates', async (t) => {
-  const f = fixture(t, { files: ['doc/test.md', 'README.md'] });
+  const f = fixture(t, { files: ['doc/test.md', 'README.md'], sourceCommit: newSha });
   const sourcesPath = path.join(f.root, 'content/sources.json');
   const sources = JSON.parse(fs.readFileSync(sourcesPath, 'utf8'));
-  sources.sourceCommit = newSha;
   sources.pages['content/docs/llgo/index.mdx'] = { sourceRepository: 'xgo-dev/llgo', sourceCommit: oldSha, sourcePath: 'README.md' };
   fs.writeFileSync(sourcesPath, JSON.stringify(sources));
   const manifestPath = path.join(f.root, 'upstream-sync/manifest.json');
@@ -165,6 +165,36 @@ test('explicit initialization records a clean pinned baseline and rejects pendin
   const before = f.manifest();
   await assert.rejects(syncUpstream({ ...f, write: true, initialize: true }), /no pending/);
   assert.equal(f.manifest(), before);
+});
+
+test('initialization pins mapped files before tracking later changes on the branch', async (t) => {
+  const f = fixture(t, { sourceCommit: oldSha, sourcePaths: ['doc/test.md', 'doc/new.md'], content: 'after\n' });
+  const initialized = await syncUpstream({ ...f, write: true, initialize: true });
+  assert.deepEqual(initialized, { written: true, commit: oldSha, added: 0, changed: 0 });
+
+  const synchronized = await syncUpstream({ ...f, write: true });
+  assert.deepEqual(synchronized, { written: true, commit: newSha, added: 0, changed: 2 });
+  const { pages } = JSON.parse(fs.readFileSync(path.join(f.root, 'content/sources.json'), 'utf8'));
+  assert.deepEqual(pages['content/docs/example.mdx'].candidateChangedSources, ['doc/new.md', 'doc/test.md']);
+});
+
+test('the checked-in baseline covers every source requested by the site at the same revision', async (t) => {
+  const { root } = fixture(t);
+  for (const file of ['scripts/upstream-manifest.json', 'content/sources.json']) {
+    fs.copyFileSync(path.resolve(import.meta.dirname, '..', file), path.join(root, file));
+  }
+  const manifest = JSON.parse(fs.readFileSync(new URL('../upstream-sync/manifest.json', import.meta.url), 'utf8'));
+  const prefix = `https://raw.githubusercontent.com/${manifest.repository}/${manifest.commit}/`;
+  for (const file of manifest.files) file.sha256 = digest(file.path);
+  fs.writeFileSync(path.join(root, 'upstream-sync/manifest.json'), JSON.stringify(manifest));
+  const fetcher = async (url) => {
+    if (url.endsWith('/commits/' + manifest.ref)) return Response.json({ sha: manifest.commit });
+    assert.ok(url.startsWith(prefix), url);
+    return new Response(url.slice(prefix.length));
+  };
+  assert.deepEqual(await syncUpstream({ root, fetcher }), {
+    written: false, commit: manifest.commit, added: 0, changed: 0,
+  });
 });
 
 const mapping = { id: 'hello', sourcePath: 'doc/test.md', heading: 'Hello World', codeBlockIndex: 0 };

@@ -62,7 +62,9 @@ export async function syncUpstream({ root = process.cwd(), write = false, initia
     if (!response.ok) throw new Error(`Upstream request failed (${response.status}) for ${url}. No candidate was written.`);
     return json ? response.json() : response.text();
   }
-  const commit = await request(`${api}/commits/${encodeURIComponent(config.ref)}`);
+  const commitRef = initialize ? sources.sourceCommit : config.ref;
+  if (initialize && !/^[0-9a-f]{40}$/.test(commitRef ?? '')) throw new Error('Initialization requires a pinned source commit.');
+  const commit = await request(`${api}/commits/${encodeURIComponent(commitRef)}`);
   if (!/^[0-9a-f]{40}$/.test(commit.sha)) throw new Error('Invalid upstream commit SHA.');
   if (initialize) {
     const unverified = Object.values(sources.pages).some((page) => page.candidateSourceCommit ||
