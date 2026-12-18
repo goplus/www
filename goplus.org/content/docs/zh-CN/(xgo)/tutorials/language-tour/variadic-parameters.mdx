@@ -1,0 +1,33 @@
+---
+title: 可变参数
+description: "把任意个字符串或字符串切片中的元素传给同一个拼接函数。"
+---
+
+保存为 `variadic.xgo`，运行 `xgo run variadic.xgo`。
+
+用连字符拼接数量不定的字符串。
+
+```xgo title="variadic.xgo"
+import "strings"
+
+func joinstr(elements ...string) string {
+    return strings.join(elements, "-")
+}
+
+elements := []string{"geeks", "FOR", "geeks"}
+println joinstr("one")
+println joinstr("one", "two")
+println joinstr("one", "two", "three")
+println joinstr(elements...)
+```
+
+```text
+one
+one-two
+one-two-three
+geeks-FOR-geeks
+```
+
+`joinstr` 是可变参数函数。在最后一个参数的类型前写三个点，如 `elements ...string`，就可以传入任意个字符串，也可以一个都不传。函数体中用切片接收这些实参。
+
+如果已经有一个 `[]string`，用 `joinstr(elements...)` 把切片中的元素作为实参传入。省略 `...` 时，就会把一个 `[]string` 传到需要 `string` 的位置，导致编译失败。最后一次调用输出 `geeks-FOR-geeks`。

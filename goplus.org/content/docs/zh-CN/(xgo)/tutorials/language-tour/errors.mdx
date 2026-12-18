@@ -1,0 +1,74 @@
+---
+title: 错误
+description: "同时返回结果和错误，并从自定义错误中读取出错的参数。"
+---
+
+保存为 `errors.xgo`，运行 `xgo run errors.xgo`。
+
+分别用 `7` 和 `42` 调用两个函数。输入 `7` 时，两个函数都返回它加 `3` 的结果。输入 `42` 时，两个函数都报告错误。
+
+XGo 通常把错误作为最后一个返回值单独返回，类型是内置接口 `error`。从签名 `(int, error)` 就能看出函数会返回错误，调用方可以用普通的 `if` 处理。其他语言有不同的约定。Java 和 Ruby 使用异常，一些 C 函数则用同一个返回值表示计算结果或错误标记。
+
+```xgo title="errors.xgo"
+import (
+    "errors"
+)
+func f1(arg int) (int, error) {
+    if arg == 42 {
+        return -1, errors.new("can't work with 42")
+
+    }
+    return arg + 3, nil
+}
+type argError struct {
+    arg  int
+    prob string
+}
+
+func (e *argError) Error() string {
+    return sprintf("%d - %s", e.arg, e.prob)
+}
+
+func f2(arg int) (int, error) {
+    if arg == 42 {
+        return -1, &argError{arg, "can't work with it"}
+    }
+    return arg + 3, nil
+}
+for _, i := range []int{7, 42} {
+    if r, e := f1(i); e != nil {
+        println "f1 failed:", e
+    } else {
+        println "f1 worked:", r
+    }
+}
+for _, i := range []int{7, 42} {
+    if r, e := f2(i); e != nil {
+        println "f2 failed:", e
+    } else {
+        println "f2 worked:", r
+    }
+}
+_, e := f2(42)
+if ae, ok := e.(*argError); ok {
+    println ae.arg
+    println ae.prob
+}
+```
+
+```text
+f1 worked: 10
+f1 failed: can't work with 42
+f2 worked: 10
+f2 failed: 42 - can't work with it
+42
+can't work with it
+```
+
+`f1` 中的 `errors.new` 调用标准库函数 `errors.New`，创建一个消息为 `can't work with 42` 的错误。错误位置返回 `nil` 表示调用成功。
+
+`f2` 还告诉调用方哪个参数出了问题。`*argError` 实现了 `Error() string` 方法，因而满足 `error` 接口。`&argError{arg, "can't work with it"}` 创建一个结构体并取其地址。`arg` 字段保存被拒绝的整数，`prob` 字段保存原因。
+
+两个循环分别测试这两个函数，采用了 XGo 中常见的写法。以 `if r, e := f1(i); e != nil` 为例，调用函数和检查错误都写在同一条 `if` 语句中。循环按结果打印错误或计算出的整数。
+
+要通过 `error` 值读取自定义字段，可以使用类型断言。`ae, ok := e.(*argError)` 检查错误中保存的值是否为 `*argError`。这里 `ok` 为真，`ae.arg` 的值是 `42`，`ae.prob` 的值是 `can't work with it`。

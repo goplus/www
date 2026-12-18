@@ -1,0 +1,36 @@
+---
+title: 变量
+description: "声明一个或多个变量，观察类型推断和整数的零值。"
+---
+
+保存为 `vars.xgo`，运行 `xgo run vars.xgo`。
+
+用 `var` 声明变量，再输出它的值。每个变量都有类型。把变量传给函数时，编译器会根据变量的类型检查它能否作为这个函数的参数。
+
+```xgo title="vars.xgo"
+var a = "initial"
+
+println a
+var b, c int = 1, 2
+println b, c
+var d = true
+println d
+var e int
+println e
+f := "apple"
+println f
+```
+
+```text
+initial
+1 2
+true
+0
+apple
+```
+
+一条 `var` 声明既可以只声明一个名字，如 `var a = "initial"`，也可以同时声明多个名字。`var b, c int = 1, 2` 把 `b` 和 `c` 都声明为 `int` 类型。如果给了初始值，又省略了类型，XGo 就会从初始值推断类型。这里 `a` 的类型是 `string`，`d` 的类型是 `bool`。
+
+每种类型都有一个零值。声明变量时如果省略初始值，变量就取该类型的零值。因此，写下 `var e int` 后再输出 `e`，得到的是 `0`。
+
+短变量声明 `f := "apple"` 同时声明并初始化 `f`。在这个例子里，它和 `var f string = "apple"` 的效果相同。

@@ -1,0 +1,217 @@
+---
+title: For
+description: "Visit values, filter a numeric range, and control when a loop stops."
+---
+
+Save each program separately. Run `xgo run for-1.xgo` for the first one, then substitute the filename shown above each subsequent program.
+
+## Visit elements with `for` and `in`
+
+XGo uses one loop keyword, `for`, in several forms. Start with the common `for value in names` form. It gives you each value in a slice or map. You can also use `in` with a numeric range or a custom iterator.
+
+Write `for i, name in names` to include the slice index. A map gives you a key and a value instead. Use `for key, _ in m` to keep just the key. Each loop over the map can visit the entries in a different order.
+
+```xgo title="for-1.xgo" verify="xgo run for-1.xgo"
+names := ["Sam", "Peter"]
+for i, name in names {
+    println i, name
+}
+
+m := {"one": 1, "two": 2}
+for key, val in m {
+    println key, val
+}
+for key, _ in m {
+    println key
+}
+
+for val in names {
+    println val
+}
+for val in m {
+    println val
+}
+```
+
+One run produced the following output.
+
+```text
+0 Sam
+1 Peter
+one 1
+two 2
+one
+two
+Sam
+Peter
+1
+2
+```
+
+## Count by a step
+
+The range `start:end:step` includes the start and stops before the end. The start defaults to `0` and the step to `1`. Compare `:5` with `1:5`, then double the step in `1:5:2` to print only `1` and `3`.
+
+```xgo title="for-2.xgo"
+for i in :5 {
+    println i
+}
+
+for i in 1:5 {
+    println i
+}
+
+for i in 1:5:2 {
+    println i
+}
+```
+
+```text
+0
+1
+2
+3
+4
+1
+2
+3
+4
+1
+3
+```
+
+## Filter the values
+
+Any `for` loop that uses `in` can add an `if` condition. Both loops print the multiples of three below ten, including zero. The first reads a slice and the second generates the numbers as it goes.
+
+```xgo title="for-3.xgo"
+numbers := [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+for num in numbers if num%3 == 0 {
+    println num
+}
+
+for num in :10 if num%3 == 0 {
+    println num
+}
+```
+
+```text
+0
+3
+6
+9
+0
+3
+6
+9
+```
+
+## Repeat while a condition holds
+
+Add the integers from 1 through 100. The loop checks `i <= 100` before each iteration. Make sure to increment `i` in the body or the condition will stay true.
+
+Omit the condition and `for` repeats indefinitely. Here `sum` is already positive, so `break` exits the second loop on the first pass. You can also use `return` to leave the enclosing function.
+
+```xgo title="for-4.xgo"
+sum := 0
+i := 1
+for i <= 100 {
+    sum += i
+    i++
+}
+println sum
+
+for {
+    if sum > 0 {
+        break
+    }
+}
+```
+
+```text
+5050
+```
+
+## Keep the counter update in the loop header
+
+The C-style loop puts the initialization, test, and update together. This makes it harder to forget the update and run forever. At `6`, `continue` skips the print statement. The update `i += 2` still runs, so the next value is `8`.
+
+```xgo title="for-5.xgo"
+for i := 0; i < 10; i += 2 {
+    if i == 6 {
+        continue
+    }
+    println i
+}
+```
+
+```text
+0
+2
+4
+8
+```
+
+## Skip an iteration or stop the loop
+
+Use `continue` to skip the rest of the current iteration. You could write the same logic with an `if` and `else` chain. Use `break` to leave any form of `for` immediately.
+
+In this version of FizzBuzz, `continue` prevents the loop from printing the number after `Fizz`. The first `Buzz` at `5` ends the loop. To reach `FizzBuzz` at `15`, replace the `break` with `continue`.
+
+```xgo title="for-6.xgo"
+for i := 1; i <= 100; i++ {
+    if i%3 == 0 && i%5 == 0 {
+        println("FizzBuzz")
+        continue
+    }
+    if i%3 == 0 {
+        println("Fizz")
+        continue
+    }
+    if i%5 == 0 {
+        println("Buzz")
+        break
+    }
+    println(i)
+}
+```
+
+```text
+1
+2
+Fizz
+4
+Buzz
+```
+
+## Continue an outer loop
+
+In nested loops, an unlabeled `break` or `continue` applies to the innermost loop. Label the outer loop to target it by name.
+
+Print each character's byte offset, Unicode code point, and text. As soon as the inner loop prints the first `l` in a string, `continue outer` skips the remaining characters and the blank line. The outer loop moves on to the next string.
+
+```xgo title="for-7.xgo"
+samples := []string{"hello", "apple_π!"}
+outer:
+    for _, sample := range samples {
+        for i, r := range sample {
+            println(i, r, string(r))
+            if r == 'l' {
+                continue outer
+            }
+        }
+        println()
+    }
+```
+
+```text
+0 104 h
+1 101 e
+2 108 l
+0 97 a
+1 112 p
+2 112 p
+3 108 l
+```
+
+Try `break outer` in place of `continue outer`. The program stops after the first `l` in `hello` and never starts the second string.

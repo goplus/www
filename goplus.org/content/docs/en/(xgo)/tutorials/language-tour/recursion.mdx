@@ -1,0 +1,49 @@
+---
+title: Recursion
+description: "Compute a factorial and the first ten Fibonacci numbers with recursive functions."
+---
+
+Save the program as `recursion.xgo` and run `xgo run recursion.xgo`.
+
+Compute a factorial and a Fibonacci sequence by writing functions that call themselves. This is called recursion. Each function needs a base case that returns a value, and each recursive call must move closer to it. Otherwise, the calls can continue until the stack is exhausted.
+
+```xgo title="recursion.xgo"
+func factorial(i int) int {
+    if i <= 1 {
+        return 1
+    }
+    return i * factorial(i-1)
+}
+func fibonaci(i int) (ret int) {
+    if i == 0 {
+        return 0
+    }
+    if i == 1 {
+        return 1
+    }
+    return fibonaci(i-1) + fibonaci(i-2)
+}
+
+println "Factorial of 15 is", factorial(15)
+for i := 0; i < 10; i++ {
+    println fibonaci(i)
+}
+```
+
+```text
+Factorial of 15 is 1307674368000
+0
+1
+1
+2
+3
+5
+8
+13
+21
+34
+```
+
+For a nonnegative `i`, `factorial` returns `1` when `i <= 1`. For larger values, it multiplies `i` by `factorial(i-1)`. On a system with 64-bit `int`, `factorial(15)` gives `1307674368000`.
+
+The example names its second function `fibonaci`. Its base cases return `0` and `1`. For each larger index, it adds the preceding two Fibonacci numbers. The loop prints the values at indexes `0` through `9`, ending at `34`.

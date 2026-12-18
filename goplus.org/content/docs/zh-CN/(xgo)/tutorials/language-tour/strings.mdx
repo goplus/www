@@ -1,0 +1,55 @@
+---
+title: 字符串
+description: "拼接字符串，计算字节长度，使用转义序列，并书写多行字符串。"
+---
+
+保存为 `strings.xgo`，运行 `xgo run strings.xgo`。
+
+字符串是不可修改的字节序列，可以保存任意数据，通常用于保存文本。
+
+普通字符串使用双引号。转义序列为特殊字符指定含义。
+
+```text
+\n  换行
+\r  回车
+\t  制表符
+\u 或 \U  Unicode 码点
+\\ 反斜杠
+```
+
+```xgo title="strings.xgo"
+println("hello" + "\t" + "world") // hello   world
+println(len("helloword")) // 9
+str := "helloword"
+println(str)      // helloword
+println(len(str)) // 9
+str1 := "hello" + "word"
+println(str1) // helloword
+
+str2 := "my name is \t"
+str3 := "zs"
+
+println(str2 + str3) // my name is      zs
+const str4 = `First line
+Second line
+Third line
+`
+println(str4)
+```
+
+```text
+hello	world
+9
+helloword
+9
+helloword
+my name is 	zs
+First line
+Second line
+Third line
+
+```
+
+示例使用 `+` 拼接字符串，使用 `len` 计算字符串的字节长度。原始字符串字面量使用反引号。反引号中的文本可以跨越多行，换行符也会保留在字符串中。
+
+这里的 `"helloword"` 有 9 个字节。双引号里的字符串不能直接跨行，要用 `\n` 表示换行。反引号内的 `\n` 会原样保留。`str4` 的末尾已有一个换行符，`println` 又加了一个，所以 `Third line` 后还有一个空行。

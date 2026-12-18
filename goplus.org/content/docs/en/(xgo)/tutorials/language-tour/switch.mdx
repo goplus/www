@@ -1,0 +1,70 @@
+---
+title: Switch
+description: "Match values, test conditions, and run a second case with fallthrough."
+---
+
+Save the program as `switch-1.xgo` and run `xgo run switch-1.xgo`.
+
+## Match a number or a day
+
+Use `switch` to choose among several branches. The first `switch` compares `i` with each `case` in order. With `i` set to `2`, the program prints `Write 2 as two`.
+
+Group several expressions in one `case` by separating them with commas. Saturday and Sunday share a branch. The optional `default` branch handles all other days. The day and time messages depend on the local clock when you run the program.
+
+```xgo title="switch-1.xgo" verify="xgo run switch-1.xgo"
+import (
+    "time"
+)
+i := 2
+print "Write ", i, " as "
+switch i {
+case 1:
+    println "one"
+case 2:
+    println "two"
+case 3:
+    println "three"
+}
+switch time.now().weekday() {
+case time.Saturday, time.Sunday:
+    println "It's the weekend"
+default:
+    println "It's a weekday"
+}
+t := time.now()
+switch {
+case t.hour() < 12:
+    println "It's before noon"
+default:
+    println "It's after noon"
+}
+score := 80
+switch {
+case score < 50:
+    printf "%d < 50\n", score
+    fallthrough
+case score < 100:
+    printf "%d < 100\n", score
+    fallthrough
+case score < 200:
+    printf "%d < 200\n", score
+}
+```
+
+One run produced the following output.
+
+```text
+Write 2 as two
+It's a weekday
+It's after noon
+80 < 100
+80 < 200
+```
+
+## Test conditions in order
+
+Omit the expression after `switch` to write a series of tests like an `if` and `else if` chain. The first true case wins. Case expressions can use values computed at run time. Here `t.hour() < 12` selects the morning message. The other branch includes noon.
+
+## Run the next case with `fallthrough`
+
+A matching case normally ends the switch without an explicit `break`. With `score` set to `80`, the first match is `score < 100`. Its `fallthrough` runs the body of the next case without testing `score < 200`. Remove that `fallthrough` to see the last line disappear.

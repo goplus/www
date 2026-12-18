@@ -19,6 +19,7 @@ const docs = defineDocs({
         filterElement(node) {
           if (node.type !== 'mdxJsxFlowElement') return true;
           if (node.name === 'TabsList' || node.name === 'RunnableXGo') return false;
+          if (node.name === 'div' && node.children.length > 0) return 'children-only';
           if (node.name === 'Tabs' || node.name === 'TabsContent') return 'children-only';
           return true;
         },

@@ -1,0 +1,153 @@
+---
+title: Interface Satisfaction
+description: Assign values to interfaces, inspect the visible method set, and group types by shared behavior.
+---
+
+Save each program separately. Run `xgo run interface-satisfy-1.xgo` for the first one, then substitute the filename shown above each subsequent program. The first two examples demonstrate compile errors.
+
+## Satisfy an interface implicitly
+
+XGo has no `implement` keyword. A type satisfies an interface when its method set contains every method required by the interface.
+
+Predict which assignments will fail to compile. A `*os.File` implements `io.Reader`, `io.Writer`, `io.Closer`, and `io.ReadWriter`. A `*bytes.Buffer` implements all but `io.Closer`.
+
+```xgo title="interface-satisfy-1.xgo" verify="xgo run interface-satisfy-1.xgo"
+import (
+    "bytes"
+    "io"
+    "os"
+    "time"
+)
+
+var w io.Writer
+
+w = os.Stdout         // OK: *os.File has Write method
+w = new(bytes.Buffer) // OK: *bytes.Buffer has Write method
+w = time.Second       // compile error: time.Duration lacks Write method
+
+var rwc io.ReadWriteCloser
+rwc = os.Stdout         // OK: *os.File has Read, Write, Close methods
+rwc = new(bytes.Buffer) // compile error: *bytes.Buffer lacks Close method
+
+w = rwc // OK: io.ReadWriteCloser interface has Write method
+rwc = w // compile error: io.Writer lacks Read and Close
+```
+
+Compilation fails with the following diagnostics.
+
+```text
+cannot use Second (type time.Duration) as type io.Writer in assignment
+cannot use new(bytes.Buffer) (type *bytes.Buffer) as type io.ReadWriteCloser in assignment
+cannot use w (type io.Writer) as type io.ReadWriteCloser in assignment
+```
+
+The assignments marked `OK` follow the rule. `*os.File` supplies the methods required by `io.Writer` and `io.ReadWriteCloser`. `*bytes.Buffer` supplies `Read` and `Write` but no `Close`, so the assignment to `rwc` fails. `time.Duration` has no `Write` method, so assigning it to `w` fails. You can assign either an `io.ReadWriter` or an `io.ReadWriteCloser` to an `io.Writer` because both include `Write`. The reverse assignment fails because `io.Writer` does not promise `Read` or `Close`.
+
+## Call only the methods revealed by an interface
+
+An interface value carries a concrete value, but its static interface type controls which methods you can call through that variable.
+
+```xgo title="interface-satisfy-2.xgo" verify="xgo run interface-satisfy-2.xgo"
+import (
+    "io"
+    "os"
+)
+
+os.Stdout.Write([]byte("hello")) // OK: *os.File has Write method
+os.Stdout.Close()                // OK: *os.File has Close method
+var w io.Writer
+w = os.Stdout
+w.Write([]byte("hello")) // OK: io.Writer has Write method
+w.Close()                // compile error: io.Writer lacks Close method
+```
+
+Compilation fails with the following diagnostics.
+
+```text
+w.Close undefined (type io.Writer has no field or method Close)
+```
+
+Both `os.Stdout.Close()` and `w.Write` pass type checking. Closing standard output would prevent a later write from succeeding. `w.Close` is rejected because `io.Writer` exposes only `Write`.
+
+## Describe a common artifact
+
+A concrete type can satisfy several unrelated interfaces. A catalog of digitized cultural artifacts might contain these types.
+
+- `Album`
+- `Book`
+- `Movie`
+- `Magazine`
+- `Podcast`
+- `TVEpisode`
+- `Track`
+
+The shared properties can be expressed with one interface.
+
+```xgo title="interface-satisfy-4.xgo" verify="xgo run interface-satisfy-4.xgo"
+import "time"
+
+type Artifact interface {
+    Title() string
+    Creators() []string
+    Created() time.Time
+}
+```
+
+These declarations produce no output.
+
+`Artifact` requires a title, a list of creators, and a creation time. Each concrete artifact type can satisfy it in its own way.
+
+## Group narrower capabilities
+
+Printed text, audio, and video expose different capabilities.
+
+```xgo title="interface-satisfy-5.xgo" verify="xgo run interface-satisfy-5.xgo"
+import (
+    "io"
+    "time"
+)
+
+type Text interface {
+    Pages() int
+    Words() int
+    PageSize() int
+}
+
+type Audio interface {
+    Stream() (io.ReadCloser, error)
+    RunningTime() time.Duration
+    Format() string // e.g., "MP3", "WAV"
+}
+
+type Video interface {
+    Stream() (io.ReadCloser, error)
+    RunningTime() time.Duration
+    Format() string // e.g., "MP4", "WMV"
+    Resolution() (x, y int)
+}
+```
+
+These declarations produce no output.
+
+`Text` applies to books and magazines. `Audio` applies to recordings. `Video` adds a screen resolution for movies and television episodes. These interfaces overlap where their method sets overlap.
+
+You can define another interface later when two groups need the same operations.
+
+```xgo title="interface-satisfy-6.xgo" verify="xgo run interface-satisfy-6.xgo"
+import (
+    "io"
+    "time"
+)
+
+type Streamer interface {
+    Stream() (io.ReadCloser, error)
+    RunningTime() time.Duration
+    Format() string
+}
+```
+
+These declarations produce no output.
+
+`Streamer` captures the methods common to `Audio` and `Video`. You do not need to edit any existing concrete type to add this grouping. This is useful when the concrete type comes from a package maintained by another author. The types still need the shared methods for the grouping to be meaningful.
+
+See [interface types](/docs/reference/mini-specification#interface-types) and [method sets](/docs/reference/mini-specification#method-sets).

@@ -1,0 +1,67 @@
+---
+title: Lambda 表达式
+description: "把匿名函数传给 transform、从函数中返回它，或在定义后立即调用。"
+---
+
+每段程序单独保存。先运行 `xgo run lambda-expressions-1.xgo`，再把命令中的文件名换成下一段的文件名。
+
+用一个就地定义的函数计算切片中每个数的平方。Lambda 表达式让你在需要函数的地方直接写下它，无需取名。
+
+## 把 Lambda 表达式传给函数
+
+`transform` 对每个元素调用传入的函数。XGo 的简写 `x => x * x` 求出平方，得到 `[1 4 9]`。Lambda 表达式也可以使用带有 `return` 的语句块。第二次调用用这种写法取绝对值，得到 `[3 1 5]`。
+
+```xgo title="lambda-expressions-1.xgo"
+func transform(a []float64, f func(float64) float64) []float64 {
+    return [f(x) for x in a]
+}
+
+y := transform([1, 2, 3], x => x * x)
+println y // [1 4 9]
+
+z := transform([-3, 1, -5], x => {
+    if x < 0 {
+        return -x
+    }
+    return x
+})
+println z // [3 1 5]
+```
+
+```text
+[1 4 9]
+[3 1 5]
+```
+
+## 返回匿名函数
+
+在 `func` 后省略函数名就能写出一个函数值。`returnLambda()` 返回这个函数，供后续调用。调用 `consoleLog` 时才会打印 `Hello`。
+
+```xgo title="lambda-expressions-2.xgo"
+func returnLambda() func(string) {
+    return func(msg string) {
+        println msg
+    }
+}
+
+consoleLog := returnLambda()
+consoleLog "Hello"
+```
+
+```text
+Hello
+```
+
+## 立即调用匿名函数
+
+在函数体的右花括号后面加上一对圆括号，把实参放在里面。这里的 `("Hello")` 会立即调用刚定义的函数。
+
+```xgo title="lambda-expressions-3.xgo"
+func(msg string) {
+    println msg
+}("Hello")
+```
+
+```text
+Hello
+```

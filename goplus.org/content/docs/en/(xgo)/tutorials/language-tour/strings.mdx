@@ -1,0 +1,55 @@
+---
+title: Strings
+description: "Concatenate strings, measure their byte length, use escape sequences, and write multiline strings."
+---
+
+Save the program as `strings.xgo` and run `xgo run strings.xgo`.
+
+A string is an immutable sequence of bytes. Strings can hold arbitrary data and commonly store text.
+
+Use double quotes for ordinary strings. Escape sequences give special characters their meaning.
+
+```text
+\n  line break
+\r  carriage return
+\t  tab
+\u or \U  Unicode code point
+\\  backslash
+```
+
+```xgo title="strings.xgo"
+println("hello" + "\t" + "world") // hello   world
+println(len("helloword")) // 9
+str := "helloword"
+println(str)      // helloword
+println(len(str)) // 9
+str1 := "hello" + "word"
+println(str1) // helloword
+
+str2 := "my name is \t"
+str3 := "zs"
+
+println(str2 + str3) // my name is      zs
+const str4 = `First line
+Second line
+Third line
+`
+println(str4)
+```
+
+```text
+hello	world
+9
+helloword
+9
+helloword
+my name is 	zs
+First line
+Second line
+Third line
+
+```
+
+The example concatenates strings with `+` and measures their byte length with `len`. A raw string literal uses backquotes. The text between backquotes can span lines, and XGo keeps the line breaks as part of the string.
+
+Here `"helloword"` occupies nine bytes. A double-quoted string cannot span lines. Use `\n` to insert a line break. Inside backquotes, `\n` stays literal. The raw string `str4` ends with a line break and `println` adds another, leaving a blank line after `Third line`.

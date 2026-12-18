@@ -1,0 +1,123 @@
+---
+title: 类型断言
+description: 用类型断言提取接口中的具体值，并用双结果形式处理失败。
+---
+
+每段程序单独保存。先运行 `xgo run type-assert-1.xgo`，再把命令中的文件名换成下一段的文件名。前两段的断言会触发 panic。
+
+## 断言具体类型
+
+类型断言的形式是 `x.(T)`。操作数 `x` 必须是接口类型。如果 `T` 是具体类型，只有当 `x` 的动态类型恰好是 `T` 时断言才成功。断言成功时，取出 `x` 中原有的值，结果类型为 `T`。
+
+```xgo title="type-assert-1.xgo" verify="xgo run type-assert-1.xgo"
+import (
+    "bytes"
+    "io"
+    "os"
+)
+
+var w io.Writer
+
+w = os.Stdout
+f := w.(*os.File)      // success: f == os.Stdout
+c := w.(*bytes.Buffer) // panic: interface conversion: io.Writer is *os.File, not *bytes.Buffer
+printf "f: %T, c: %T", f, c
+```
+
+预期会触发 panic，以下只列出输出和报错的首行。
+
+```text
+panic: interface conversion: io.Writer is *os.File, not *bytes.Buffer
+```
+
+`w` 保存着 `os.Stdout`，因此断言为 `*os.File` 会成功。断言为 `*bytes.Buffer` 会失败，因为动态类型不同。单结果形式的断言失败时会触发 panic。第二次断言故意保留在成功断言之后，让程序展示这个 panic。
+
+## 断言另一个接口
+
+当 `T` 是接口类型时，断言会检查动态类型是否满足这个接口。结果仍然是接口值，动态类型和动态值保持不变，但表达式的静态方法集变成目标接口的方法集。
+
+```xgo title="type-assert-2.xgo" verify="xgo run type-assert-2.xgo"
+import (
+    "io"
+    "os"
+)
+
+type ByteCounter struct {
+}
+
+func (b *ByteCounter) Write(bytes []byte) (n int, err error) {
+    n = 0
+    err = nil
+    return
+}
+
+var w io.Writer
+
+w = os.Stdout
+rw := w.(io.ReadWriter) // success: *os.File has both Read and Write
+w = new(ByteCounter)
+rw = w.(io.ReadWriter) // panic: *ByteCounter has no Read method
+
+printf "rw: %T\n", rw
+```
+
+预期会触发 panic，以下只列出输出和报错的首行。
+
+```text
+panic: interface conversion: *main.ByteCounter is not io.ReadWriter: missing method Read
+```
+
+`*os.File` 同时实现了 `io.Reader` 和 `io.Writer`，所以第一次断言成功。`*ByteCounter` 实现了 `io.Writer`，却没有 `io.Reader`，所以第二次断言会 panic。类型断言不会提取新的具体值。
+
+## 断言限制更少的接口
+
+nil 接口值没有动态类型。对它进行任何断言都会失败。如果目标接口要求的方法都是原接口已有的方法，那么只要原接口值不为 nil，断言就会成功。
+
+```xgo title="type-assert-3.xgo"
+import (
+    "io"
+    "os"
+)
+
+var w io.Writer
+var rw io.ReadWriter = os.Stdout
+
+w = rw             // io.ReadWriter is assignable to io.Writer
+w = rw.(io.Writer) // fails only if rw == nil
+
+printf "w: %T\nrw: %T", w, rw
+```
+
+```text
+w: *os.File
+rw: *os.File
+```
+
+`rw` 已经可以赋给 `w`，因为 `io.ReadWriter` 包含 `Write`。`rw.(io.Writer)` 表达同样的方法集关系，只有 `rw` 为 nil 时才会失败。
+
+## 使用双结果形式
+
+把断言赋给两个变量时，第二个结果报告断言是否成功。
+
+```xgo title="type-assert-4.xgo"
+import (
+    "bytes"
+    "io"
+    "os"
+)
+
+var w io.Writer = os.Stdout
+
+f, fok := w.(*os.File)      // success: fok, f == os.Stdout
+b, bok := w.(*bytes.Buffer) // failure: !bok, b == nil
+
+printf "f: %T, fok: %v\n", f, fok // f: *os.File, fok: true
+printf "b: %v, bok: %v", b, bok   // b: <nil>, bok: false
+```
+
+```text
+f: *os.File, fok: true
+b: <nil>, bok: false
+```
+
+第二个变量通常命名为 `ok`。失败时 `ok` 为 false，第一个结果是断言目标类型的零值。这里的 `b` 是 nil 的 `*bytes.Buffer`。参见[类型断言](/zh-CN/docs/tutorials/by-example/interfaces#类型断言)。

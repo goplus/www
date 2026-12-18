@@ -1,0 +1,33 @@
+---
+title: Variadic Parameters
+description: "Join individual strings or the elements of a string slice in a single call."
+---
+
+Save the program as `variadic.xgo` and run `xgo run variadic.xgo`.
+
+Join a varying number of strings with a hyphen.
+
+```xgo title="variadic.xgo"
+import "strings"
+
+func joinstr(elements ...string) string {
+    return strings.join(elements, "-")
+}
+
+elements := []string{"geeks", "FOR", "geeks"}
+println joinstr("one")
+println joinstr("one", "two")
+println joinstr("one", "two", "three")
+println joinstr(elements...)
+```
+
+```text
+one
+one-two
+one-two-three
+geeks-FOR-geeks
+```
+
+`joinstr` is a variadic function. The three dots before the type of its last parameter, `elements ...string`, let callers pass any number of strings, including zero. The function receives those arguments as a slice.
+
+When you already have a `[]string`, use `joinstr(elements...)` to pass its elements as the arguments. Without `...`, the call would supply a single `[]string` where a `string` is required and fail to compile. The final call prints `geeks-FOR-geeks`.

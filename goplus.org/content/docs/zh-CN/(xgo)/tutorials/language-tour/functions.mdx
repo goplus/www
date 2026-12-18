@@ -1,0 +1,31 @@
+---
+title: 函数
+description: "定义并调用两个函数，分别计算两个整数和三个整数的和。"
+---
+
+保存为 `funcs.xgo`，运行 `xgo run funcs.xgo`。
+
+写两个求和函数，并打印计算结果。
+
+```xgo title="funcs.xgo"
+func plus(a int, b int) int {
+    return a + b
+}
+func plusPlus(a, b, c int) int {
+    return a + b + c
+}
+res := plus(1, 2)
+println "1+2 =", res
+
+res = plusPlus(1, 2, 3)
+println "1+2+3 =", res
+```
+
+```text
+1+2 = 3
+1+2+3 = 6
+```
+
+`plus` 接收两个 `int` 参数，返回的和也是 `int`。要在函数体中返回表达式的值，需要写 `return`。单独写在最后一行的表达式不会自动返回。
+
+连续几个参数的类型相同时，可以只在最后一个参数名后写类型。`plusPlus(a, b, c int)` 中的 `a`、`b` 和 `c` 都是 `int`。用 `函数名(实参)` 调用函数。这里 `plus(1, 2)` 得到 `3`，`plusPlus(1, 2, 3)` 得到 `6`。

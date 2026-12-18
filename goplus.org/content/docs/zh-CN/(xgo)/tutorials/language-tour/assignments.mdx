@@ -1,0 +1,46 @@
+---
+title: 赋值
+description: "给变量赋值，再用一条语句交换两个变量的值。"
+---
+
+每段程序单独保存。先运行 `xgo run assign-1.xgo`，再把命令中的文件名换成下一段的文件名。
+
+先给 `age` 赋值，再交换 `a` 和 `b` 的值。
+
+## 用等号赋值
+
+`var age int` 声明变量，`age = 21` 给它赋新值。你也可以一次给多个变量赋值。执行 `a, b = b, a` 时，XGo 会先读出等号右边的两个值，然后再写入左边的变量，所以交换两个值无需临时变量。
+
+```xgo title="assign-1.xgo"
+var age int
+
+age = 21 // = is used for assigning.
+println age
+
+var a, b int = 0, 1
+a, b = b, a  // The values of multiple variables can be changed in one line.
+println a, b // 1 0
+```
+
+```text
+21
+1 0
+```
+
+## 同时声明和初始化
+
+短变量声明 `age := 21` 在创建 `age` 的同时为它设置初始值。用这种写法也可以同时声明多个变量。下面的 `a, b := 0, 1` 声明了两个新变量，下一行再用 `=` 交换它们的值。
+
+```xgo title="assign-2.xgo"
+age := 21 // age is declared and initialized to 21
+println age
+
+a, b := 0, 1 // multiple variables can be declared and initialized on one line.
+a, b = b, a
+println a, b // 1 0
+```
+
+```text
+21
+1 0
+```

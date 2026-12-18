@@ -52,7 +52,8 @@ function remarkRunnableXGo() {
     const locale = directoryMatch?.[1] ?? legacyMatch?.[2] ?? 'en';
     const contentPath = directoryMatch?.[2] ?? `${legacyMatch?.[1] ?? ''}.mdx`;
     const byExample = contentPath.startsWith('(xgo)/tutorials/by-example/');
-    if (!byExample && !/(?:^|\/)\(xgo\)\/(?:tutorials\/[^/]+|getting-started\/hello-world|interoperability\/go|xgo-from-scratch|xgo-for-go-developers)\.mdx$/.test(`/${contentPath}`)) return;
+    const languageTour = contentPath.startsWith('(xgo)/tutorials/language-tour/');
+    if (!languageTour && !byExample && !/(?:^|\/)\(xgo\)\/(?:tutorials\/[^/]+|getting-started\/hello-world|interoperability\/go|xgo-from-scratch|xgo-for-go-developers)\.mdx$/.test(`/${contentPath}`)) return;
     const sourceBlocks: { index: number; name: string; code: string; eligible: boolean }[] = [];
     const inserts: { index: number; node: Root['children'][number] }[] = [];
 

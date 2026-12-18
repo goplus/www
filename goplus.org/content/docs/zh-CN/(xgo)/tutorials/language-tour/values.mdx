@@ -1,0 +1,30 @@
+---
+title: 值
+description: "拼接字符串，计算加法和除法，并组合布尔值。"
+---
+
+保存为 `values.xgo`，运行 `xgo run values.xgo`。
+
+用 `println` 查看包含字符串、整数、浮点数和布尔值的表达式分别会得到什么结果。
+
+```xgo title="values.xgo"
+println "X"+"Go"
+println "1+1 =", 1+1
+println "7.0/3.0 =", 7.0/3.0
+println true && false
+println true || false
+println !true
+```
+
+```text
+XGo
+1+1 = 2
+7.0/3.0 = 2.3333333333333335
+false
+true
+false
+```
+
+两个字符串之间的 `+` 会按顺序拼接文字。第一行把 `"X"` 和 `"Go"` 拼成 `XGo`。两个数之间的 `+` 表示加法。接下来的两行先输出整数相加的结果，再输出浮点数相除的结果。
+
+最后三行使用布尔值 `true`（真）和 `false`（假）。`&&` 表示“且”，两边都为真时结果才为真。`||` 表示“或”，两边至少有一边为真时结果就为真。`!` 表示“非”，把真变成假，把假变成真。

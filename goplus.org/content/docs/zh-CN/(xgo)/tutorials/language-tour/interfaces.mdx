@@ -1,0 +1,113 @@
+---
+title: 接口
+description: 定义几何图形接口，为两种形状实现接口，再测量它们的面积和周长。
+---
+
+每段程序单独保存。先运行 `xgo run interfaces-1.xgo`，再把命令中的文件名换成下一段的文件名。
+
+## 声明接口和形状
+
+`geometry` 接口要求 `area()` 和 `perim()` 两个方法。只要类型提供这两个方法，就可以在需要 `geometry` 的地方使用它。第一个片段声明接口、`rect`、`circle` 以及圆形的方法。
+
+```xgo title="interfaces-1.xgo" verify="xgo run interfaces-1.xgo"
+import "math"
+type geometry interface {
+    area() float64
+    perim() float64
+}
+type rect struct {
+    width  float64
+    height float64
+}
+
+type circle struct {
+    radius float64
+}
+func (c circle) area() float64 {
+    return math.Pi * c.radius * c.radius
+}
+
+func (c circle) perim() float64 {
+    return 2 * math.Pi * c.radius
+}
+```
+
+这段代码只包含声明，运行时没有输出。
+
+到这里，`circle` 已经实现了接口。`rect` 还缺少两个方法。
+
+## 通过接口测量值
+
+为 `rect` 实现两个方法，再把矩形和圆形传给 `measure`。
+
+```xgo title="interfaces-2.xgo"
+import (
+    "math"
+)
+
+type geometry interface {
+    area() float64
+    perim() float64
+}
+
+type rect struct {
+    width  float64
+    height float64
+}
+
+type circle struct {
+    radius float64
+}
+
+func (r rect) area() float64 {
+    return r.width * r.height
+}
+
+func (r rect) perim() float64 {
+    return 2 * (r.width + r.height)
+}
+
+func (c circle) area() float64 {
+    return math.Pi * c.radius * c.radius
+}
+
+func (c circle) perim() float64 {
+    return 2 * math.Pi * c.radius
+}
+
+func measure(g geometry) {
+    println(g)
+    println("area:", g.area())
+    println("perimeter:", g.perim())
+}
+
+r := rect{width: 6, height: 9}
+c := circle{radius: 2}
+
+measure(r)
+measure(c)
+
+/*
+Run results:
+
+{6 9}
+area: 54
+perimeter: 30
+{2}
+area: 12.566370614359172
+perimeter: 12.566370614359172
+*/
+```
+
+```text
+{6 9}
+area: 54
+perimeter: 30
+{2}
+area: 12.566370614359172
+perimeter: 12.566370614359172
+```
+
+`measure` 接受一个 `geometry` 值，因此只能调用接口要求的方法。具体值仍然提供真正的实现。程序会分别打印两种形状的面积和周长。
+
+方法集和接口嵌入规则见[接口类型](/zh-CN/docs/reference/mini-specification#接口类型)。

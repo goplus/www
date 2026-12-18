@@ -1,0 +1,119 @@
+---
+title: 接口值
+description: 比较 nil 接口值，区分接口中的 nil 指针，并检查动态类型。
+---
+
+每段程序单独保存。先运行 `xgo run interface-values-1.xgo`，再把命令中的文件名换成下一段的文件名。前几段分别演示空指针、编译错误和运行时比较失败。
+
+## 比较接口零值
+
+类型和该类型的值是两个概念。XGo 是静态类型语言，类型信息在编译时确定。接口值保存动态类型描述符和动态值。描述符记录类型名称和方法等信息。接口的零值不包含这两个部分。
+
+```xgo title="interface-values-1.xgo" verify="xgo run interface-values-1.xgo"
+import (
+    "bytes"
+    "io"
+    "os"
+)
+
+var w io.Writer
+
+println w == nil
+
+var w2 io.Writer = os.Stdout
+
+w2 = nil // same as w, both w and w2 interface variable has zero value
+
+println w2 == nil
+
+var r *bytes.Reader
+
+println r == nil
+
+var r2 io.Reader = r // r2 has non-zero interface value. Its dynamic type is *bytes.Reader and its dynamic value is nil. So the result of r2 == nil is false
+
+if r2 != nil {
+    slice := []byte{}
+    r2.Read(slice) // panic: runtime error: invalid memory address or nil pointer dereference
+}
+```
+
+预期会触发 panic，以下只列出输出和报错的首行。
+
+```text
+true
+true
+true
+panic: runtime error: invalid memory address or nil pointer dereference
+```
+
+`w` 是零值 `io.Writer` 接口，因此 `w == nil` 为 true。把 nil 赋给 `w2` 后，它也变成同样的零接口值。指针变量 `r` 为 nil，但把它赋给 `r2` 时，接口保存了动态类型 `*bytes.Reader` 和一个值为 nil 的指针。接口本身不是 nil，因此 `r2 == nil` 为 false。通过这个 nil 指针调用 `Read` 会触发运行时的 nil 指针 panic。
+
+## 比较接口值
+
+整数、字符串等基本类型的值和指针可以用 `==` 和 `!=` 比较。切片、映射和函数只能与 `nil` 比较。
+
+两个接口都为 nil，或动态类型相同且动态值相等时，接口值才相等。因此，只要动态值可比较，接口值就可以用作 map 键或 switch 操作数。
+
+```xgo title="interface-values-2.xgo" verify="xgo run interface-values-2.xgo"
+var x = []any{1, 2, 3}
+var y = []any{1, 2, 3}
+
+println(x == y) // compile error: a slice can only be compared to nil
+```
+
+这段代码会在编译时被拒绝。诊断信息的关键部分如下。
+
+```text
+invalid operation: x == y (slice can only be compared to nil)
+```
+
+变量 `x` 和 `y` 的具体类型是 `[]any`。切片只能与 nil 比较，所以 `x == y` 会在运行前被拒绝。原教程把此处的结果写成了 panic。要触发这个 panic，先把切片装入接口。
+
+## 触发运行时 panic
+
+把两个 `[]int` 切片分别存入 `any` 类型的变量。此时比较可以通过静态检查，但运行时比较不可比较的动态切片时会触发 panic。
+
+```xgo title="comparison.xgo" verify="xgo run comparison.xgo"
+var x any = []int{1, 2, 3}
+var y any = []int{1, 2, 3}
+
+println(x == y)
+```
+
+```text
+panic: runtime error: comparing uncomparable type []int
+```
+
+接口比较在编译时有效，因为两个操作数的接口类型相同。运行时会 panic，因为两个动态值的类型都是不可比较的 `[]int`。只有确定动态值可比较时，才比较接口值。比较包含接口的结构体或数组、用接口作映射的键或 `switch` 的操作数时，都有同样的风险。
+
+## 检查动态类型
+
+需要查看接口值的动态类型时，使用 `%T` 格式动词。nil 接口没有动态类型可供打印。
+
+```xgo title="interface-values-3.xgo"
+import (
+    "bytes"
+    "fmt"
+    "io"
+    "os"
+)
+
+var w io.Writer
+
+fmt.printf("%T\n", w) // "<nil>"
+
+w = os.Stdout
+fmt.printf("%T\n", w) // "*os.File"
+
+w = new(bytes.Buffer)
+fmt.printf("%T\n", w) // "*bytes.Buffer"
+```
+
+```text
+<nil>
+*os.File
+*bytes.Buffer
+```
+
+第一次调用打印 `<nil>`。把 `os.Stdout` 赋给 `w` 后，动态类型变成 `*os.File`。再赋给一个新缓冲区后，动态类型变成 `*bytes.Buffer`。`fmt` 包在内部使用反射取得这个类型名。参见[接口类型](/zh-CN/docs/reference/mini-specification#接口类型)和[比较运算符](/zh-CN/docs/reference/mini-specification#比较运算符)。

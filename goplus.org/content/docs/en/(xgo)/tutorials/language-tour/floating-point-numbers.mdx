@@ -1,0 +1,26 @@
+---
+title: Floating-Point Numbers
+description: "Write floating-point literals and understand division by zero and comparison precision."
+---
+
+Save the program as `numbers.xgo` and run `xgo run numbers.xgo`.
+
+XGo has two floating-point types, `float32` and `float64`. A floating-point literal defaults to `float64`.
+
+A floating-point value cannot represent every decimal value exactly. Avoid using floating-point values for money or another quantity that needs an exact decimal representation. Although `==` and `!=` work on floating-point values, direct equality can produce surprising results because of rounding. Compare the absolute difference with a tolerance (epsilon) chosen for your required accuracy.
+
+XGo accepts floating-point literals written with a power of ten. In this program, `f0` is 420, so `f0/0` produces positive infinity and prints `+Inf`.
+
+```xgo title="numbers.xgo"
+f0 := 42e1   // 420
+f1 := 123e-2 // 1.23
+f2 := 456e+2 // 45600
+f3 := 1.0
+println(f0, f1, f2, f3, f0/0)
+```
+
+```text
+420 1.23 45600 1 +Inf
+```
+
+A zero floating-point value behaves differently. If you write `f := 0.0` and then run `println f/0`, XGo prints `NaN`, which means “not a number.”

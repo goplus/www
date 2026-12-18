@@ -1,0 +1,47 @@
+---
+title: Methods with a Pointer Receiver
+description: Scale the coordinates of a point in place and compare the result with a value receiver.
+---
+
+Save the program as `ptr-methods-1.xgo` and run `xgo run ptr-methods-1.xgo`.
+
+## Change the original point
+
+Multiply both coordinates of `Vertex{3, 4}` by ten. Give `Scale` a pointer receiver so the change is still visible when you call `Abs`.
+
+Write a pointer receiver as `(v *T)`. Here `T` is `Vertex`, a type defined in the same package. The base type `T` cannot itself be a pointer such as `*int` or an interface.
+
+```xgo title="ptr-methods-1.xgo"
+import (
+    "math"
+)
+
+type Vertex struct {
+    X, Y float64
+}
+
+func (v Vertex) Abs() float64 {
+    return math.sqrt(v.X*v.X + v.Y*v.Y)
+}
+
+func (v *Vertex) Scale(f float64) {
+    v.X = v.X * f
+    v.Y = v.Y * f
+}
+
+v := Vertex{3, 4}
+v.scale 10
+println v.abs()
+```
+
+```text
+50
+```
+
+XGo accepts `v.scale 10` as a call to `v.Scale(10)`. Since `v` is a variable whose address you can take, the call passes `&v` to `Scale`. The method changes the coordinates to `(30, 40)`. The call `v.abs()` then returns `50`. XGo allows the lowercase spelling `math.sqrt` for the exported Go function `math.Sqrt`.
+
+## Try a value receiver
+
+Change only `(v *Vertex)` on `Scale` to `(v Vertex)`. Run the program again. The result drops to `5`.
+
+A value receiver gets a copy of the point, just like an ordinary function parameter. Assignments to `v.X` and `v.Y` now change only that copy. Pointer receivers are common because methods often need to update the original value. A value receiver works for `Abs` because it only reads the coordinates.

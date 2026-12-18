@@ -1,0 +1,63 @@
+---
+title: Methods
+description: Define Abs on a struct and a numeric type, then call it on a value of each type.
+---
+
+Save each program separately. Run `xgo run methods-1.xgo` for the first one, then substitute the filename shown above each subsequent program.
+
+## Give a point a method
+
+Calculate the distance from `Vertex{3, 4}` to the origin. You can define a method directly on `Vertex` without declaring a class.
+
+A method is a function with an extra parameter called the *receiver*. Write the receiver in its own pair of parentheses between `func` and the method name.
+
+```xgo title="methods-1.xgo"
+import (
+    "math"
+)
+
+type Vertex struct {
+    X, Y float64
+}
+
+func (v Vertex) Abs() float64 {
+    return math.Sqrt(v.X*v.X + v.Y*v.Y)
+}
+
+v := Vertex{3, 4}
+println(v.Abs())
+```
+
+```text
+5
+```
+
+In `func (v Vertex) Abs() float64`, `v` is the receiver. The call `v.Abs()` supplies the point to the method. The square root of `3*3 + 4*4` is `5`.
+
+## Give a number a method
+
+Define `MyFloat` with underlying type `float64`. Its `Abs` method returns the absolute value of a number, so calling it on `-math.Sqrt2` gives the positive square root of two.
+
+```xgo title="methods-2.xgo"
+import (
+    "math"
+)
+
+type MyFloat float64
+
+func (f MyFloat) Abs() float64 {
+    if f < 0 {
+        return float64(-f)
+    }
+    return float64(f)
+}
+
+f := MyFloat(-math.Sqrt2)
+println(f.Abs())
+```
+
+```text
+1.4142135623730951
+```
+
+For an ordinary method with receiver `T` or `*T`, define `T` in the same package as the method. You cannot attach a method directly to a type from another package or a built-in type such as `int`. Defining `MyFloat` gives you a local type with its own [method set](/docs/reference/mini-specification#method-sets).

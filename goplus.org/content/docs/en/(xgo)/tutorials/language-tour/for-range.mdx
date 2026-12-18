@@ -1,0 +1,53 @@
+---
+title: For Range
+description: "Read indexes, values, keys, and runes with range."
+---
+
+Save the program as `range.xgo` and run `xgo run range.xgo`.
+
+## Use `range` with collections
+
+The `range` form of `for` can iterate over an array, slice, map, or string. Map iteration order is unspecified, so the key order may change.
+
+```xgo title="range.xgo" verify="xgo run range.xgo"
+nums := [2, 3, 4]
+sum := 0
+for _, num := range nums {
+    sum += num
+}
+println "sum:", sum
+for i, num := range nums {
+    if num == 3 {
+        println "index:", i
+    }
+}
+kvs := {"a": "apple", "b": "banana"}
+for k, v := range kvs {
+    printf "%s -> %s\n", k, v
+}
+for k := range kvs {
+    println "key:", k
+}
+for i, c := range "go" {
+    println i, c
+}
+```
+
+One run produced the following output.
+
+```text
+sum: 9
+index: 1
+a -> apple
+b -> banana
+key: a
+key: b
+0 103
+1 111
+```
+
+The first loop sums the slice. The underscore ignores the index. Arrays provide the same index and value pair.
+
+Keep both variables when you need an index. The second loop finds the index whose value is `3`.
+
+A map provides key-value pairs. If you only need the keys, omit the value variable. A string provides Unicode code points. The first result is the rune's starting byte index. The second result is the rune itself.

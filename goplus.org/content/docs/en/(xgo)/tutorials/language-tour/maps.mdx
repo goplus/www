@@ -1,0 +1,88 @@
+---
+title: Maps
+description: "Look up a key, distinguish a missing entry from zero, and compare map literals."
+---
+
+Save each program separately. Run `xgo run map-0.xgo` for the first one, then substitute the filename shown above each subsequent program.
+
+## Add, read, and delete entries
+
+A map is XGo's built-in [associative data type](https://en.wikipedia.org/wiki/Associative_array). Other languages call similar collections hashes or dictionaries. Each key identifies a value.
+
+Create an empty map with `make(map[K]V)`, where `K` is the key type and `V` is the value type. Here `m` maps strings to integers. Write an entry with `m[key] = value` and read it with `m[key]`. Use `println` to see all the pairs and `len(m)` to count them.
+
+```xgo title="map-0.xgo"
+m := make(map[string]int)
+m["k1"] = 7
+m["k2"] = 13
+println "map:", m
+v1 := m["k1"]
+println "v1: ", v1
+println "len:", len(m)
+delete m, "k2"
+println "map:", m
+_, exists := m["k2"]
+println "exists:", exists
+```
+
+```text
+map: map[k1:7 k2:13]
+v1:  7
+len: 2
+map: map[k1:7]
+exists: false
+```
+
+After `delete m, "k2"`, looking up `"k2"` returns the zero value for `int`, just as it would for a key holding `0`. Ask for a second result to tell those cases apart. The boolean `exists` is `true` only if the key is present. The blank identifier `_` discards the value.
+
+The same check distinguishes a missing key from a stored empty string, `""`, in a map of strings.
+
+## Let XGo infer the type
+
+Write key-value pairs inside braces. Compare the five literals with the types XGo infers when the surrounding code supplies no map type.
+
+```xgo title="map-1.xgo"
+println {"Hello": 1, "xsw": 3}
+println {"Hello": 1, "xsw": 3.4}
+println {"Hello": 1, "xsw": "XGo"}
+println {1: 1.4, 3: "XGo"}
+println {}
+```
+
+```text
+map[Hello:1 xsw:3]
+map[Hello:1 xsw:3.4]
+map[Hello:1 xsw:XGo]
+map[1:1.4 3:XGo]
+map[]
+```
+
+| Literal | Inferred type |
+| --- | --- |
+| `{"Hello": 1, "xsw": 3}` | `map[string]int` |
+| `{"Hello": 1, "xsw": 3.4}` | `map[string]float64` |
+| `{"Hello": 1, "xsw": "XGo"}` | `map[string]interface{}` |
+| `{1: 1.4, 3: "XGo"}` | `map[int]interface{}` |
+| `{}` | `map[string]interface{}` |
+
+In the second row, both numbers fit `float64`. In the next two rows, the value type `interface{}`, also called `any`, can hold both numbers and strings. The empty literal defaults to string keys and `interface{}` values.
+
+## Write the map type explicitly
+
+Go-style literals put the type before the braces. You can declare and initialize a map in one line, as in `m := map[string]int{"Hello": 1, "xsw": 3}`. Compare the output below with the five inferred literals.
+
+```xgo title="map-2.xgo"
+println map[string]int{"Hello": 1, "xsw": 3}
+println map[string]float64{"Hello": 1, "xsw": 3.4}
+println map[string]interface{}{"Hello": 1, "xsw": "XGo"}
+println map[int]interface{}{1: 1.4, 3: "XGo"}
+println map[string]interface{}{}
+```
+
+```text
+map[Hello:1 xsw:3]
+map[Hello:1 xsw:3.4]
+map[Hello:1 xsw:XGo]
+map[1:1.4 3:XGo]
+map[]
+```

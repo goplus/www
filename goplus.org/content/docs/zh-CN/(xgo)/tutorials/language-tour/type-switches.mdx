@@ -1,0 +1,36 @@
+---
+title: 类型选择
+description: 用类型选择根据接口值的动态类型执行不同分支。
+---
+
+保存为 `type-switch.xgo`，运行 `xgo run type-switch.xgo`。
+
+## 按类型选择分支
+
+类型 `switch` 检查接口值的动态类型。接口值可能保存多种类型时，可以用它选择对应分支。
+
+```xgo title="type-switch.xgo"
+whatAmI := func(i interface{}) {
+    switch t := i.(type) {
+    case bool:
+        println "I'm a bool"
+    case int:
+        println "I'm an int"
+    default:
+        printf "Don't know type %T\n", t
+    }
+}
+whatAmI true
+whatAmI 1
+whatAmI "hey"
+```
+
+```text
+I'm a bool
+I'm an int
+Don't know type string
+```
+
+分支只列出一个类型时，变量 `t` 具有该类型。在 `default` 分支中，`t` 保持原接口类型。第一次调用选择 `bool`，打印 `I'm a bool`。第二次选择 `int`，打印 `I'm an int`。字符串没有匹配的分支，因此 default 分支使用 `%T` 打印它的动态类型。
+
+参见[类型 switch](/zh-CN/docs/reference/mini-specification#类型-switch)。

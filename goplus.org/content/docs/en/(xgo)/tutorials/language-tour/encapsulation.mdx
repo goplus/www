@@ -1,0 +1,110 @@
+---
+title: Encapsulation
+description: List exported and package-private identifiers in five forms.
+---
+
+Each example belongs to a different package. Save each in its own file. Build the first with `xgo build encap-2.xgo`, then substitute each remaining filename. A successful build prints nothing.
+
+## Export a struct
+
+XGo follows Go's package-level visibility rule. A package-level name, a struct field, or a method is exported if its first letter is uppercase. A lowercase initial keeps it private to the package. There is no separate `public`, `private`, or `protected` keyword.
+
+```xgo title="encap-2.xgo" verify="xgo build encap-2.xgo"
+package company
+
+type PublicCompany struct {
+    Name    string
+    address string
+}
+
+type privateCompany struct {
+    name    string
+    address string
+}
+```
+
+In package `company`, `PublicCompany` is exported. Another package can name that type after importing `company`. `privateCompany` is package-private. Its declaration is still valid, but outside code cannot name the type.
+
+## Export a method
+
+A method name follows the same case rule as a type name.
+
+```xgo title="encap-3.xgo" verify="xgo build encap-3.xgo"
+package person
+
+type Person struct {
+    age  int
+    name string
+}
+
+func (person *Person) GetAge() int {
+    return person.age
+}
+
+func (person *Person) getName() string {
+    return person.name
+}
+```
+
+Other packages can call `GetAge` on a `*Person` pointer or an addressable `Person` variable. The method `getName` and the fields `age` and `name` remain private to the package.
+
+## Export a struct field
+
+Each field has its own visibility.
+
+```xgo title="encap-4.xgo" verify="xgo build encap-4.xgo"
+package student
+
+type Student struct {
+    Name string
+    age  int
+}
+```
+
+Given `var s student.Student`, a caller in another package can read `s.Name`. They cannot select `age` directly. Keep a field lowercase when callers must use a method or another package operation to access its value.
+
+## Export a function
+
+Functions declared in a package also use initial capitalization to control visibility.
+
+```xgo title="encap-5.xgo" verify="xgo build encap-5.xgo"
+package MathTools
+
+func Sum(nums ...int) int {
+    var s int = 0
+    for _, num := range nums {
+        s += num
+    }
+    return s
+}
+
+func average(nums ...int) int {
+    if len(nums) <= 0 {
+        return 0
+    }
+    return Sum(nums...) / len(nums)
+}
+
+println Sum(1, 2, 3), average(1, 2, 3)
+
+println Sum(1, 2, 3)
+```
+
+`Sum` is exported. `average` is package-private, so only code in `MathTools` can call it. The two top-level calls run when another program imports this package. They print `6 2` and then `6`.
+
+## Export a variable
+
+Variables use the same rule.
+
+```xgo title="encap-6.xgo" verify="xgo build encap-6.xgo"
+package vars
+
+var (
+    PersonName = "Wang yang"
+    personAge  = 21
+)
+```
+
+`PersonName` is exported from package `vars`. `personAge` is package-private. Exporting a variable exposes direct mutation, so an exported function or method is often a better boundary when you need to protect invariants.
+
+See [exported identifiers](/docs/reference/mini-specification#exported-identifiers) for the language rule. The rule also applies to package-level constants, types, functions, methods, and fields.

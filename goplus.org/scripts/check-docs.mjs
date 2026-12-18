@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -83,6 +84,41 @@ function checkFences(body, report) {
     }
   }
   if (open) report(`unclosed code fence on body line ${open.line}`);
+}
+
+function checkLanguageTour(tour, pages, manifest, report) {
+  const { files, sourceAudit } = tour;
+  const inventory = 'content/upstream-coverage.json';
+  if (files.length !== sourceAudit.publicSourceFiles || new Set(files.map(file => file.path)).size !== files.length ||
+      new Set(files.map(file => file.legacyUrl)).size !== sourceAudit.publicTopics) {
+    report(inventory, 'incomplete language tour inventory');
+  }
+  for (const locale of ['en', 'zh-CN']) {
+    const root = (locale === 'en' ? '' : '/zh-CN') + '/docs/tutorials/language-tour';
+    const index = pages.get(root);
+    const links = new Set(index && collectNodes(index.tree, node => node.type === 'link').map(node => node.url));
+    for (const file of files) {
+      const slug = decodeURIComponent(new URL(file.legacyUrl).pathname).replaceAll(' ', '-');
+      const url = root + slug;
+      const page = pages.get(url);
+      if (!page || !links.has(url) || !file.siteUrls.includes(url)) {
+        report(inventory, `${locale}: missing language tour link for ${file.path} at ${url}`);
+        continue;
+      }
+      const sources = manifest.pages[page.relative]?.externalSources;
+      if (!sources?.some(source => source.repository === 'goplus/tutorial' &&
+          source.commit === tour.guideSourceCommit && source.path === file.path)) {
+        report(page.relative, `missing tutorial source ${file.path}`);
+      }
+      if (file.legacyRun?.category === 'prose-only') continue;
+      const title = path.basename(file.path, '.gop') + '.xgo';
+      const blocks = collectNodes(page.tree, node => node.type === 'code' && node.lang === 'xgo' &&
+        node.meta?.split(/\s+/).includes(`title="${title}"`));
+      if (blocks.length !== 1 || createHash('sha256').update(blocks[0].value.trim()).digest('hex') !== file.codeSha256) {
+        report(page.relative, `missing or changed language tour example ${file.path}`);
+      }
+    }
+  }
 }
 
 export function checkDocs(root) {
@@ -217,17 +253,19 @@ export function checkDocs(root) {
   }
 
   const coverageFile = path.join(root, 'content/upstream-coverage.json');
-  if (fs.existsSync(coverageFile)) {
-    const { caseAudit } = JSON.parse(fs.readFileSync(coverageFile, 'utf8'));
-    for (const entry of caseAudit?.cases ?? []) {
-      for (const locale of ['en', 'zh-CN']) {
-        const href = entry.urls?.[locale] ?? '';
-        const [pathname, anchor] = href.split('#');
-        const target = pages.get(pathname);
-        const prefix = locale === 'en' ? '/docs' : '/zh-CN/docs';
-        if (!target || (pathname !== prefix && !pathname.startsWith(prefix + '/')) || (anchor && !target.anchors.has(decodeURIComponent(anchor)))) {
-          report('content/upstream-coverage.json', `${entry.repository}/${entry.path}: invalid ${locale} example link ${href}`);
-        }
+  const { caseAudit, projects } = fs.existsSync(coverageFile) ? JSON.parse(fs.readFileSync(coverageFile, 'utf8')) : {};
+  const tour = projects?.['goplus/tutorial'];
+  if (tour) checkLanguageTour(tour, pages, manifest, report);
+  else if (pages.has('/docs/tutorials/language-tour')) report('content/upstream-coverage.json', 'missing language tour inventory');
+
+  for (const entry of caseAudit?.cases ?? []) {
+    for (const locale of ['en', 'zh-CN']) {
+      const href = entry.urls?.[locale] ?? '';
+      const [pathname, anchor] = href.split('#');
+      const target = pages.get(pathname);
+      const prefix = locale === 'en' ? '/docs' : '/zh-CN/docs';
+      if (!target || (pathname !== prefix && !pathname.startsWith(prefix + '/')) || (anchor && !target.anchors.has(decodeURIComponent(anchor)))) {
+        report('content/upstream-coverage.json', `${entry.repository}/${entry.path}: invalid ${locale} example link ${href}`);
       }
     }
   }

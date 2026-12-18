@@ -1,0 +1,209 @@
+---
+title: 结构体
+description: "把个人信息组织成字段，初始化结构体，再比较类型兼容的值。"
+---
+
+每段程序单独保存。先运行 `xgo run struct-1.xgo`，再把命令中的文件名换成下一段的文件名。
+
+## 定义个人信息
+
+假设一个函数需要知道某人的姓名、年龄和宠物。用字符串作键的映射接受任意键名，即使拼错了也能写入。所有键还共用一种声明好的值类型。换用结构体，调用者就能看出有哪些字段，每个字段又各自是什么类型。
+
+依次写下 `type`、类型名和 `struct`，再在花括号里列出字段。和 `var` 声明一样，先写名字，后写类型。每行写一个字段，字段之间不用逗号。
+
+```xgo title="struct-1.xgo"
+type person struct {
+    name string
+    age  int
+    pet  string
+}
+
+var fred person
+
+println(fred)
+```
+
+```text
+{ 0 }
+```
+
+类型可以在包级别声明，也可以在函数内部声明。局部类型的作用域限于声明它的代码块。定义好 `person` 后，就能用它声明变量。
+
+`var fred person` 没有指定初始值，因此每个字段都取自己的零值。两个字符串字段都是 `""`，`age` 是 `0`。
+
+## 按位置初始化
+
+空字面量 `person{}` 也会得到结构体的零值。非空字面量有两种写法，可以按位置赋值，也可以指定字段名。按位置赋值时，用逗号分隔各个值，按声明顺序为每个字段提供一个值。
+
+```xgo title="struct-2.xgo"
+type person struct {
+    name string
+    age  int
+    pet  string
+}
+
+tsb := person{}
+println(tsb)
+
+julia := person{
+    "Julia",
+    40,
+    "cat",
+}
+println(julia)
+```
+
+```text
+{ 0 }
+{Julia 40 cat}
+```
+
+在 Julia 的记录里，第一个字符串赋给 `name`，整数赋给 `age`，最后一个字符串赋给 `pet`。
+
+## 按字段名初始化
+
+指定字段名的结构体字面量和映射字面量很像，名字和值一一配对。字段顺序可以调整，也可以省略部分字段。比如 Beth 的 `pet` 就保留了零值。在同一个字面量里，提供的值要么都写上字段名，要么都按位置填写。
+
+```xgo title="struct-3.xgo"
+type person struct {
+    name string
+    age  int
+    pet  string
+}
+
+beth := person{
+    age:  30,
+    name: "Beth",
+}
+println(beth)
+```
+
+```text
+{Beth 30 }
+```
+
+对于字段少、每次都要填全的结构体，按位置写很方便。写上字段名虽然多打几个字，但不用回头查声明就知道每个值代表什么。以后如果增加了字段，原先按位置填写的非空字面量会编译失败。按字段名写，就可以让新增字段保留零值。
+
+## 读写字段
+
+映射用方括号选取条目，结构体用点号选取字段。先给 `bob.name` 赋值，把 `"Beth"` 改成 `"Bob"`，再读取同一个字段，检查修改结果。
+
+```xgo title="struct-4.xgo"
+type person struct {
+    name string
+    age  int
+    pet  string
+}
+
+bob := person{
+    age:  30,
+    name: "Beth",
+}
+bob.name = "Bob"
+println(bob.name)
+```
+
+```text
+Bob
+```
+
+## 使用匿名结构体
+
+声明变量时可以直接写出结构体类型，省去给类型起名的步骤，这就是匿名结构体。下面的 `person` 是变量名。先用点号逐个给它的字段赋值，再用字面量初始化 `pet`。两个匿名结构体的字段读写方式都和命名结构体相同。
+
+```xgo title="struct-5.xgo"
+var person struct {
+    name string
+    age  int
+    pet  string
+}
+
+person.name = "bob"
+person.age = 50
+person.pet = "dog"
+println(person)
+
+pet := struct {
+    name string
+    kind string
+}{
+    name: "Fido",
+    kind: "dog",
+}
+println(pet)
+```
+
+```text
+{bob 50 dog}
+{Fido dog}
+```
+
+测试用例或只在一处用到的数据都适合用匿名结构体来表示。比如，可以用它描述一条 JSON 消息的字段。把数据编码为外部格式称为序列化，反过来解码称为反序列化。使用 Protocol Buffers 等其他格式时，还要遵守相应编码工具对数据类型的要求。
+
+## 比较字段和转换命名类型
+
+当所有字段的类型都可比较时，就能用内置的 `==` 和 `!=` 比较两个结构体。通道类型的字段可以比较。只要有一个字段是切片、映射或函数，就不能直接使用这种内置比较。如果需要自定义相等的判断规则，可以编写比较函数。XGo 也支持运算符重载。
+
+下面的程序**故意保留了一个编译错误**。和两种不同的命名数值类型一样，这里的几种命名结构体也需要先转换成相同类型，才能直接比较。请留意各个字段的名称、类型和顺序。
+
+```xgo title="struct-6.xgo" verify="xgo run struct-6.xgo"
+type firstPerson struct {
+    name string
+    age  int
+}
+
+type secondPerson struct {
+    name string
+    age  int
+}
+
+type thirdPerson struct {
+    age  int
+    name string
+}
+
+first := firstPerson{name: "Bob", age: 22}
+second := secondPerson{name: "Joe", age: 23}
+third := thirdPerson{name: "Sars", age: 24}
+first = firstPerson(second)
+println first
+first = firstPerson(third)
+println first
+```
+
+这段代码会在编译时被拒绝。诊断信息的关键部分如下。
+
+```text
+cannot convert third (variable of struct type thirdPerson) to type firstPerson
+```
+
+`firstPerson(second)` 可以转换，因为两种类型都是先声明 `name string`，再声明 `age int`。`thirdPerson` 把 `age` 放在了前面，因此 `firstPerson(third)` 无法转换。整个程序在编译时就会报错，两条输出语句都不会执行。
+
+试着把 `thirdPerson` 的 `age` 移到 `name` 下面。这样就能分别转换并输出两个值。
+
+## 比较命名结构体和匿名结构体
+
+如果两个结构体的底层类型相同，并且至少有一个是匿名结构体，就可以直接相互赋值，无需显式转换。这里两者的字段名、类型和顺序都一致，每个字段也都可以比较，所以执行 `g = f` 后，`f == g` 的结果是 `true`。
+
+```xgo title="struct-7.xgo"
+type firstPerson struct {
+    name string
+    age  int
+}
+
+f := firstPerson{
+    name: "Bob",
+    age:  50,
+}
+var g struct {
+    name string
+    age  int
+}
+
+g = f
+println f == g
+```
+
+```text
+true
+```

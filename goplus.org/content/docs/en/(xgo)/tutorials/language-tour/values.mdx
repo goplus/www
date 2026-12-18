@@ -1,0 +1,30 @@
+---
+title: Values
+description: "Join strings, calculate with numbers, and combine Boolean values."
+---
+
+Save the program as `values.xgo` and run `xgo run values.xgo`.
+
+Use `println` to evaluate expressions with strings, integers, floating-point numbers, and booleans.
+
+```xgo title="values.xgo"
+println "X"+"Go"
+println "1+1 =", 1+1
+println "7.0/3.0 =", 7.0/3.0
+println true && false
+println true || false
+println !true
+```
+
+```text
+XGo
+1+1 = 2
+7.0/3.0 = 2.3333333333333335
+false
+true
+false
+```
+
+With strings, `+` joins the text in order. The first line joins `"X"` and `"Go"` to print `XGo`. With numbers, `+` adds them. The next two lines print an integer sum and a floating-point quotient.
+
+The last three lines work with the Boolean values `true` and `false`. The AND operator (`&&`) gives `true` when both operands are true. The OR operator (`||`) gives `true` when at least one is true. The NOT operator (`!`) reverses a single Boolean value.

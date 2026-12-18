@@ -1,0 +1,110 @@
+---
+title: 封装
+description: 分别展示五种可导出或仅限包内访问的标识符。
+---
+
+这些示例属于不同的包。请把每一段单独保存，用 `xgo build encap-2.xgo` 编译第一段，再换成其余文件名。编译成功时没有输出。
+
+## 导出结构体
+
+XGo 遵循 Go 的包级可见性规则。包级声明的名字、结构体字段名和方法名以大写字母开头时会导出。以小写字母开头时，只能在包内使用。语言没有单独的 `public`、`private` 或 `protected` 关键字。
+
+```xgo title="encap-2.xgo" verify="xgo build encap-2.xgo"
+package company
+
+type PublicCompany struct {
+    Name    string
+    address string
+}
+
+type privateCompany struct {
+    name    string
+    address string
+}
+```
+
+在 `company` 包中，`PublicCompany` 是导出的。其他包导入 `company` 后，可以引用这个类型。`privateCompany` 仅限包内使用。它的声明本身有效，但包外代码不能引用这个类型。
+
+## 导出方法
+
+方法名也遵循同样的大小写规则。
+
+```xgo title="encap-3.xgo" verify="xgo build encap-3.xgo"
+package person
+
+type Person struct {
+    age  int
+    name string
+}
+
+func (person *Person) GetAge() int {
+    return person.age
+}
+
+func (person *Person) getName() string {
+    return person.name
+}
+```
+
+其他包可以通过 `*Person` 指针或能取地址的 `Person` 变量调用 `GetAge`。方法 `getName` 和字段 `age`、`name` 仍然只能在包内访问。
+
+## 导出结构体字段
+
+每个字段都有自己的可见性。
+
+```xgo title="encap-4.xgo" verify="xgo build encap-4.xgo"
+package student
+
+type Student struct {
+    Name string
+    age  int
+}
+```
+
+其他包声明 `var s student.Student` 后，可以读取 `s.Name`，但不能直接访问 `s.age`。如果调用方必须通过方法或包内操作读取字段，就把字段名写成小写。
+
+## 导出函数
+
+包中的函数也通过首字母大小写控制可见性。
+
+```xgo title="encap-5.xgo" verify="xgo build encap-5.xgo"
+package MathTools
+
+func Sum(nums ...int) int {
+    var s int = 0
+    for _, num := range nums {
+        s += num
+    }
+    return s
+}
+
+func average(nums ...int) int {
+    if len(nums) <= 0 {
+        return 0
+    }
+    return Sum(nums...) / len(nums)
+}
+
+println Sum(1, 2, 3), average(1, 2, 3)
+
+println Sum(1, 2, 3)
+```
+
+`Sum` 是导出的。`average` 仅限 `MathTools` 包内调用。其他程序导入这个包时，包初始化会执行末尾的两条语句，依次打印 `6 2` 和 `6`。
+
+## 导出变量
+
+变量使用同一条规则。
+
+```xgo title="encap-6.xgo" verify="xgo build encap-6.xgo"
+package vars
+
+var (
+    PersonName = "Wang yang"
+    personAge  = 21
+)
+```
+
+`PersonName` 从 `vars` 包导出，`personAge` 仅限包内使用。导出变量允许调用方直接修改它。如果需要保护状态约束，通常应导出函数或方法。
+
+语言规则见[导出标识符](/zh-CN/docs/reference/mini-specification#导出标识符)。包级常量、类型、函数、方法和字段也遵循这条规则。

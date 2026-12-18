@@ -1,0 +1,88 @@
+---
+title: 映射
+description: "按键查找值，区分键缺失和值为零，再比较两种映射字面量。"
+---
+
+每段程序单独保存。先运行 `xgo run map-0.xgo`，再把命令中的文件名换成下一段的文件名。
+
+## 添加、读取和删除键值对
+
+映射是 XGo 内置的[关联数组](https://en.wikipedia.org/wiki/Associative_array)。其他语言中常见的哈希表、字典也有类似用途。映射中的每个键对应一个值。
+
+用 `make(map[K]V)` 创建空映射，其中 `K` 是键的类型，`V` 是值的类型。这里的 `m` 用字符串作键、整数作值。用 `m[key] = value` 写入，用 `m[key]` 读取。`println` 可以显示所有键值对，`len(m)` 可以统计键值对的数量。
+
+```xgo title="map-0.xgo"
+m := make(map[string]int)
+m["k1"] = 7
+m["k2"] = 13
+println "map:", m
+v1 := m["k1"]
+println "v1: ", v1
+println "len:", len(m)
+delete m, "k2"
+println "map:", m
+_, exists := m["k2"]
+println "exists:", exists
+```
+
+```text
+map: map[k1:7 k2:13]
+v1:  7
+len: 2
+map: map[k1:7]
+exists: false
+```
+
+执行 `delete m, "k2"` 之后，再查找 `"k2"` 就会得到 `int` 的零值 `0`。如果键存在，存的值恰好也是 `0`，单看这个结果就无法区分两种情况。此时可以接收第二个返回值。只有键存在时，布尔值 `exists` 才为 `true`。这里只关心键是否存在，所以用空白标识符 `_` 忽略查到的值。
+
+当映射的值类型为字符串时，同样可以用这个办法区分键不存在和值为空字符串 `""` 两种情况。
+
+## 让 XGo 推断类型
+
+把键值对写在花括号里。看看上下文没有指定映射类型时，XGo 会为这五个字面量推断出什么类型。
+
+```xgo title="map-1.xgo"
+println {"Hello": 1, "xsw": 3}
+println {"Hello": 1, "xsw": 3.4}
+println {"Hello": 1, "xsw": "XGo"}
+println {1: 1.4, 3: "XGo"}
+println {}
+```
+
+```text
+map[Hello:1 xsw:3]
+map[Hello:1 xsw:3.4]
+map[Hello:1 xsw:XGo]
+map[1:1.4 3:XGo]
+map[]
+```
+
+| 字面量 | 推断出的类型 |
+| --- | --- |
+| `{"Hello": 1, "xsw": 3}` | `map[string]int` |
+| `{"Hello": 1, "xsw": 3.4}` | `map[string]float64` |
+| `{"Hello": 1, "xsw": "XGo"}` | `map[string]interface{}` |
+| `{1: 1.4, 3: "XGo"}` | `map[int]interface{}` |
+| `{}` | `map[string]interface{}` |
+
+第二行的两个数都能用 `float64` 表示。第三、四行的值类型是 `interface{}`，也可以写成 `any`，能同时容纳数字和字符串。空字面量默认用 `string` 作键类型，`interface{}` 作值类型。
+
+## 显式写出映射类型
+
+Go 风格的字面量把类型写在花括号前面。比如 `m := map[string]int{"Hello": 1, "xsw": 3}` 就在一行内声明并初始化了映射。把下面的输出与前面五个由 XGo 推断类型的例子逐一对照。
+
+```xgo title="map-2.xgo"
+println map[string]int{"Hello": 1, "xsw": 3}
+println map[string]float64{"Hello": 1, "xsw": 3.4}
+println map[string]interface{}{"Hello": 1, "xsw": "XGo"}
+println map[int]interface{}{1: 1.4, 3: "XGo"}
+println map[string]interface{}{}
+```
+
+```text
+map[Hello:1 xsw:3]
+map[Hello:1 xsw:3.4]
+map[Hello:1 xsw:XGo]
+map[1:1.4 3:XGo]
+map[]
+```

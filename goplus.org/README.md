@@ -11,7 +11,7 @@ Read the [English documentation](https://xgo.dev/docs) or the [Simplified Chines
 - **New to XGo?** [Install XGo](content/docs/en/%28xgo%29/getting-started/installation.mdx) and [run your first program](content/docs/en/%28xgo%29/getting-started/hello-world.mdx).
 - **Looking up syntax?** Browse the [language reference](content/docs/en/%28xgo%29/reference/language.mdx) or look up [strings, slices, maps, and structs](content/docs/en/%28xgo%29/reference/types.mdx).
 - **Coming from Go?** [Build a project with Go and XGo](content/docs/en/%28xgo%29/interoperability/go.mdx).
-- **Learning by doing?** Follow the [language tour and learning path](content/docs/en/%28xgo%29/tutorials/language-tour.mdx) or explore [engineering](content/docs/en/%28xgo%29/applications/engineering.mdx), [STEM education](content/docs/en/%28xgo%29/applications/stem-education.mdx), and [data science](content/docs/en/%28xgo%29/applications/data-science.mdx).
+- **Learning by doing?** Follow the [language tour and learning path](content/docs/en/%28xgo%29/tutorials/language-tour/index.mdx) or explore [engineering](content/docs/en/%28xgo%29/applications/engineering.mdx), [STEM education](content/docs/en/%28xgo%29/applications/stem-education.mdx), and [data science](content/docs/en/%28xgo%29/applications/data-science.mdx).
 
 ## Run locally
 

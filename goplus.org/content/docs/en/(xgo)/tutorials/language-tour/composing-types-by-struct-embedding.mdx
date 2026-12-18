@@ -1,0 +1,136 @@
+---
+title: Composing Types by Struct Embedding
+description: Embed two greeting types, resolve a method name conflict, and add logging to a job.
+---
+
+Save each program separately. Run `xgo run struct-emb-1.xgo` for the first one, then substitute the filename shown above each subsequent program.
+
+## Combine two greetings
+
+Make one call print both a greeting and a farewell. The `Talk` interface requires a single method, `Say()`. Both `*Hello` and `*Goodbye` provide it.
+
+To reuse their methods, list `*Hello` and `*Goodbye` inside `HelloGoodbye` without explicit field names. These are *embedded fields*. Embedding composes an outer struct without making it a subclass. You can also [embed interfaces in another interface](/docs/reference/mini-specification#interface-types) to combine method requirements. An interface that you use as a variable type embeds only other interfaces.
+
+```xgo title="struct-emb-1.xgo"
+type Talk interface {
+    Say()
+}
+
+type Hello struct {
+    name string
+}
+
+func (hello *Hello) Say() {
+    println "Hello ", hello.name
+}
+
+func (hello *Hello) Sleep() {
+    println "Hello ", hello.name, "go to bed!"
+}
+
+type Goodbye struct {
+    name string
+}
+
+func (goodbye *Goodbye) Say() {
+    println "Goodbye ", goodbye.name
+}
+
+type Forward struct {
+}
+
+func (forward *Forward) Say() {
+    forward.SayForward()
+}
+
+func (forward *Forward) SayForward() {
+    println "You must forward method!"
+}
+
+type HelloGoodbye struct {
+    *Hello
+    *Goodbye
+    forward *Forward
+}
+
+func (hg *HelloGoodbye) Say() {
+    hg.Hello.Say()
+    hg.Goodbye.Say()
+    hg.forward.Say()
+}
+
+helloGoodbye := HelloGoodbye{
+    &Hello{"tsingbx"},
+    &Goodbye{"tsingbx"},
+    &Forward{},
+}
+helloGoodbye.Say()
+println()
+helloGoodbye.Sleep()
+println()
+helloGoodbye.forward.SayForward()
+```
+
+```text
+Hello  tsingbx
+Goodbye  tsingbx
+You must forward method!
+
+Hello  tsingbx go to bed!
+
+You must forward method!
+```
+
+The literal initializes both embedded pointers before their methods read the `name` fields. Trace how the three calls choose a receiver.
+
+- Both embedded types have a `Say` method at the same depth. To resolve the ambiguity, `*HelloGoodbye` defines its own `Say`. It calls `hg.Hello.Say()`, `hg.Goodbye.Say()`, and `hg.forward.Say()` in order. That method makes `*HelloGoodbye` satisfy `Talk`.
+- Only `*Hello` provides `Sleep`, so XGo *promotes* it. You can call `helloGoodbye.Sleep()` directly. The call has the same effect as `helloGoodbye.Hello.Sleep()`. The receiver is still `helloGoodbye.Hello`.
+- The field `forward *Forward` has an explicit name. Its methods stay on that field, so `helloGoodbye.forward.SayForward()` needs the field name. To expose one of those methods on the outer type, write a method that forwards the call.
+
+## Add a logger to a job
+
+Give `Job` a named field, `Command`, and embed `*log.Logger`. Use the logger's `Println` method as it stands. Define `Printf` on `*Job` to include the command in the message.
+
+```xgo title="struct-emb-2.xgo" verify="xgo run struct-emb-2.xgo"
+import "log"
+import "fmt"
+import "os"
+
+type Job struct {
+    Command string
+    *log.Logger
+}
+
+func (job *Job) Printf(format string, args ...interface{}) {
+    job.Logger.Printf("%q: %s", job.Command, fmt.Sprintf(format, args...))
+}
+
+func NewJob(command string, logger *log.Logger) *Job {
+    return &Job{command, logger}
+}
+
+job := &Job{"cmd", log.New(os.Stderr, "Job: ", log.Ldate)}
+job.Println("starting now...")
+job.Printf("format string %d", 1)
+```
+
+One run produced the following output.
+
+```text
+Job: 2026/12/18 starting now...
+Job: 2026/12/18 "cmd": format string 1
+```
+
+The logger writes to standard error. The date comes from `log.Ldate` and depends on when you run the program.
+
+Initialize the embedded field like any other field. Use `NewJob` or a composite literal such as `job := &Job{command, log.New(os.Stderr, "Job: ", log.Ldate)}`, where `command` is a string.
+
+Embedding lets you call `job.Print` and `job.Println` directly, as in `job.Println("starting now...")`. To reach the logger itself, use its type name without the package qualifier or the `*`. Inside `Job`'s own `Printf` method, `job.Logger.Printf` calls the original method.
+
+## Resolve name conflicts
+
+A field or method at a shallower depth hides one with the same name deeper in the struct. For example, `job.Command` would still select the field on `Job` if `log.Logger` later added a field called `Command`.
+
+If two embedded types supply the same name at the same depth, you can still embed both. Qualify the name with the field you want, as in `hg.Hello.Say()`. An unused conflict causes no error, so a dependency can add a field without breaking code that never selects it.
+
+A duplicate in the outer declaration itself is an error even when unused. Embedding `*log.Logger` already declares the field `Logger`. You cannot also declare a field or method called `Logger` directly on `Job`.

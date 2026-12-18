@@ -1,0 +1,74 @@
+---
+title: Errors
+description: "Return an error alongside a result and read the fields of a custom error."
+---
+
+Save the program as `errors.xgo` and run `xgo run errors.xgo`.
+
+Call two functions with `7` and `42`. Both add `3` to `7` and report an error for `42`.
+
+XGo functions conventionally return errors as a separate final value of the built-in interface type `error`. You can see this in the signature `(int, error)` and handle the result with an ordinary `if`. Other languages use different conventions. Java and Ruby use exceptions, and some C functions use a single return value for either a result or an error indicator.
+
+```xgo title="errors.xgo"
+import (
+    "errors"
+)
+func f1(arg int) (int, error) {
+    if arg == 42 {
+        return -1, errors.new("can't work with 42")
+
+    }
+    return arg + 3, nil
+}
+type argError struct {
+    arg  int
+    prob string
+}
+
+func (e *argError) Error() string {
+    return sprintf("%d - %s", e.arg, e.prob)
+}
+
+func f2(arg int) (int, error) {
+    if arg == 42 {
+        return -1, &argError{arg, "can't work with it"}
+    }
+    return arg + 3, nil
+}
+for _, i := range []int{7, 42} {
+    if r, e := f1(i); e != nil {
+        println "f1 failed:", e
+    } else {
+        println "f1 worked:", r
+    }
+}
+for _, i := range []int{7, 42} {
+    if r, e := f2(i); e != nil {
+        println "f2 failed:", e
+    } else {
+        println "f2 worked:", r
+    }
+}
+_, e := f2(42)
+if ae, ok := e.(*argError); ok {
+    println ae.arg
+    println ae.prob
+}
+```
+
+```text
+f1 worked: 10
+f1 failed: can't work with 42
+f2 worked: 10
+f2 failed: 42 - can't work with it
+42
+can't work with it
+```
+
+In `f1`, `errors.new` calls the standard library function `errors.New` to construct an error with the message `can't work with 42`. A `nil` in the error position means the call succeeded.
+
+`f2` gives callers more information about the invalid argument. The `Error() string` method makes `*argError` satisfy the `error` interface. The expression `&argError{arg, "can't work with it"}` returns a pointer to a struct with both fields set. Its `arg` field holds the rejected integer and `prob` holds the explanation.
+
+The two loops use the same XGo idiom. In `if r, e := f1(i); e != nil`, the call and error check share the `if` statement. Each loop prints either the error or the integer result.
+
+To read the custom fields through an `error` value, use a type assertion. In `ae, ok := e.(*argError)`, `ok` is true when the error holds a `*argError`. Here `ae.arg` is `42` and `ae.prob` is `can't work with it`.

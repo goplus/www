@@ -1,0 +1,30 @@
+---
+title: 多个返回值
+description: "让函数返回两个整数，同时接收两个值，或忽略其中一个。"
+---
+
+保存为 `multi-rets.xgo`，运行 `xgo run multi-rets.xgo`。
+
+调用一次函数，取回两个整数。XGo 函数可以返回多个值，常见用途是同时返回结果和错误。
+
+```xgo title="multi-rets.xgo"
+import "fmt"
+func vals() (int, int) {
+    return 3, 7
+}
+a, b := vals()
+println a
+println b
+_, c := vals()
+println c
+```
+
+```text
+3
+7
+7
+```
+
+`vals` 声明中的 `(int, int)` 表示它返回两个整数。`return 3, 7` 按顺序给出这两个值。通过多重赋值 `a, b := vals()`，`a` 得到 `3`，`b` 得到 `7`。
+
+不需要某个返回值时，在对应位置写空白标识符 `_`。`_, c := vals()` 只接收第二个返回值，所以最后一行再次打印 `7`。

@@ -584,6 +584,38 @@ describe('actual documentation content and provenance', () => {
     }
   });
 
+  it.each(['en', 'zh-CN'] as const)('lists all 44 original lessons in order and keeps the tour examples in %s', async (locale) => {
+    const index = source.getPage(['tutorials', 'language-tour'], locale)!;
+    const files = coverage.projects['goplus/tutorial'].files;
+    const lessons = [...new Set(files.map(file => file.siteUrls.find(url => url.startsWith(index.url + '/'))))];
+    expect(lessons).toHaveLength(44);
+    const urls = flattenTree(getDocsPageTree(locale).children).map(page => page.url);
+    expect(urls.filter(url => url.startsWith(index.url + '/'))).toEqual(lessons);
+    const Index = index.data.body;
+    const html = renderSite(<Index components={getMDXComponents()} />, index.url);
+    const links = [...html.matchAll(/<li[^>]*>\s*<a [^>]*href="([^"]+)"/g)].map(match => match[1]);
+    expect(links.filter(url => url.startsWith(index.url + '/'))).toEqual(lessons);
+    const markdown = await index.data.getText('processed');
+    expect(markdown).not.toContain('tutorial.xgo.dev');
+    expect(markdown).not.toContain('<div');
+    for (const url of lessons) expect(markdown).toContain(`](${url})`);
+
+    const renderLesson = (slug: string) => {
+      const page = source.getPage([...index.slugs, slug], locale)!;
+      const Body = page.data.body;
+      return renderSite(<Body components={getMDXComponents()} />, page.url);
+    };
+    expect(renderLesson('hello-world').match(/<textarea\b/g)).toHaveLength(4);
+    expect(renderLesson('interface-satisfaction')).not.toContain('<textarea');
+    expect(renderLesson('interface-values').match(/<textarea\b/g)).toHaveLength(1);
+    for (const [slug, term] of [
+      ['for', 'for value in names'], ['arrays', 'false'], ['slices', 'a[low:high]'],
+      ['for-each', 'foreach'], ['encapsulation', 'protected'], ['interface-satisfaction', 'TVEpisode'],
+    ]) {
+      expect(renderLesson(slug), slug).toContain(`<code>${term}</code>`);
+    }
+  });
+
   it.each(['en', 'zh-CN'] as const)('renders tutorial runners from the authored fences in %s', async (locale) => {
     const page = source.getPage(['tutorials', 'organize-projects'], locale)!;
     const Body = page.data.body;

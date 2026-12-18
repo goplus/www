@@ -1,0 +1,136 @@
+---
+title: 用结构体嵌入组合类型
+description: 嵌入两个问候类型，处理同名方法，再给任务添加日志功能。
+---
+
+每段程序单独保存。先运行 `xgo run struct-emb-1.xgo`，再把命令中的文件名换成下一段的文件名。
+
+## 把问候和告别合在一起
+
+让一次调用先问好，再道别。接口 `Talk` 只要求一个方法 `Say()`。`*Hello` 和 `*Goodbye` 都实现了它。
+
+在 `HelloGoodbye` 里直接写出 `*Hello` 和 `*Goodbye`，不另取字段名，这就定义了两个*嵌入字段*。嵌入可以复用已有类型的方法，无需建立父子类关系。要合并多个接口对方法的要求，也可以[在接口中嵌入其他接口](/zh-CN/docs/reference/mini-specification#接口类型)。用作变量类型的接口只能嵌入其他接口。
+
+```xgo title="struct-emb-1.xgo"
+type Talk interface {
+    Say()
+}
+
+type Hello struct {
+    name string
+}
+
+func (hello *Hello) Say() {
+    println "Hello ", hello.name
+}
+
+func (hello *Hello) Sleep() {
+    println "Hello ", hello.name, "go to bed!"
+}
+
+type Goodbye struct {
+    name string
+}
+
+func (goodbye *Goodbye) Say() {
+    println "Goodbye ", goodbye.name
+}
+
+type Forward struct {
+}
+
+func (forward *Forward) Say() {
+    forward.SayForward()
+}
+
+func (forward *Forward) SayForward() {
+    println "You must forward method!"
+}
+
+type HelloGoodbye struct {
+    *Hello
+    *Goodbye
+    forward *Forward
+}
+
+func (hg *HelloGoodbye) Say() {
+    hg.Hello.Say()
+    hg.Goodbye.Say()
+    hg.forward.Say()
+}
+
+helloGoodbye := HelloGoodbye{
+    &Hello{"tsingbx"},
+    &Goodbye{"tsingbx"},
+    &Forward{},
+}
+helloGoodbye.Say()
+println()
+helloGoodbye.Sleep()
+println()
+helloGoodbye.forward.SayForward()
+```
+
+```text
+Hello  tsingbx
+Goodbye  tsingbx
+You must forward method!
+
+Hello  tsingbx go to bed!
+
+You must forward method!
+```
+
+结构体字面量先初始化两个嵌入的指针，方法才能通过指针读取各自的 `name` 字段。看一下最后三次调用分别把谁当作接收者。
+
+- 两个嵌入类型在同一层都有 `Say` 方法。为了消除歧义，`*HelloGoodbye` 自己定义了 `Say`，依次调用 `hg.Hello.Say()`、`hg.Goodbye.Say()` 和 `hg.forward.Say()`。有了这个方法，`*HelloGoodbye` 就实现了 `Talk`。
+- 只有 `*Hello` 提供了 `Sleep`，因此可以直接调用 `helloGoodbye.Sleep()`。这叫作*方法提升*。这次调用等价于 `helloGoodbye.Hello.Sleep()`，接收者仍然是 `helloGoodbye.Hello`。
+- `forward *Forward` 有明确的字段名，它的方法不会提升。调用 `helloGoodbye.forward.SayForward()` 时要写出字段名。要让外层类型也提供这个方法，可以在外层定义一个方法来转发调用。
+
+## 给任务添加日志功能
+
+给 `Job` 声明一个具名字段 `Command`，再嵌入 `*log.Logger`。直接复用日志器的 `Println` 方法，另外给 `*Job` 定义一个 `Printf` 方法，把命令名加到消息里。
+
+```xgo title="struct-emb-2.xgo" verify="xgo run struct-emb-2.xgo"
+import "log"
+import "fmt"
+import "os"
+
+type Job struct {
+    Command string
+    *log.Logger
+}
+
+func (job *Job) Printf(format string, args ...interface{}) {
+    job.Logger.Printf("%q: %s", job.Command, fmt.Sprintf(format, args...))
+}
+
+func NewJob(command string, logger *log.Logger) *Job {
+    return &Job{command, logger}
+}
+
+job := &Job{"cmd", log.New(os.Stderr, "Job: ", log.Ldate)}
+job.Println("starting now...")
+job.Printf("format string %d", 1)
+```
+
+以下是一次运行的结果。
+
+```text
+Job: 2026/12/18 starting now...
+Job: 2026/12/18 "cmd": format string 1
+```
+
+日志写到标准错误流。`log.Ldate` 会加上运行当天的日期。
+
+嵌入字段和普通字段的初始化方式相同。可以调用 `NewJob`，也可以使用复合字面量。假设 `command` 是字符串，就可以写成 `job := &Job{command, log.New(os.Stderr, "Job: ", log.Ldate)}`。
+
+嵌入后可以直接调用 `job.Print` 和 `job.Println`，例如 `job.Println("starting now...")`。要访问日志器本身，取类型名作为字段名，省去包名和 `*`。因此在 `Job` 自己的 `Printf` 方法中，`job.Logger.Printf` 调用的是日志器原有的方法。
+
+## 处理同名冲突
+
+如果不同层级有同名字段或方法，较浅的一层会遮蔽较深的一层。即使 `log.Logger` 以后也增加一个 `Command` 字段，`job.Command` 依然指向 `Job` 自己的字段。
+
+两个嵌入类型在同一层提供同名成员时，依然可以同时嵌入它们。使用时写出具体的字段名即可，例如 `hg.Hello.Say()`。只要没有使用含义不明的简写，外部包新增同名字段也不会影响原来的代码。
+
+直接在外层重复声明名称则会报错，哪怕从未使用过这个名字。嵌入 `*log.Logger` 已经声明了 `Logger` 字段，不能再直接给 `Job` 声明另一个名为 `Logger` 的字段或方法。

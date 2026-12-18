@@ -3064,354 +3064,372 @@
             "source-example-needs-correction": 1
           }
         },
-        "notes": "The routes identify replacements or references for the original teaching topic. The legacy result describes the original file. Destination examples were verified separately."
+        "notes": "The legacy run records describe the archived files. Both language tours follow the public site as of 2026-12-18. codeSha256 covers each displayed XGo block after documented corrections, without surrounding whitespace."
       },
       "files": [
         {
           "path": "101-Hello-world/hello-11.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/hello-world",
           "siteUrls": [
-            "/docs/getting-started/hello-world",
-            "/zh-CN/docs/getting-started/hello-world"
+            "/docs/tutorials/language-tour/hello-world",
+            "/zh-CN/docs/tutorials/language-tour/hello-world"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "d965d9687796f45c8aadd9f716091f50ee0c50229a3eda9485142d8109d21ca2"
         },
         {
           "path": "101-Hello-world/hello-12.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/hello-world",
           "siteUrls": [
-            "/docs/getting-started/hello-world",
-            "/zh-CN/docs/getting-started/hello-world"
+            "/docs/tutorials/language-tour/hello-world",
+            "/zh-CN/docs/tutorials/language-tour/hello-world"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "738ac0ae76543d0e8cd37830afa33470ffa16804ac479fa485aae583df11e40a"
         },
         {
           "path": "101-Hello-world/hello-2.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/hello-world",
           "siteUrls": [
-            "/docs/getting-started/hello-world",
-            "/zh-CN/docs/getting-started/hello-world"
+            "/docs/tutorials/language-tour/hello-world",
+            "/zh-CN/docs/tutorials/language-tour/hello-world"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "274188f7b7e2e31eb0a125dd6b84effc840cb4b7caf16df3e7aada01f8c55307"
         },
         {
           "path": "101-Hello-world/hello-3.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/hello-world",
           "siteUrls": [
-            "/docs/getting-started/hello-world",
-            "/zh-CN/docs/getting-started/hello-world"
+            "/docs/tutorials/language-tour/hello-world",
+            "/zh-CN/docs/tutorials/language-tour/hello-world"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "6b65809c768a8a0b6f1601d4e5e6f8836aef435034f379c24bdc430095ad6a2a"
         },
         {
           "path": "102-Values/values.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/values",
           "siteUrls": [
-            "/docs/tutorials/by-example/values-and-types#values-constants-and-types",
-            "/zh-CN/docs/tutorials/by-example/values-and-types#值常量和类型"
+            "/docs/tutorials/language-tour/values",
+            "/zh-CN/docs/tutorials/language-tour/values"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "82599a7a304cac0bbf3fbf6a7198524444e6a641f3f1eb55a32f1d4d1241af4e"
         },
         {
           "path": "103-Constants/constants.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/constants",
           "siteUrls": [
-            "/docs/tutorials/by-example/values-and-types#values-constants-and-types",
-            "/zh-CN/docs/tutorials/by-example/values-and-types#值常量和类型"
+            "/docs/tutorials/language-tour/constants",
+            "/zh-CN/docs/tutorials/language-tour/constants"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "7dc31b411fed10c6f5890820f11b1d21e5e78929d99e3e60b32921b3894a6308"
         },
         {
           "path": "104-Variables/vars.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/variables",
           "siteUrls": [
-            "/docs/tutorials/by-example/values-and-types#variables-and-assignment",
-            "/zh-CN/docs/tutorials/by-example/values-and-types#变量和赋值"
+            "/docs/tutorials/language-tour/variables",
+            "/zh-CN/docs/tutorials/language-tour/variables"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "933c0839d1f32a05369bba162407c382d557779416496056cec2c14b53fa69a5"
         },
         {
           "path": "105-Assignments/assign-1.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/assignments",
           "siteUrls": [
-            "/docs/tutorials/by-example/values-and-types#variables-and-assignment",
-            "/zh-CN/docs/tutorials/by-example/values-and-types#变量和赋值"
+            "/docs/tutorials/language-tour/assignments",
+            "/zh-CN/docs/tutorials/language-tour/assignments"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "773358a59db6a535e7f37095dfbb95a5b9e1c31847a874fe3569dcd1724e3b82"
         },
         {
           "path": "105-Assignments/assign-2.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/assignments",
           "siteUrls": [
-            "/docs/tutorials/by-example/values-and-types#variables-and-assignment",
-            "/zh-CN/docs/tutorials/by-example/values-and-types#变量和赋值"
+            "/docs/tutorials/language-tour/assignments",
+            "/zh-CN/docs/tutorials/language-tour/assignments"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "7699fce9791cf450c75252fe067893e02e1e75be33f71e8a2e56c1af650cc4b8"
         },
         {
           "path": "106-Types/types-2.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/types",
           "siteUrls": [
-            "/docs/tutorials/by-example/values-and-types#values-constants-and-types",
-            "/zh-CN/docs/tutorials/by-example/values-and-types#值常量和类型"
+            "/docs/tutorials/language-tour/types",
+            "/zh-CN/docs/tutorials/language-tour/types"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "341417c5545f78d471f13ccf5af2d82197d818338a48ef859128132509417747"
         },
         {
           "path": "106-Types/types.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/types",
           "siteUrls": [
-            "/docs/tutorials/by-example/values-and-types#values-constants-and-types",
-            "/zh-CN/docs/tutorials/by-example/values-and-types#值常量和类型"
+            "/docs/tutorials/language-tour/types",
+            "/zh-CN/docs/tutorials/language-tour/types"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "b9630eb8a7a703ed8a1bdeb366f04e144763bad2280ff2278072df9b170354b2"
         },
         {
           "path": "107-Integers/integers.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/integers",
           "siteUrls": [
-            "/docs/tutorials/by-example/numbers-and-strings#integers-and-booleans",
-            "/zh-CN/docs/tutorials/by-example/numbers-and-strings#整数和布尔值",
-            "/docs/tutorials/exact-arithmetic",
-            "/zh-CN/docs/tutorials/exact-arithmetic"
+            "/docs/tutorials/language-tour/integers",
+            "/zh-CN/docs/tutorials/language-tour/integers"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "be42c84d1cf22f80198637987a8feb7b5a13bd406041e0503b686c0584d220ef"
         },
         {
           "path": "108-Floating&#45;Point-Numbers/numbers.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/floating-point-numbers",
           "siteUrls": [
-            "/docs/tutorials/by-example/numbers-and-strings#floating-point-numbers",
-            "/zh-CN/docs/tutorials/by-example/numbers-and-strings#浮点数"
+            "/docs/tutorials/language-tour/floating-point-numbers",
+            "/zh-CN/docs/tutorials/language-tour/floating-point-numbers"
           ],
           "reviewStatus": "technical-review",
           "reason": "Use a deterministic rounding example and a rational result. The old division example printed +Inf.",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "d30ffc0164e2c9c8e5582f5710558ee54179642e745f8b3ebcd6246e23c155c6"
         },
         {
           "path": "109-Complex-Numbers/complex-1.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/complex-numbers",
           "siteUrls": [
-            "/docs/tutorials/by-example/numbers-and-strings#complex-numbers",
-            "/zh-CN/docs/tutorials/by-example/numbers-and-strings#复数"
+            "/docs/tutorials/language-tour/complex-numbers",
+            "/zh-CN/docs/tutorials/language-tour/complex-numbers"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "880d047bafdaa396c529f7113142837d808ef25e1cb26dd36e942cb3ae9f015e"
         },
         {
           "path": "109-Complex-Numbers/complex-2.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/complex-numbers",
           "siteUrls": [
-            "/docs/tutorials/by-example/numbers-and-strings#complex-numbers",
-            "/zh-CN/docs/tutorials/by-example/numbers-and-strings#复数"
+            "/docs/tutorials/language-tour/complex-numbers",
+            "/zh-CN/docs/tutorials/language-tour/complex-numbers"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "bd31781f238942ce3e450aa226d35df8d57ded79f68434e4694029e9ef77f3b0"
         },
         {
           "path": "109-Complex-Numbers/complex-3.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/complex-numbers",
           "siteUrls": [
-            "/docs/tutorials/by-example/numbers-and-strings#complex-numbers",
-            "/zh-CN/docs/tutorials/by-example/numbers-and-strings#复数"
+            "/docs/tutorials/language-tour/complex-numbers",
+            "/zh-CN/docs/tutorials/language-tour/complex-numbers"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "31ee67a400e08074493fdb5ff9e255c70de300594e1e1dcb20643167430bb7a3"
         },
         {
           "path": "110-Booleans/boolean-1.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/booleans",
           "siteUrls": [
-            "/docs/tutorials/by-example/numbers-and-strings#integers-and-booleans",
-            "/zh-CN/docs/tutorials/by-example/numbers-and-strings#整数和布尔值"
+            "/docs/tutorials/language-tour/booleans",
+            "/zh-CN/docs/tutorials/language-tour/booleans"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "3cc6e3f8b0fd2fc392f3721dc310a8e5104f7b8af6d863d11579086344733a52"
         },
         {
           "path": "110-Booleans/boolean-2.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/booleans",
           "siteUrls": [
-            "/docs/tutorials/by-example/numbers-and-strings#integers-and-booleans",
-            "/zh-CN/docs/tutorials/by-example/numbers-and-strings#整数和布尔值",
-            "/docs/tutorials/exact-arithmetic",
-            "/zh-CN/docs/tutorials/exact-arithmetic"
+            "/docs/tutorials/language-tour/booleans",
+            "/zh-CN/docs/tutorials/language-tour/booleans"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "147cc32615f6fd1378eb46e6122ebd4b6024f097ddaca49224dda6530fe2f308"
         },
         {
           "path": "111-Strings/strings.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/strings",
           "siteUrls": [
-            "/docs/tutorials/by-example/numbers-and-strings#strings-and-interpolation",
-            "/zh-CN/docs/tutorials/by-example/numbers-and-strings#字符串和插值"
+            "/docs/tutorials/language-tour/strings",
+            "/zh-CN/docs/tutorials/language-tour/strings"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "c9319c0edde7607a23adedfeede7e593bd4b5a5245a091dbb7812c2d9ab35281"
         },
         {
           "path": "112-Rational-Numbers/rational-1.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/rational-numbers",
           "siteUrls": [
-            "/docs/tutorials/exact-arithmetic#add-fractions-and-control-division",
-            "/zh-CN/docs/tutorials/exact-arithmetic#相加分数并控制除法结果"
+            "/docs/tutorials/language-tour/rational-numbers",
+            "/zh-CN/docs/tutorials/language-tour/rational-numbers"
           ],
           "reviewStatus": "technical-review",
           "reason": "Use the current exact arithmetic tutorial. The old program printed two nil bigint values.",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "84b14ca26f4c5274966b45d052e0ea310eb3826c1d2d0430d56da1435d5b0507"
         },
         {
           "path": "113-If&#47;Else/if-else.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/if-else",
           "siteUrls": [
-            "/docs/tutorials/control-flow#choose-a-branch",
-            "/zh-CN/docs/tutorials/control-flow#选择分支"
+            "/docs/tutorials/language-tour/if-else",
+            "/zh-CN/docs/tutorials/language-tour/if-else"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "f12ec57f734c1009eb6cd157e5ec982c8d73397200027b770025b998cc9ba445"
         },
         {
           "path": "113-Switch/switch-1.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/switch",
           "siteUrls": [
-            "/docs/tutorials/by-example/control-flow#switch-on-a-value",
-            "/zh-CN/docs/tutorials/by-example/control-flow#按值选择分支"
+            "/docs/tutorials/language-tour/switch",
+            "/zh-CN/docs/tutorials/language-tour/switch"
           ],
           "reviewStatus": "technical-review",
           "reason": "Use a fixed input instead of the day and time.",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "8d1651adb4dac37bebde5132cad522d61b42c22c8cd20d6b01857abfb10c3952"
         },
         {
           "path": "114-For/for-0.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/for",
           "siteUrls": [
-            "/docs/tutorials/by-example/control-flow#loop-forms",
-            "/zh-CN/docs/tutorials/by-example/control-flow#循环写法"
+            "/docs/tutorials/language-tour/for",
+            "/zh-CN/docs/tutorials/language-tour/for"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
@@ -3421,153 +3439,155 @@
         {
           "path": "114-For/for-1.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/for",
           "siteUrls": [
-            "/docs/tutorials/by-example/control-flow#loop-forms",
-            "/zh-CN/docs/tutorials/by-example/control-flow#循环写法"
+            "/docs/tutorials/language-tour/for",
+            "/zh-CN/docs/tutorials/language-tour/for"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "983de2c032cad981cd521742abc3388b0499df6a22636bf3805cb758e481f8d5"
         },
         {
           "path": "114-For/for-2.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/for",
           "siteUrls": [
-            "/docs/tutorials/by-example/control-flow#filter-a-numeric-range",
-            "/zh-CN/docs/tutorials/by-example/control-flow#筛选数值范围"
+            "/docs/tutorials/language-tour/for",
+            "/zh-CN/docs/tutorials/language-tour/for"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "6bb79d6052548c57296adb9e08cc1d56f9945ac8ad62d811d6c0bbd25e99ee25"
         },
         {
           "path": "114-For/for-3.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/for",
           "siteUrls": [
-            "/docs/tutorials/by-example/control-flow#filter-a-numeric-range",
-            "/zh-CN/docs/tutorials/by-example/control-flow#筛选数值范围"
+            "/docs/tutorials/language-tour/for",
+            "/zh-CN/docs/tutorials/language-tour/for"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "bf223f0d1e374573b016f7e56475795177627c64c0a29c37534b2746143ec32f"
         },
         {
           "path": "114-For/for-4.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/for",
           "siteUrls": [
-            "/docs/tutorials/by-example/control-flow#loop-forms",
-            "/zh-CN/docs/tutorials/by-example/control-flow#循环写法",
-            "/docs/reference/for-loops",
-            "/zh-CN/docs/reference/for-loops"
+            "/docs/tutorials/language-tour/for",
+            "/zh-CN/docs/tutorials/language-tour/for"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "ca0d6cdecd6b0f5608d5638cf4b459d8350aaf30fa1a49ae866f4ab6caca1226"
         },
         {
           "path": "114-For/for-5.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/for",
           "siteUrls": [
-            "/docs/tutorials/by-example/control-flow#loop-forms",
-            "/zh-CN/docs/tutorials/by-example/control-flow#循环写法"
+            "/docs/tutorials/language-tour/for",
+            "/zh-CN/docs/tutorials/language-tour/for"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "e7d74368bee49255d11a1b7b82f93f7398021bc93d2191f46fc981a5df55f0f8"
         },
         {
           "path": "114-For/for-6.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/for",
           "siteUrls": [
-            "/docs/tutorials/by-example/control-flow#loop-forms",
-            "/zh-CN/docs/tutorials/by-example/control-flow#循环写法",
-            "/docs/tutorials/control-flow",
-            "/zh-CN/docs/tutorials/control-flow"
+            "/docs/tutorials/language-tour/for",
+            "/zh-CN/docs/tutorials/language-tour/for"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "1bba571c6c6f21654742f1e50e6d62662f686c49a59d40ab8fa794685f12b3e2"
         },
         {
           "path": "114-For/for-7.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/for",
           "siteUrls": [
-            "/docs/tutorials/by-example/control-flow#loop-forms",
-            "/zh-CN/docs/tutorials/by-example/control-flow#循环写法",
-            "/docs/tutorials/control-flow",
-            "/zh-CN/docs/tutorials/control-flow"
+            "/docs/tutorials/language-tour/for",
+            "/zh-CN/docs/tutorials/language-tour/for"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "726acc20b0842bef6f185c42610732ff1ef597d87105c76016bf42d8d64506c4"
         },
         {
           "path": "116-Arrays/arrays1.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/arrays",
           "siteUrls": [
-            "/docs/tutorials/by-example/collections-and-pointers#arrays",
-            "/zh-CN/docs/tutorials/by-example/collections-and-pointers#数组"
+            "/docs/tutorials/language-tour/arrays",
+            "/zh-CN/docs/tutorials/language-tour/arrays"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "6ef5cad5f99337b574c9192a4dc191c1da5ce7c13f111d53bf68ab0b8ed6720e"
         },
         {
           "path": "116-Arrays/arrays2.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/arrays",
           "siteUrls": [
-            "/docs/tutorials/by-example/collections-and-pointers#arrays",
-            "/zh-CN/docs/tutorials/by-example/collections-and-pointers#数组",
-            "https://go.dev/ref/spec#Array_types"
+            "/docs/tutorials/language-tour/arrays",
+            "/zh-CN/docs/tutorials/language-tour/arrays"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "a49f7873a1d2889478279e2d56d8069cdddb768dac2edbb5d62e00a561244184"
         },
         {
           "path": "116-Arrays/arrays3.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/arrays",
           "siteUrls": [
-            "/docs/tutorials/by-example/collections-and-pointers#arrays",
-            "/zh-CN/docs/tutorials/by-example/collections-and-pointers#数组"
+            "/docs/tutorials/language-tour/arrays",
+            "/zh-CN/docs/tutorials/language-tour/arrays"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
@@ -3577,26 +3597,27 @@
         {
           "path": "117-Slices/slices-01.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/slices",
           "siteUrls": [
-            "/docs/tutorials/by-example/collections-and-pointers#slices",
-            "/zh-CN/docs/tutorials/by-example/collections-and-pointers#切片"
+            "/docs/tutorials/language-tour/slices",
+            "/zh-CN/docs/tutorials/language-tour/slices"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "abd7f7ea2d10f6fad68f8877143d298aa6476596d054c199c69736d9bfd911d3"
         },
         {
           "path": "117-Slices/slices-02.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/slices",
           "siteUrls": [
-            "/docs/tutorials/by-example/collections-and-pointers#slices",
-            "/zh-CN/docs/tutorials/by-example/collections-and-pointers#切片"
+            "/docs/tutorials/language-tour/slices",
+            "/zh-CN/docs/tutorials/language-tour/slices"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
@@ -3606,390 +3627,398 @@
         {
           "path": "117-Slices/slices-03.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/slices",
           "siteUrls": [
-            "/docs/tutorials/by-example/collections-and-pointers#slices",
-            "/zh-CN/docs/tutorials/by-example/collections-and-pointers#切片"
+            "/docs/tutorials/language-tour/slices",
+            "/zh-CN/docs/tutorials/language-tour/slices"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "9298a72eeb631059819900f2f370682cba716019b54a0210e8e18e24d0059e89"
         },
         {
           "path": "117-Slices/slices-04.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/slices",
           "siteUrls": [
-            "/docs/tutorials/by-example/collections-and-pointers#slices",
-            "/zh-CN/docs/tutorials/by-example/collections-and-pointers#切片"
+            "/docs/tutorials/language-tour/slices",
+            "/zh-CN/docs/tutorials/language-tour/slices"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "ab7a9082f75ad0aa80d312779b99f0469123d4cd4599baf33078de2b1b64f91d"
         },
         {
           "path": "117-Slices/slices-05.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/slices",
           "siteUrls": [
-            "/docs/tutorials/by-example/collections-and-pointers#slices",
-            "/zh-CN/docs/tutorials/by-example/collections-and-pointers#切片"
+            "/docs/tutorials/language-tour/slices",
+            "/zh-CN/docs/tutorials/language-tour/slices"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "73990cfc213e5facfcd7bf506946b94fb97b8fb0099190a0976f53f0a816491c"
         },
         {
           "path": "117-Slices/slices-06.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/slices",
           "siteUrls": [
-            "/docs/tutorials/by-example/collections-and-pointers#slices",
-            "/zh-CN/docs/tutorials/by-example/collections-and-pointers#切片"
+            "/docs/tutorials/language-tour/slices",
+            "/zh-CN/docs/tutorials/language-tour/slices"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "11bef75a7acf2827ce6546b2a0c71f9a3b5884aa346d9c86a9f8a865f547bdc1"
         },
         {
           "path": "117-Slices/slices-07.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/slices",
           "siteUrls": [
-            "/docs/tutorials/by-example/collections-and-pointers#slices",
-            "/zh-CN/docs/tutorials/by-example/collections-and-pointers#切片",
-            "/docs/reference/slices",
-            "/zh-CN/docs/reference/slices"
+            "/docs/tutorials/language-tour/slices",
+            "/zh-CN/docs/tutorials/language-tour/slices"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "a825257f3e3dbd60f79ca4d88670818f322fff4171ffa0c48b0b997fcc92811b"
         },
         {
           "path": "117-Slices/slices-08.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/slices",
           "siteUrls": [
-            "/docs/tutorials/by-example/collections-and-pointers#slices",
-            "/zh-CN/docs/tutorials/by-example/collections-and-pointers#切片",
-            "/docs/reference/slices",
-            "/zh-CN/docs/reference/slices"
+            "/docs/tutorials/language-tour/slices",
+            "/zh-CN/docs/tutorials/language-tour/slices"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "218319c7e5b80e00daf9819df9d8b212a775b71b40f56a1df9ac41db46df21c9"
         },
         {
           "path": "117-Slices/slices-09.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/slices",
           "siteUrls": [
-            "/docs/tutorials/by-example/collections-and-pointers#slices",
-            "/zh-CN/docs/tutorials/by-example/collections-and-pointers#切片",
-            "/docs/reference/slices",
-            "/zh-CN/docs/reference/slices"
+            "/docs/tutorials/language-tour/slices",
+            "/zh-CN/docs/tutorials/language-tour/slices"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "bd89d5ddcec052491ff9e57d0a47de2d06893f290135f70d4342159008ca7ab0"
         },
         {
           "path": "117-Slices/slices-10.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/slices",
           "siteUrls": [
-            "/docs/tutorials/by-example/collections-and-pointers#slices",
-            "/zh-CN/docs/tutorials/by-example/collections-and-pointers#切片"
+            "/docs/tutorials/language-tour/slices",
+            "/zh-CN/docs/tutorials/language-tour/slices"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "6263be06d39a27405a33134824810118a522de98163e3d6c123f472db4a209a9"
         },
         {
           "path": "117-Slices/slices-11.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/slices",
           "siteUrls": [
-            "/docs/tutorials/by-example/collections-and-pointers#slices",
-            "/zh-CN/docs/tutorials/by-example/collections-and-pointers#切片",
-            "/docs/reference/for-loops",
-            "/zh-CN/docs/reference/for-loops"
+            "/docs/tutorials/language-tour/slices",
+            "/zh-CN/docs/tutorials/language-tour/slices"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "3d0c1e378202292b4e817ff798b606f6816f425bdd9cb1b4581a65455fcc1945"
         },
         {
           "path": "117-Slices/slices-12.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/slices",
           "siteUrls": [
-            "/docs/tutorials/by-example/collections-and-pointers#slices",
-            "/zh-CN/docs/tutorials/by-example/collections-and-pointers#切片"
+            "/docs/tutorials/language-tour/slices",
+            "/zh-CN/docs/tutorials/language-tour/slices"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "20b53a75401eb8fa9e22085eb71b7ad19be90e32ae08fb946ceea165685f6ea3"
         },
         {
           "path": "118-Maps/map-0.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/maps",
           "siteUrls": [
-            "/docs/tutorials/by-example/collections-and-pointers#maps",
-            "/zh-CN/docs/tutorials/by-example/collections-and-pointers#映射",
-            "/docs/reference/maps",
-            "/zh-CN/docs/reference/maps"
+            "/docs/tutorials/language-tour/maps",
+            "/zh-CN/docs/tutorials/language-tour/maps"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "91e0a219c6b5b6fc1e70426da50bcb8ea7a1b89e0185c5c0219fb546434c740d"
         },
         {
           "path": "118-Maps/map-1.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/maps",
           "siteUrls": [
-            "/docs/tutorials/by-example/collections-and-pointers#maps",
-            "/zh-CN/docs/tutorials/by-example/collections-and-pointers#映射"
+            "/docs/tutorials/language-tour/maps",
+            "/zh-CN/docs/tutorials/language-tour/maps"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "bb06d4ca4c67eb60f818fc1d2696410c5c15cd1518ecbe513573202791f8125d"
         },
         {
           "path": "118-Maps/map-2.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/maps",
           "siteUrls": [
-            "/docs/tutorials/by-example/collections-and-pointers#maps",
-            "/zh-CN/docs/tutorials/by-example/collections-and-pointers#映射"
+            "/docs/tutorials/language-tour/maps",
+            "/zh-CN/docs/tutorials/language-tour/maps"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "938efa20d41f71892f8a661871aefdfb70816ec78e166be6fd7ac537502015c4"
         },
         {
           "path": "119-Structs/struct-1.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/structs",
           "siteUrls": [
-            "/docs/tutorials/by-example/collections-and-pointers#structs-and-pointers",
-            "/zh-CN/docs/tutorials/by-example/collections-and-pointers#结构体和指针"
+            "/docs/tutorials/language-tour/structs",
+            "/zh-CN/docs/tutorials/language-tour/structs"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "4b4d064fcc411abb55fb5981f42484a654883b75945acd8fd03253b8fb9303aa"
         },
         {
           "path": "119-Structs/struct-2.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/structs",
           "siteUrls": [
-            "/docs/tutorials/by-example/collections-and-pointers#structs-and-pointers",
-            "/zh-CN/docs/tutorials/by-example/collections-and-pointers#结构体和指针"
+            "/docs/tutorials/language-tour/structs",
+            "/zh-CN/docs/tutorials/language-tour/structs"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "ff5f4b4fe5486220939288452ef7d0cd9560852e0558682925f2ed38d48c6759"
         },
         {
           "path": "119-Structs/struct-3.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/structs",
           "siteUrls": [
-            "/docs/tutorials/by-example/collections-and-pointers#structs-and-pointers",
-            "/zh-CN/docs/tutorials/by-example/collections-and-pointers#结构体和指针"
+            "/docs/tutorials/language-tour/structs",
+            "/zh-CN/docs/tutorials/language-tour/structs"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "0848a3599cff1f27f10f394eab39d626b6df38ae51f60c6756101f4577dacc7e"
         },
         {
           "path": "119-Structs/struct-4.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/structs",
           "siteUrls": [
-            "/docs/tutorials/by-example/collections-and-pointers#structs-and-pointers",
-            "/zh-CN/docs/tutorials/by-example/collections-and-pointers#结构体和指针"
+            "/docs/tutorials/language-tour/structs",
+            "/zh-CN/docs/tutorials/language-tour/structs"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "8d4585766e4daa553cda13b77212b2529b82c6545f30b21036c797525d87a12c"
         },
         {
           "path": "119-Structs/struct-5.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/structs",
           "siteUrls": [
-            "/docs/tutorials/by-example/collections-and-pointers#structs-and-pointers",
-            "/zh-CN/docs/tutorials/by-example/collections-and-pointers#结构体和指针",
-            "/docs/reference/structs-and-tuples",
-            "/zh-CN/docs/reference/structs-and-tuples"
+            "/docs/tutorials/language-tour/structs",
+            "/zh-CN/docs/tutorials/language-tour/structs"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "7d9f1b75dbd68edc5944298ad0910ba542bd4ce72d34867fede12ac5c94a3514"
         },
         {
           "path": "119-Structs/struct-6.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/structs",
           "siteUrls": [
-            "/docs/tutorials/by-example/collections-and-pointers#structs-and-pointers",
-            "/zh-CN/docs/tutorials/by-example/collections-and-pointers#结构体和指针",
-            "https://go.dev/ref/spec#Comparison_operators"
+            "/docs/tutorials/language-tour/structs",
+            "/zh-CN/docs/tutorials/language-tour/structs"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 1,
             "category": "intentional-error",
             "reason": "The final conversion uses two named struct types whose fields are declared in different orders."
-          }
+          },
+          "codeSha256": "6309fb36a3ad33f884d096a64426d66ad978cbd4fb1939ba12da58d19d66d972"
         },
         {
           "path": "119-Structs/struct-7.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/structs",
           "siteUrls": [
-            "/docs/tutorials/by-example/collections-and-pointers#structs-and-pointers",
-            "/zh-CN/docs/tutorials/by-example/collections-and-pointers#结构体和指针",
-            "https://go.dev/ref/spec#Comparison_operators"
+            "/docs/tutorials/language-tour/structs",
+            "/zh-CN/docs/tutorials/language-tour/structs"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "ef17ec01d7726397cda918e00d97aa14a77af312a02594f5fbaec7812491eb8a"
         },
         {
           "path": "120-Pointers/pointer-1.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/pointers",
           "siteUrls": [
-            "/docs/tutorials/by-example/collections-and-pointers#structs-and-pointers",
-            "/zh-CN/docs/tutorials/by-example/collections-and-pointers#结构体和指针"
+            "/docs/tutorials/language-tour/pointers",
+            "/zh-CN/docs/tutorials/language-tour/pointers"
           ],
           "reviewStatus": "technical-review",
           "reason": "Use a dereferenced value with deterministic output.",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "fb6f364de80ac32f16b0ac09ecea1b3f6e27de76140e4e43ca3fbad400bf9df2"
         },
         {
           "path": "120-Pointers/pointer-2.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/pointers",
           "siteUrls": [
-            "/docs/tutorials/by-example/collections-and-pointers#structs-and-pointers",
-            "/zh-CN/docs/tutorials/by-example/collections-and-pointers#结构体和指针"
+            "/docs/tutorials/language-tour/pointers",
+            "/zh-CN/docs/tutorials/language-tour/pointers"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "3faca89e1393d0f2b55a3f952deed81d31290bdddf2c36429d071867e1fb5576"
         },
         {
           "path": "120-Pointers/pointer-3.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/pointers",
           "siteUrls": [
-            "/docs/tutorials/by-example/collections-and-pointers#structs-and-pointers",
-            "/zh-CN/docs/tutorials/by-example/collections-and-pointers#结构体和指针",
-            "https://go.dev/ref/spec#Pointer_types"
+            "/docs/tutorials/language-tour/pointers",
+            "/zh-CN/docs/tutorials/language-tour/pointers"
           ],
           "reviewStatus": "technical-review",
           "reason": "See the Go specification for zero-valued pointers. The old program printed a variable memory address.",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "8e05f93750628153a6ab413fdee219c2933137fd220c3fdf206ff0cd2035377d"
         },
         {
           "path": "120-Pointers/pointer-4.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/pointers",
           "siteUrls": [
-            "/docs/tutorials/by-example/collections-and-pointers#structs-and-pointers",
-            "/zh-CN/docs/tutorials/by-example/collections-and-pointers#结构体和指针",
-            "https://go.dev/ref/spec#Pointer_types"
+            "/docs/tutorials/language-tour/pointers",
+            "/zh-CN/docs/tutorials/language-tour/pointers"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "92bbe8c46a5a9411fb242eb2a9dfa84c490c06560e5d82566a860736a5d75013"
         },
         {
           "path": "121-For-Each/for-each-1.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/for-each",
           "siteUrls": [
-            "/docs/tutorials/by-example/control-flow#loop-forms",
-            "/zh-CN/docs/tutorials/by-example/control-flow#循环写法"
+            "/docs/tutorials/language-tour/for-each",
+            "/zh-CN/docs/tutorials/language-tour/for-each"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
@@ -3999,407 +4028,431 @@
         {
           "path": "121-For-Each/for-each-2.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/for-each",
           "siteUrls": [
-            "/docs/tutorials/by-example/control-flow#loop-forms",
-            "/zh-CN/docs/tutorials/by-example/control-flow#循环写法"
+            "/docs/tutorials/language-tour/for-each",
+            "/zh-CN/docs/tutorials/language-tour/for-each"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "c60366396f64c39027682d7fc038249898ce63669925ed71e424865c15593251"
         },
         {
           "path": "121-For-Each/for-each-3.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/for-each",
           "siteUrls": [
-            "/docs/tutorials/by-example/control-flow#loop-forms",
-            "/zh-CN/docs/tutorials/by-example/control-flow#循环写法",
-            "/docs/reference/maps",
-            "/zh-CN/docs/reference/maps"
+            "/docs/tutorials/language-tour/for-each",
+            "/zh-CN/docs/tutorials/language-tour/for-each"
           ],
           "reviewStatus": "technical-review",
           "reason": "Map iteration order is unspecified. The map reference covers iteration.",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "27dc13501c4e4537f437776ae533bc341ae96db7f382c4d6c4d003d0e5a4736a"
         },
         {
           "path": "121-For-Range/range.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/for-range",
           "siteUrls": [
-            "/docs/tutorials/by-example/control-flow#loop-forms",
-            "/zh-CN/docs/tutorials/by-example/control-flow#循环写法"
+            "/docs/tutorials/language-tour/for-range",
+            "/zh-CN/docs/tutorials/language-tour/for-range"
           ],
           "reviewStatus": "technical-review",
           "reason": "Use a slice to show index and value in a deterministic traversal.",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "5fc7b679b1e8d3387a96f782c1be4586e41bd53d9c45df08a186f5df4dbcb8f7"
         },
         {
           "path": "121-List-Comprehension/listcompr.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/list-comprehension",
           "siteUrls": [
-            "/docs/tutorials/by-example/collections-and-pointers#list-comprehensions",
-            "/zh-CN/docs/tutorials/by-example/collections-and-pointers#列表推导式"
+            "/docs/tutorials/language-tour/list-comprehension",
+            "/zh-CN/docs/tutorials/language-tour/list-comprehension"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "3b9d7b20883b7c453e3bf2aab53a65025d965b82fbe39352a188f768833b5d0d"
         },
         {
           "path": "201-Functions/funcs.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/functions",
           "siteUrls": [
-            "/docs/tutorials/by-example/functions-and-errors#parameters-and-results",
-            "/zh-CN/docs/tutorials/by-example/functions-and-errors#参数和返回值"
+            "/docs/tutorials/language-tour/functions",
+            "/zh-CN/docs/tutorials/language-tour/functions"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "dc64b1255e4d4bdc9e1d9068b26b49dd1b19fd143b0485adf60f86bcf5eb946e"
         },
         {
           "path": "202-Multiple-Return-Values/multi-rets.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/multiple-return-values",
           "siteUrls": [
-            "/docs/tutorials/by-example/functions-and-errors#parameters-and-results",
-            "/zh-CN/docs/tutorials/by-example/functions-and-errors#参数和返回值"
+            "/docs/tutorials/language-tour/multiple-return-values",
+            "/zh-CN/docs/tutorials/language-tour/multiple-return-values"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "101567bc7d04881c282c5601ac611f7d9944a4d6407f0399fd5ad41530c57a98"
         },
         {
           "path": "203-Errors/errors.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/errors",
           "siteUrls": [
-            "/docs/tutorials/by-example/functions-and-errors#return-an-error",
-            "/zh-CN/docs/tutorials/by-example/functions-and-errors#返回错误"
+            "/docs/tutorials/language-tour/errors",
+            "/zh-CN/docs/tutorials/language-tour/errors"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "5e9ff74c334d986112fd410474e7592fab94f1b9c6fd2f788843a0d8e62a29db"
         },
         {
           "path": "204-Function Values/func-values.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/function%20values",
           "siteUrls": [
-            "/docs/tutorials/by-example/functions-and-errors#function-values-and-lambdas",
-            "/zh-CN/docs/tutorials/by-example/functions-and-errors#函数值和-lambda-表达式"
+            "/docs/tutorials/language-tour/function-values",
+            "/zh-CN/docs/tutorials/language-tour/function-values"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "089f2a769f66b0d39641f1f6e35120ceba38502c11dd68fe7860d2d2367903f0"
         },
         {
           "path": "205-Closures/closures.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/closures",
           "siteUrls": [
-            "/docs/tutorials/by-example/functions-and-errors#closure-state",
-            "/zh-CN/docs/tutorials/by-example/functions-and-errors#闭包状态"
+            "/docs/tutorials/language-tour/closures",
+            "/zh-CN/docs/tutorials/language-tour/closures"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "220bc68f195d1c1f53321dffc7b684b11e4d6d3d8dfd7c6de3bbc614cb7b4abd"
         },
         {
           "path": "205-Lambda-expressions/lambda-expressions-1.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/lambda-expressions",
           "siteUrls": [
-            "/docs/tutorials/by-example/functions-and-errors#function-values-and-lambdas",
-            "/zh-CN/docs/tutorials/by-example/functions-and-errors#函数值和-lambda-表达式"
+            "/docs/tutorials/language-tour/lambda-expressions",
+            "/zh-CN/docs/tutorials/language-tour/lambda-expressions"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "bd4655aeea207e3206d0d953bb2b552b07dd8274ecdafab75ca36a1cc762de85"
         },
         {
           "path": "205-Lambda-expressions/lambda-expressions-2.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/lambda-expressions",
           "siteUrls": [
-            "/docs/tutorials/by-example/functions-and-errors#function-values-and-lambdas",
-            "/zh-CN/docs/tutorials/by-example/functions-and-errors#函数值和-lambda-表达式"
+            "/docs/tutorials/language-tour/lambda-expressions",
+            "/zh-CN/docs/tutorials/language-tour/lambda-expressions"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "9ca9ca15c353b09f4ffbb2c6bb1dc86a1d2160c662b6ad0c1c55c12a1f13e9ff"
         },
         {
           "path": "205-Lambda-expressions/lambda-expressions-3.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/lambda-expressions",
           "siteUrls": [
-            "/docs/tutorials/by-example/functions-and-errors#function-values-and-lambdas",
-            "/zh-CN/docs/tutorials/by-example/functions-and-errors#函数值和-lambda-表达式"
+            "/docs/tutorials/language-tour/lambda-expressions",
+            "/zh-CN/docs/tutorials/language-tour/lambda-expressions"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "11c7b5395dda1850f54d5c259433f2e16597717607562900b566122ce398c611"
         },
         {
           "path": "206-Recursion/recursion.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/recursion",
           "siteUrls": [
-            "/docs/tutorials/by-example/functions-and-errors#recursion",
-            "/zh-CN/docs/tutorials/by-example/functions-and-errors#递归"
+            "/docs/tutorials/language-tour/recursion",
+            "/zh-CN/docs/tutorials/language-tour/recursion"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "5a01449f7978ccb625f45c33a95e5b92c970e2b2f3d43537caecefd5d9d3cc51"
         },
         {
           "path": "207-Variadic-Parameters/variadic.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/variadic-parameters",
           "siteUrls": [
-            "/docs/tutorials/by-example/functions-and-errors#variadic-arguments",
-            "/zh-CN/docs/tutorials/by-example/functions-and-errors#可变参数"
+            "/docs/tutorials/language-tour/variadic-parameters",
+            "/zh-CN/docs/tutorials/language-tour/variadic-parameters"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "1d552eba609a1fe5396d3958608fd63c4a54cecaba5de86281c17de1ea251d02"
         },
         {
           "path": "208-Defer/defer-1.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/defer",
           "siteUrls": [
-            "/docs/tutorials/by-example/functions-and-errors#deferred-calls",
-            "/zh-CN/docs/tutorials/by-example/functions-and-errors#延迟调用"
+            "/docs/tutorials/language-tour/defer",
+            "/zh-CN/docs/tutorials/language-tour/defer"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "753126599824ef62c2b39dd9224db44e0a0358373f1e1269548fb15cd26e28fa"
         },
         {
           "path": "208-Defer/defer-2.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/defer",
           "siteUrls": [
-            "/docs/tutorials/by-example/functions-and-errors#deferred-calls",
-            "/zh-CN/docs/tutorials/by-example/functions-and-errors#延迟调用"
+            "/docs/tutorials/language-tour/defer",
+            "/zh-CN/docs/tutorials/language-tour/defer"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "12810534fb696ed0d02955f979debd17383e4e1a5d1bdffd27534309c752670e"
         },
         {
           "path": "209-Exceptions/exceptions-1.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/exceptions",
           "siteUrls": [
-            "/docs/tutorials/by-example/functions-and-errors#recover-from-a-panic",
-            "/zh-CN/docs/tutorials/by-example/functions-and-errors#从-panic-恢复"
+            "/docs/tutorials/language-tour/exceptions",
+            "/zh-CN/docs/tutorials/language-tour/exceptions"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 1,
             "category": "intentional-error",
             "reason": "The example deliberately starts a panic and leaves it unrecovered."
-          }
+          },
+          "codeSha256": "5dfc7474a2394d96d7cedbb7539e7f87f7c308ad08517509b36ce4de8a8321be"
         },
         {
           "path": "209-Exceptions/exceptions-2.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/exceptions",
           "siteUrls": [
-            "/docs/tutorials/by-example/functions-and-errors#recover-from-a-panic",
-            "/zh-CN/docs/tutorials/by-example/functions-and-errors#从-panic-恢复"
+            "/docs/tutorials/language-tour/exceptions",
+            "/zh-CN/docs/tutorials/language-tour/exceptions"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "5558f5b26c843904eb323e9f6f3d0cbaf92f2b979db6ffb9e35e2da886ac9809"
         },
         {
           "path": "210-Methods/methods-1.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/methods",
           "siteUrls": [
-            "/docs/tutorials/by-example/methods-and-packages#value-and-pointer-receivers",
-            "/zh-CN/docs/tutorials/by-example/methods-and-packages#值接收者和指针接收者"
+            "/docs/tutorials/language-tour/methods",
+            "/zh-CN/docs/tutorials/language-tour/methods"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "28eb958e57707f0a9b24452b066b8fbec49d2620ecfc248ae3c6c10d36294e58"
         },
         {
           "path": "210-Methods/methods-2.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/methods",
           "siteUrls": [
-            "/docs/tutorials/by-example/methods-and-packages#value-and-pointer-receivers",
-            "/zh-CN/docs/tutorials/by-example/methods-and-packages#值接收者和指针接收者"
+            "/docs/tutorials/language-tour/methods",
+            "/zh-CN/docs/tutorials/language-tour/methods"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "675bb8bef5641094c1711649025655f6e8fe1fc313e6d16954594acf9e875005"
         },
         {
           "path": "211-Methods-with-a-Pointer-Receiver/ptr-methods-1.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/methods-with-a-pointer-receiver",
           "siteUrls": [
-            "/docs/tutorials/by-example/methods-and-packages#value-and-pointer-receivers",
-            "/zh-CN/docs/tutorials/by-example/methods-and-packages#值接收者和指针接收者"
+            "/docs/tutorials/language-tour/methods-with-a-pointer-receiver",
+            "/zh-CN/docs/tutorials/language-tour/methods-with-a-pointer-receiver"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "0d69fbe1d2e1b75f59eec15e7cc572f17849c8e4d8c2201bc23540ff19735ab8"
         },
         {
           "path": "212-Composing-Types-by-Struct-Embedding/struct-emb-1.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/composing-types-by-struct-embedding",
           "siteUrls": [
-            "/docs/tutorials/by-example/methods-and-packages#embedded-fields",
-            "/zh-CN/docs/tutorials/by-example/methods-and-packages#嵌入字段"
+            "/docs/tutorials/language-tour/composing-types-by-struct-embedding",
+            "/zh-CN/docs/tutorials/language-tour/composing-types-by-struct-embedding"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "02f3668872c9fd5183bd2d7a4b7894c4382a3fa797e1a0094214d2ce41b750ee"
         },
         {
           "path": "212-Composing-Types-by-Struct-Embedding/struct-emb-2.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/composing-types-by-struct-embedding",
           "siteUrls": [
-            "/docs/tutorials/by-example/methods-and-packages#embedded-fields",
-            "/zh-CN/docs/tutorials/by-example/methods-and-packages#嵌入字段"
+            "/docs/tutorials/language-tour/composing-types-by-struct-embedding",
+            "/zh-CN/docs/tutorials/language-tour/composing-types-by-struct-embedding"
           ],
           "reviewStatus": "technical-review",
           "reason": "Use fixed values to demonstrate promoted fields and methods independently of the clock.",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "a5fb1c944f2575a6e014a174bfe596f095d011ae950958e6af79d75afc4945f6"
         },
         {
           "path": "213-Method-Values-and-Expressions/method-values-1.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/method-values-and-expressions",
           "siteUrls": [
-            "/docs/tutorials/by-example/methods-and-packages#method-values-and-expressions",
-            "/zh-CN/docs/tutorials/by-example/methods-and-packages#方法值和方法表达式"
+            "/docs/tutorials/language-tour/method-values-and-expressions",
+            "/zh-CN/docs/tutorials/language-tour/method-values-and-expressions"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "8deb99cf538d21032c93a89c9d41c0e924a260e2147d0891f8dc49222f4fa9f3"
         },
         {
           "path": "213-Method-Values-and-Expressions/method-values-2.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/method-values-and-expressions",
           "siteUrls": [
-            "/docs/tutorials/by-example/methods-and-packages#method-values-and-expressions",
-            "/zh-CN/docs/tutorials/by-example/methods-and-packages#方法值和方法表达式"
+            "/docs/tutorials/language-tour/method-values-and-expressions",
+            "/zh-CN/docs/tutorials/language-tour/method-values-and-expressions"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "ad815c8acf88756843648fca621bcc0be510ded729a0c102a5483e4dd5323cdd"
         },
         {
           "path": "213-Method-Values-and-Expressions/method-values-3.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/method-values-and-expressions",
           "siteUrls": [
-            "/docs/tutorials/by-example/methods-and-packages#method-values-and-expressions",
-            "/zh-CN/docs/tutorials/by-example/methods-and-packages#方法值和方法表达式"
+            "/docs/tutorials/language-tour/method-values-and-expressions",
+            "/zh-CN/docs/tutorials/language-tour/method-values-and-expressions"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "7af82237a031fa3949c585eb7f76e4a1c329e20969367f59b66547ec337d0ae8"
         },
         {
           "path": "214-Encapsulation/encap-1.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/encapsulation",
           "siteUrls": [
-            "/docs/tutorials/by-example/methods-and-packages#package-visibility",
-            "/zh-CN/docs/tutorials/by-example/methods-and-packages#包可见性"
+            "/docs/tutorials/language-tour/encapsulation",
+            "/zh-CN/docs/tutorials/language-tour/encapsulation"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
@@ -4409,148 +4462,157 @@
         {
           "path": "214-Encapsulation/encap-2.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/encapsulation",
           "siteUrls": [
-            "/docs/tutorials/by-example/methods-and-packages#package-visibility",
-            "/zh-CN/docs/tutorials/by-example/methods-and-packages#包可见性"
+            "/docs/tutorials/language-tour/encapsulation",
+            "/zh-CN/docs/tutorials/language-tour/encapsulation"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 1,
             "category": "non-main-package-fragment"
-          }
+          },
+          "codeSha256": "71f4c4dd3935b866b2c70dcd837156671d18725b8221c1357d367a99856c7d7b"
         },
         {
           "path": "214-Encapsulation/encap-3.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/encapsulation",
           "siteUrls": [
-            "/docs/tutorials/by-example/methods-and-packages#package-visibility",
-            "/zh-CN/docs/tutorials/by-example/methods-and-packages#包可见性"
+            "/docs/tutorials/language-tour/encapsulation",
+            "/zh-CN/docs/tutorials/language-tour/encapsulation"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 1,
             "category": "non-main-package-fragment"
-          }
+          },
+          "codeSha256": "5c27eac4f8a22f0a84be63446a338ba95802502089d48e34281e1c5e39daf833"
         },
         {
           "path": "214-Encapsulation/encap-4.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/encapsulation",
           "siteUrls": [
-            "/docs/tutorials/by-example/methods-and-packages#package-visibility",
-            "/zh-CN/docs/tutorials/by-example/methods-and-packages#包可见性"
+            "/docs/tutorials/language-tour/encapsulation",
+            "/zh-CN/docs/tutorials/language-tour/encapsulation"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 1,
             "category": "non-main-package-fragment"
-          }
+          },
+          "codeSha256": "b781709b4ccc911f078fcad16085803856e04e798522424390981bb2605ee8aa"
         },
         {
           "path": "214-Encapsulation/encap-5.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/encapsulation",
           "siteUrls": [
-            "/docs/tutorials/by-example/methods-and-packages#package-visibility",
-            "/zh-CN/docs/tutorials/by-example/methods-and-packages#包可见性"
+            "/docs/tutorials/language-tour/encapsulation",
+            "/zh-CN/docs/tutorials/language-tour/encapsulation"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 1,
             "category": "non-main-package-fragment"
-          }
+          },
+          "codeSha256": "1f8e88ec8ae271a56759ccf40a1860313d9213bf8da4f99b2cff8614b401944b"
         },
         {
           "path": "214-Encapsulation/encap-6.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/encapsulation",
           "siteUrls": [
-            "/docs/tutorials/by-example/methods-and-packages#package-visibility",
-            "/zh-CN/docs/tutorials/by-example/methods-and-packages#包可见性"
+            "/docs/tutorials/language-tour/encapsulation",
+            "/zh-CN/docs/tutorials/language-tour/encapsulation"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 1,
             "category": "non-main-package-fragment"
-          }
+          },
+          "codeSha256": "421b8ac6d11fd74288d8d65f8dbb5e9c4c5f4e1f856f0b99e593f7f3d68e3cd5"
         },
         {
           "path": "215-Interfaces/interfaces-1.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/interfaces",
           "siteUrls": [
-            "/docs/tutorials/by-example/interfaces#interface-satisfaction",
-            "/zh-CN/docs/tutorials/by-example/interfaces#实现接口"
+            "/docs/tutorials/language-tour/interfaces",
+            "/zh-CN/docs/tutorials/language-tour/interfaces"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "84aad1c9b0b362fc0e014d324ae46c672a342d294a61e6d086acf36008636044"
         },
         {
           "path": "215-Interfaces/interfaces-2.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/interfaces",
           "siteUrls": [
-            "/docs/tutorials/by-example/interfaces#interface-satisfaction",
-            "/zh-CN/docs/tutorials/by-example/interfaces#实现接口"
+            "/docs/tutorials/language-tour/interfaces",
+            "/zh-CN/docs/tutorials/language-tour/interfaces"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "e042df88719643258ff5d0ae07754db2affa7692bf6483e7ace903ae0d122f91"
         },
         {
           "path": "216-Interface-Satisfaction/interface-satisfy-1.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/interface-satisfaction",
           "siteUrls": [
-            "/docs/tutorials/by-example/interfaces#interface-satisfaction",
-            "/zh-CN/docs/tutorials/by-example/interfaces#实现接口"
+            "/docs/tutorials/language-tour/interface-satisfaction",
+            "/zh-CN/docs/tutorials/language-tour/interface-satisfaction"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 1,
             "category": "intentional-error",
             "reason": "A time.Duration does not provide io.Writer.Write."
-          }
+          },
+          "codeSha256": "2299706bc4ea6292febb7b621b7a0f6220699af06abc5b023da98b1e92fb8b70"
         },
         {
           "path": "216-Interface-Satisfaction/interface-satisfy-2.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/interface-satisfaction",
           "siteUrls": [
-            "/docs/tutorials/by-example/interfaces#interface-satisfaction",
-            "/zh-CN/docs/tutorials/by-example/interfaces#实现接口"
+            "/docs/tutorials/language-tour/interface-satisfaction",
+            "/zh-CN/docs/tutorials/language-tour/interface-satisfaction"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 1,
             "category": "intentional-error",
             "reason": "The static io.Writer interface does not declare Close."
-          }
+          },
+          "codeSha256": "ca8b45ff886a24e35b3c5ecdcc486a1e65328ac9f9e8fe602c9c583d55e4730b"
         },
         {
           "path": "216-Interface-Satisfaction/interface-satisfy-3.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/interface-satisfaction",
           "siteUrls": [
-            "/docs/tutorials/by-example/interfaces#interface-satisfaction",
-            "/zh-CN/docs/tutorials/by-example/interfaces#实现接口"
+            "/docs/tutorials/language-tour/interface-satisfaction",
+            "/zh-CN/docs/tutorials/language-tour/interface-satisfaction"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
@@ -4560,231 +4622,246 @@
         {
           "path": "216-Interface-Satisfaction/interface-satisfy-4.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/interface-satisfaction",
           "siteUrls": [
-            "/docs/tutorials/by-example/interfaces#interface-satisfaction",
-            "/zh-CN/docs/tutorials/by-example/interfaces#实现接口"
+            "/docs/tutorials/language-tour/interface-satisfaction",
+            "/zh-CN/docs/tutorials/language-tour/interface-satisfaction"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "29c3f3a240a2cb8656b50280f669acc368ee063220f5e7697050282fd9612bec"
         },
         {
           "path": "216-Interface-Satisfaction/interface-satisfy-5.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/interface-satisfaction",
           "siteUrls": [
-            "/docs/tutorials/by-example/interfaces#interface-satisfaction",
-            "/zh-CN/docs/tutorials/by-example/interfaces#实现接口"
+            "/docs/tutorials/language-tour/interface-satisfaction",
+            "/zh-CN/docs/tutorials/language-tour/interface-satisfaction"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "679f4c529ea747f7013b994cd04d6757e98f12ff3ee7a62812840dbe4df1908b"
         },
         {
           "path": "216-Interface-Satisfaction/interface-satisfy-6.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/interface-satisfaction",
           "siteUrls": [
-            "/docs/tutorials/by-example/interfaces#interface-satisfaction",
-            "/zh-CN/docs/tutorials/by-example/interfaces#实现接口"
+            "/docs/tutorials/language-tour/interface-satisfaction",
+            "/zh-CN/docs/tutorials/language-tour/interface-satisfaction"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "36ae4b6f1b52c257c758b86a30c6fb4bb04e9a6ac92e2703a8a7265560ffba3d"
         },
         {
           "path": "217-Interface-Values/interface-values-1.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/interface-values",
           "siteUrls": [
-            "/docs/tutorials/by-example/interfaces#nil-interface-values",
-            "/zh-CN/docs/tutorials/by-example/interfaces#nil-接口值"
+            "/docs/tutorials/language-tour/interface-values",
+            "/zh-CN/docs/tutorials/language-tour/interface-values"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 1,
             "category": "intentional-error",
             "reason": "The example invokes a method through an interface with a typed nil pointer."
-          }
+          },
+          "codeSha256": "8fbb19f15b2a3ece0217888245fab0ff381dbe08fa22925e3b7df379e61b09e2"
         },
         {
           "path": "217-Interface-Values/interface-values-2.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/interface-values",
           "siteUrls": [
-            "/docs/tutorials/by-example/interfaces#compare-interface-values",
-            "/zh-CN/docs/tutorials/by-example/interfaces#比较接口值"
+            "/docs/tutorials/language-tour/interface-values",
+            "/zh-CN/docs/tutorials/language-tour/interface-values"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 1,
             "category": "source-example-needs-correction",
             "reason": "The slice values are statically incomparable. The replacement shows a runtime panic by comparing interface values containing slices."
-          }
+          },
+          "codeSha256": "b0c725d5e533e00a8fe54018bdc6c9f2c43020e4f85a6083d36e43410299bbf2"
         },
         {
           "path": "217-Interface-Values/interface-values-3.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/interface-values",
           "siteUrls": [
-            "/docs/tutorials/by-example/interfaces#nil-interface-values",
-            "/zh-CN/docs/tutorials/by-example/interfaces#nil-接口值"
+            "/docs/tutorials/language-tour/interface-values",
+            "/zh-CN/docs/tutorials/language-tour/interface-values"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "2cb227ffaa036c770879c529f4cd95380859a8577d103e6fc3baeab74255e9e3"
         },
         {
           "path": "218-The-error-Interface/error-1.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/the-error-interface",
           "siteUrls": [
-            "/docs/tutorials/by-example/interfaces#implement-the-error-interface",
-            "/zh-CN/docs/tutorials/by-example/interfaces#实现-error-接口"
+            "/docs/tutorials/language-tour/the-error-interface",
+            "/zh-CN/docs/tutorials/language-tour/the-error-interface"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "7858d982689bb7b16c4002f4dbeb18e5da963fa21b1385c7addb5fdb8ba19e66"
         },
         {
           "path": "218-The-error-Interface/error-2.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/the-error-interface",
           "siteUrls": [
-            "/docs/tutorials/by-example/interfaces#implement-the-error-interface",
-            "/zh-CN/docs/tutorials/by-example/interfaces#实现-error-接口"
+            "/docs/tutorials/language-tour/the-error-interface",
+            "/zh-CN/docs/tutorials/language-tour/the-error-interface"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 1,
             "category": "non-main-package-fragment"
-          }
+          },
+          "codeSha256": "2c4d7b54811697c013989884f39b058b6736343805ffd31a071e1d5c71ebe2ab"
         },
         {
           "path": "218-The-error-Interface/error-3.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/the-error-interface",
           "siteUrls": [
-            "/docs/tutorials/by-example/interfaces#implement-the-error-interface",
-            "/zh-CN/docs/tutorials/by-example/interfaces#实现-error-接口"
+            "/docs/tutorials/language-tour/the-error-interface",
+            "/zh-CN/docs/tutorials/language-tour/the-error-interface"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "50100d180bb7244e5f77eb2fb691136030d53637edd846bb14fb213494ae012c"
         },
         {
           "path": "218-The-error-Interface/error-4.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/the-error-interface",
           "siteUrls": [
-            "/docs/tutorials/by-example/interfaces#implement-the-error-interface",
-            "/zh-CN/docs/tutorials/by-example/interfaces#实现-error-接口"
+            "/docs/tutorials/language-tour/the-error-interface",
+            "/zh-CN/docs/tutorials/language-tour/the-error-interface"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 1,
             "category": "non-main-package-fragment"
-          }
+          },
+          "codeSha256": "ceaf384f8aac16bed80d715f8bec239df8d1583c7616a67ac9f33803ced9d5e4"
         },
         {
           "path": "219-Type-Assertions/type-assert-1.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/type-assertions",
           "siteUrls": [
-            "/docs/tutorials/by-example/interfaces#type-assertions",
-            "/zh-CN/docs/tutorials/by-example/interfaces#类型断言"
+            "/docs/tutorials/language-tour/type-assertions",
+            "/zh-CN/docs/tutorials/language-tour/type-assertions"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 1,
             "category": "intentional-error",
             "reason": "The one-result assertion to *bytes.Buffer deliberately panics for an *os.File."
-          }
+          },
+          "codeSha256": "6cc0085fd4c5db0358627d66eff9e77939acac055968dce9b4b01bb9197835aa"
         },
         {
           "path": "219-Type-Assertions/type-assert-2.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/type-assertions",
           "siteUrls": [
-            "/docs/tutorials/by-example/interfaces#type-assertions",
-            "/zh-CN/docs/tutorials/by-example/interfaces#类型断言"
+            "/docs/tutorials/language-tour/type-assertions",
+            "/zh-CN/docs/tutorials/language-tour/type-assertions"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 1,
             "category": "intentional-error",
             "reason": "The dynamic ByteCounter type has no Read method, so the one-result assertion deliberately panics."
-          }
+          },
+          "codeSha256": "73c87b667444d6938b158a87d75955ca7b72f0e32e192b89749add829cbfcced"
         },
         {
           "path": "219-Type-Assertions/type-assert-3.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/type-assertions",
           "siteUrls": [
-            "/docs/tutorials/by-example/interfaces#type-assertions",
-            "/zh-CN/docs/tutorials/by-example/interfaces#类型断言"
+            "/docs/tutorials/language-tour/type-assertions",
+            "/zh-CN/docs/tutorials/language-tour/type-assertions"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "505e426794bd0bf52005da44a2b14e3d129faa44f0f21923f10a9264bc8ce5cd"
         },
         {
           "path": "219-Type-Assertions/type-assert-4.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/type-assertions",
           "siteUrls": [
-            "/docs/tutorials/by-example/interfaces#type-assertions",
-            "/zh-CN/docs/tutorials/by-example/interfaces#类型断言"
+            "/docs/tutorials/language-tour/type-assertions",
+            "/zh-CN/docs/tutorials/language-tour/type-assertions"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "624eeac490ce516417895e3ab77d9612f32f87a2d0fc26d9d8946d3e89ef8f7f"
         },
         {
           "path": "220-Type-Switches/type-switch.gop",
           "type": "user-documentation",
-          "status": "topic-adaptation",
+          "status": "migrated-with-edits",
           "legacyUrl": "https://tutorial.xgo.dev/type-switches",
           "siteUrls": [
-            "/docs/tutorials/by-example/interfaces#type-switches",
-            "/zh-CN/docs/tutorials/by-example/interfaces#类型选择"
+            "/docs/tutorials/language-tour/type-switches",
+            "/zh-CN/docs/tutorials/language-tour/type-switches"
           ],
           "reviewStatus": "technical-review",
           "legacyRun": {
             "exitCode": 0,
             "category": "ran-successfully"
-          }
+          },
+          "codeSha256": "e52dbf4ba31445c0fda11aa9771790e893c3d4acb3aaa23a7b8b8c700147b1f0"
         }
       ],
       "unpublishedFiles": [

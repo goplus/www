@@ -1,0 +1,53 @@
+---
+title: 用 range 遍历
+description: "使用 range 读取索引、值、键和 rune。"
+---
+
+保存为 `range.xgo`，运行 `xgo run range.xgo`。
+
+## 用 `range` 遍历集合
+
+`for` 的 `range` 形式可以遍历数组、切片、映射或字符串。映射遍历顺序没有规定，因此键的输出顺序可能变化。
+
+```xgo title="range.xgo" verify="xgo run range.xgo"
+nums := [2, 3, 4]
+sum := 0
+for _, num := range nums {
+    sum += num
+}
+println "sum:", sum
+for i, num := range nums {
+    if num == 3 {
+        println "index:", i
+    }
+}
+kvs := {"a": "apple", "b": "banana"}
+for k, v := range kvs {
+    printf "%s -> %s\n", k, v
+}
+for k := range kvs {
+    println "key:", k
+}
+for i, c := range "go" {
+    println i, c
+}
+```
+
+以下是一次运行的结果。
+
+```text
+sum: 9
+index: 1
+a -> apple
+b -> banana
+key: a
+key: b
+0 103
+1 111
+```
+
+第一个循环对切片求和。下划线忽略索引。数组也会提供同样的索引和值。
+
+需要定位元素时，保留两个变量。第二个循环找出值为 `3` 的元素索引。
+
+映射会提供键值对。只需要键时，省略值变量。字符串会提供 Unicode 码点。第一个值是 rune 起始位置的字节索引，第二个值是 rune 本身。

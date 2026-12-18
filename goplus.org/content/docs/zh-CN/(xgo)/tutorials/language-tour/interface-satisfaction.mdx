@@ -1,0 +1,153 @@
+---
+title: 实现接口
+description: 把值赋给接口，观察接口暴露的方法集，再按共享行为组合类型。
+---
+
+每段程序单独保存。先运行 `xgo run interface-satisfy-1.xgo`，再把命令中的文件名换成下一段的文件名。前两段演示编译错误。
+
+## 隐式满足接口
+
+XGo 没有 `implement` 关键字。当类型的方法集包含接口要求的全部方法时，它就满足这个接口。
+
+先预测哪些赋值会在编译时失败。`*os.File` 同时实现了 `io.Reader`、`io.Writer`、`io.Closer` 和 `io.ReadWriter`。`*bytes.Buffer` 也能读写，但没有 `Close` 方法。
+
+```xgo title="interface-satisfy-1.xgo" verify="xgo run interface-satisfy-1.xgo"
+import (
+    "bytes"
+    "io"
+    "os"
+    "time"
+)
+
+var w io.Writer
+
+w = os.Stdout         // OK: *os.File has Write method
+w = new(bytes.Buffer) // OK: *bytes.Buffer has Write method
+w = time.Second       // compile error: time.Duration lacks Write method
+
+var rwc io.ReadWriteCloser
+rwc = os.Stdout         // OK: *os.File has Read, Write, Close methods
+rwc = new(bytes.Buffer) // compile error: *bytes.Buffer lacks Close method
+
+w = rwc // OK: io.ReadWriteCloser interface has Write method
+rwc = w // compile error: io.Writer lacks Read and Close
+```
+
+这段代码会在编译时被拒绝。诊断信息的关键部分如下。
+
+```text
+cannot use Second (type time.Duration) as type io.Writer in assignment
+cannot use new(bytes.Buffer) (type *bytes.Buffer) as type io.ReadWriteCloser in assignment
+cannot use w (type io.Writer) as type io.ReadWriteCloser in assignment
+```
+
+标为 `OK` 的赋值符合这条规则。`*os.File` 提供 `io.Writer` 和 `io.ReadWriteCloser` 所需的方法。`*bytes.Buffer` 提供 `Read` 和 `Write`，但没有 `Close`，因此赋给 `rwc` 会失败。`time.Duration` 没有 `Write` 方法，因此赋给 `w` 也会失败。`io.ReadWriter` 和 `io.ReadWriteCloser` 都包含 `Write`，因此都可以赋给 `io.Writer`。反向赋值会失败，因为 `io.Writer` 没有承诺提供 `Read` 或 `Close`。
+
+## 只能调用接口公开的方法
+
+接口值保存着具体值，但变量的静态接口类型决定了通过它可以调用哪些方法。
+
+```xgo title="interface-satisfy-2.xgo" verify="xgo run interface-satisfy-2.xgo"
+import (
+    "io"
+    "os"
+)
+
+os.Stdout.Write([]byte("hello")) // OK: *os.File has Write method
+os.Stdout.Close()                // OK: *os.File has Close method
+var w io.Writer
+w = os.Stdout
+w.Write([]byte("hello")) // OK: io.Writer has Write method
+w.Close()                // compile error: io.Writer lacks Close method
+```
+
+这段代码会在编译时被拒绝。诊断信息的关键部分如下。
+
+```text
+w.Close undefined (type io.Writer has no field or method Close)
+```
+
+`os.Stdout.Close()` 和 `w.Write` 都能通过类型检查。如果真的关闭了标准输出，后续写入就会失败。`w.Close` 会被拒绝，因为 `io.Writer` 只公开 `Write`。
+
+## 描述共同的作品属性
+
+一个具体类型可以满足多个互不相关的接口。例如，一个收录音乐、影片和书籍的数字作品目录可以包含以下类型。
+
+- `Album`
+- `Book`
+- `Movie`
+- `Magazine`
+- `Podcast`
+- `TVEpisode`
+- `Track`
+
+可以用一个接口表达它们的共同属性。
+
+```xgo title="interface-satisfy-4.xgo" verify="xgo run interface-satisfy-4.xgo"
+import "time"
+
+type Artifact interface {
+    Title() string
+    Creators() []string
+    Created() time.Time
+}
+```
+
+这段代码只包含声明，运行时没有输出。
+
+`Artifact` 要求提供标题、创作者列表和创建时间。每种具体作品都可以用自己的方式实现这些方法。
+
+## 按用途拆分接口
+
+纸质文本、音频和视频具有不同的能力。
+
+```xgo title="interface-satisfy-5.xgo" verify="xgo run interface-satisfy-5.xgo"
+import (
+    "io"
+    "time"
+)
+
+type Text interface {
+    Pages() int
+    Words() int
+    PageSize() int
+}
+
+type Audio interface {
+    Stream() (io.ReadCloser, error)
+    RunningTime() time.Duration
+    Format() string // e.g., "MP3", "WAV"
+}
+
+type Video interface {
+    Stream() (io.ReadCloser, error)
+    RunningTime() time.Duration
+    Format() string // e.g., "MP4", "WMV"
+    Resolution() (x, y int)
+}
+```
+
+这段代码只包含声明，运行时没有输出。
+
+`Text` 适用于书籍和杂志。`Audio` 适用于录音。`Video` 为电影和电视节目增加屏幕分辨率。不同接口可以包含相同的方法。
+
+以后如果两组类型需要相同的操作，可以再定义一个接口。
+
+```xgo title="interface-satisfy-6.xgo" verify="xgo run interface-satisfy-6.xgo"
+import (
+    "io"
+    "time"
+)
+
+type Streamer interface {
+    Stream() (io.ReadCloser, error)
+    RunningTime() time.Duration
+    Format() string
+}
+```
+
+这段代码只包含声明，运行时没有输出。
+
+`Streamer` 抽取了 `Audio` 和 `Video` 共有的方法。添加这个分组时无需修改已有的具体类型。如果具体类型来自其他作者维护的包，这一点很有用。前提仍然是这些类型确实拥有共同的方法。
+
+参见[接口类型](/zh-CN/docs/reference/mini-specification#接口类型)和[方法集](/zh-CN/docs/reference/mini-specification#方法集)。

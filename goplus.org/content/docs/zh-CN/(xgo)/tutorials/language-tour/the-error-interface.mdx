@@ -1,0 +1,84 @@
+---
+title: error 接口
+description: 定义 error 接口，创建彼此独立的错误，并用 Errorf 辅助函数包装格式化。
+---
+
+把各段保存为标出的文件名。用 `xgo run error-3.xgo` 比较两个错误。`package errors` 和 `package fmt` 是独立的库包，分别用 `xgo build error-2.xgo` 和 `xgo build error-4.xgo` 编译。
+
+## 定义 error 接口
+
+预声明的 `error` 接口只有一个方法。类型提供 `Error() string` 时，就满足这个接口。
+
+```xgo title="error-1.xgo" verify="xgo run error-1.xgo"
+type error interface {
+    Error() string
+}
+```
+
+这段代码只包含声明，运行时没有输出。
+
+函数返回 `error` 后，可以报告失败，同时不必在签名中固定某一个具体的错误类型。
+
+## 用 errors.New 创建错误
+
+标准库的 `errors.New` 会根据消息返回一个新错误。下面用一个简化的包演示 `New` 的实现。
+
+```xgo title="error-2.xgo" verify="xgo build error-2.xgo"
+package errors
+
+func New(text string) error {
+    return &errorString{text}
+}
+
+type errorString struct {
+    text string
+}
+
+func (e *errorString) Error() string {
+    return e.text
+}
+```
+
+`errorString` 是保存文本的结构体。指针类型 `*errorString` 实现了 `error`。返回指针可以让每次调用 `New` 都得到独立的错误值。`text` 字段未导出，包外调用方无法直接替换错误消息。
+
+## 相同消息仍然是不同值
+
+即使消息相同，两次调用 `errors.New` 也会创建不同的错误实例。
+
+```xgo title="error-3.xgo"
+import (
+    "errors"
+    "fmt"
+)
+
+fmt.Println(errors.New("EOF") == errors.New("EOF")) // "false"
+```
+
+```text
+false
+```
+
+表达式打印 `false`。这对 `io.EOF` 这样的哨兵错误很重要。仅仅因为消息相同，普通错误也不应该与哨兵错误相等。
+
+## 用 Errorf 添加格式化
+
+标准库提供 `fmt.Errorf`，在创建错误前先格式化实参。在线课程中的片段展示了一个带 `Sprintf` 辅助函数的简化 `fmt` 包。
+
+```xgo title="error-4.xgo" verify="xgo build error-4.xgo"
+package fmt
+
+import (
+    "errors"
+    stdfmt "fmt"
+)
+
+func Sprintf(format string, args ...interface{}) (s string) {
+    return stdfmt.Sprintf(format, args...)
+}
+
+func Errorf(format string, args ...interface{}) error {
+    return errors.New(Sprintf(format, args...))
+}
+```
+
+原例中的 `Sprintf` 缺少返回语句。这里用别名 `stdfmt` 调用标准库的 `Sprintf` 并返回结果。这个简化的 `Errorf` 只演示格式化消息，未实现标准库用 `%w` 包装错误的功能。

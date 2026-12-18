@@ -1,0 +1,84 @@
+---
+title: The error Interface
+description: Define the error interface, create distinct errors, and wrap formatting in an Errorf helper.
+---
+
+Save each listing under the name shown. Run `xgo run error-3.xgo` to compare two errors. Compile the two library packages separately with `xgo build error-2.xgo` and `xgo build error-4.xgo`.
+
+## Define the error interface
+
+The predeclared `error` interface has one method. A type satisfies it when the type provides `Error() string`.
+
+```xgo title="error-1.xgo" verify="xgo run error-1.xgo"
+type error interface {
+    Error() string
+}
+```
+
+These declarations produce no output.
+
+Returning an `error` lets a function report failure without fixing one concrete error type in its signature.
+
+## Build an error with errors.New
+
+The standard `errors.New` function returns a new error for a message. This simplified package shows how `New` works.
+
+```xgo title="error-2.xgo" verify="xgo build error-2.xgo"
+package errors
+
+func New(text string) error {
+    return &errorString{text}
+}
+
+type errorString struct {
+    text string
+}
+
+func (e *errorString) Error() string {
+    return e.text
+}
+```
+
+`errorString` is a struct that stores the text. The pointer type `*errorString` implements `error`. Returning a pointer gives each call to `New` a distinct error value. The unexported `text` field keeps callers in other packages from replacing the message.
+
+## Distinct values with the same message
+
+Two calls to `errors.New` produce different error instances even when their messages match.
+
+```xgo title="error-3.xgo"
+import (
+    "errors"
+    "fmt"
+)
+
+fmt.Println(errors.New("EOF") == errors.New("EOF")) // "false"
+```
+
+```text
+false
+```
+
+The expression prints `false`. This matters for sentinel errors such as `io.EOF`. An unrelated error with the same text should not compare equal to the sentinel.
+
+## Add formatting with Errorf
+
+The standard library provides `fmt.Errorf` as a convenient wrapper that formats its arguments before creating an error. The lesson's original fragment shows a small `fmt` package with an `Sprintf` helper.
+
+```xgo title="error-4.xgo" verify="xgo build error-4.xgo"
+package fmt
+
+import (
+    "errors"
+    stdfmt "fmt"
+)
+
+func Sprintf(format string, args ...interface{}) (s string) {
+    return stdfmt.Sprintf(format, args...)
+}
+
+func Errorf(format string, args ...interface{}) error {
+    return errors.New(Sprintf(format, args...))
+}
+```
+
+The original `Sprintf` body had no return statement. Here `stdfmt` names the standard library package, so the helper can return the result of `stdfmt.Sprintf`. This simplified `Errorf` formats a message and omits the standard library’s support for wrapping errors with `%w`.

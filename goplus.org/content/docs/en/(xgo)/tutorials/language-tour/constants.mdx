@@ -1,0 +1,33 @@
+---
+title: Constants
+description: "Declare named constants and use numeric constants in expressions, conversions, and function calls."
+---
+
+Save the program as `constants.xgo` and run `xgo run constants.xgo`.
+
+Give a value a name with `const`, then use that name in a calculation. A constant can hold a character, a string, a Boolean value, or a number. You can use a `const` declaration wherever you can use a `var` declaration.
+
+```xgo title="constants.xgo"
+import (
+    "math"
+)
+const s string = "constant"
+
+println s
+const n = 500000000
+const d = 3e20 / n
+println d
+println int64(d)
+println math.sin(n)
+```
+
+```text
+constant
+6e+11
+600000000000
+-0.28470407323754404
+```
+
+The declaration of `s` specifies its type, `string`. The declarations of `n` and `d` leave their numeric types open. XGo evaluates numeric constant expressions at compile time with arbitrary precision, so `3e20 / n` gives exactly 600,000,000,000.
+
+An untyped numeric constant takes on a type when you use it in a context that needs one. The explicit conversion `int64(d)` gives the value type `int64`. Assigning a constant to a typed variable or passing it to a function can also determine its type. Here `math.sin` takes a `float64`, so `n` is passed as a `float64`.

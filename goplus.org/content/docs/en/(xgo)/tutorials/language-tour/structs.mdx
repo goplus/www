@@ -1,0 +1,209 @@
+---
+title: Structs
+description: "Group a person's details into fields, initialize a struct, and compare compatible values."
+---
+
+Save each program separately. Run `xgo run struct-1.xgo` for the first one, then substitute the filename shown above each subsequent program.
+
+## Define a person
+
+Suppose a function needs a person's name, age, and pet. A map with string keys accepts arbitrary names, including misspellings. All entries share one declared value type. A struct tells callers exactly which fields exist and gives each field its own type.
+
+Write `type`, the type name, and `struct`, then list the fields inside braces. As in a `var` declaration, each name comes before its type. Put the fields on separate lines without commas.
+
+```xgo title="struct-1.xgo"
+type person struct {
+    name string
+    age  int
+    pet  string
+}
+
+var fred person
+
+println(fred)
+```
+
+```text
+{ 0 }
+```
+
+You can declare a type at package level or inside a function. A local type is visible only within the block where you declare it. Once you define `person`, use it as the type of a variable.
+
+With no initializer, `var fred person` gives every field its zero value. Both strings start as `""`, and `age` starts at `0`.
+
+## Initialize by position
+
+The empty literal `person{}` also gives you the zero value. For a nonempty literal, you can supply values by position or name. By position, separate the values with commas and supply one for every field in declaration order.
+
+```xgo title="struct-2.xgo"
+type person struct {
+    name string
+    age  int
+    pet  string
+}
+
+tsb := person{}
+println(tsb)
+
+julia := person{
+    "Julia",
+    40,
+    "cat",
+}
+println(julia)
+```
+
+```text
+{ 0 }
+{Julia 40 cat}
+```
+
+For Julia, the first string sets `name`, the integer sets `age`, and the last string sets `pet`.
+
+## Initialize by field name
+
+Like a map literal, a keyed struct literal pairs names with values. You can list fields in any order and omit some. Beth's `pet` keeps its zero value. In a single literal, either name every supplied field or use positions throughout.
+
+```xgo title="struct-3.xgo"
+type person struct {
+    name string
+    age  int
+    pet  string
+}
+
+beth := person{
+    age:  30,
+    name: "Beth",
+}
+println(beth)
+```
+
+```text
+{Beth 30 }
+```
+
+Positional literals work well for small structs when you always supply every value. Field names take more space but show what each value means without a trip back to the declaration. If you add a field later, existing nonempty positional literals will fail to compile. Named fields let you leave the new field at its zero value.
+
+## Read and write a field
+
+Use a dot to select a struct field, just as you use brackets to select a map entry. Assign to `bob.name` to replace `"Beth"` with `"Bob"`, then read the same field to check the change.
+
+```xgo title="struct-4.xgo"
+type person struct {
+    name string
+    age  int
+    pet  string
+}
+
+bob := person{
+    age:  30,
+    name: "Beth",
+}
+bob.name = "Bob"
+println(bob.name)
+```
+
+```text
+Bob
+```
+
+## Use an anonymous struct
+
+You can write a struct type where you declare the variable and leave the type unnamed. In this example, `person` is a variable. Set its fields with dots, then create `pet` with a literal. Both anonymous structs support the same field access as a named struct.
+
+```xgo title="struct-5.xgo"
+var person struct {
+    name string
+    age  int
+    pet  string
+}
+
+person.name = "bob"
+person.age = 50
+person.pet = "dog"
+println(person)
+
+pet := struct {
+    name string
+    kind string
+}{
+    name: "Fido",
+    kind: "dog",
+}
+println(pet)
+```
+
+```text
+{bob 50 dog}
+{Fido dog}
+```
+
+Anonymous structs are useful for test cases and for data you need in only one place. For example, use one to describe the fields of a JSON message. Encoding data for an external format is called marshaling. Decoding it is unmarshaling. Other formats, such as Protocol Buffers, have their own rules for the types they accept.
+
+## Compare fields and convert named types
+
+The built-in `==` and `!=` operators can compare a struct if all its fields have comparable types. Channel fields qualify. A slice, map, or function field prevents this built-in comparison. If you need another definition of equality, write a comparison function. XGo also supports operator overloading.
+
+The next program **fails to compile on purpose**. Like two distinct named numeric types, the distinct named struct types here require conversion before you can compare their values directly. Check the names, types, and order of their fields.
+
+```xgo title="struct-6.xgo" verify="xgo run struct-6.xgo"
+type firstPerson struct {
+    name string
+    age  int
+}
+
+type secondPerson struct {
+    name string
+    age  int
+}
+
+type thirdPerson struct {
+    age  int
+    name string
+}
+
+first := firstPerson{name: "Bob", age: 22}
+second := secondPerson{name: "Joe", age: 23}
+third := thirdPerson{name: "Sars", age: 24}
+first = firstPerson(second)
+println first
+first = firstPerson(third)
+println first
+```
+
+Compilation fails with the following diagnostics.
+
+```text
+cannot convert third (variable of struct type thirdPerson) to type firstPerson
+```
+
+`firstPerson(second)` is valid because both declarations list `name string` followed by `age int`. In `thirdPerson`, `age` comes first, so `firstPerson(third)` fails. The compiler rejects the whole program before either print statement runs.
+
+To run it, move `age` below `name` in `thirdPerson`. The program can then convert and print both values.
+
+## Compare a named and an anonymous struct
+
+When the underlying struct types are identical and at least one type is unnamed, you can assign in either direction without a conversion. Here both types have the same field names, types, and order. The fields are comparable too, so after `g = f`, the expression `f == g` yields `true`.
+
+```xgo title="struct-7.xgo"
+type firstPerson struct {
+    name string
+    age  int
+}
+
+f := firstPerson{
+    name: "Bob",
+    age:  50,
+}
+var g struct {
+    name string
+    age  int
+}
+
+g = f
+println f == g
+```
+
+```text
+true
+```

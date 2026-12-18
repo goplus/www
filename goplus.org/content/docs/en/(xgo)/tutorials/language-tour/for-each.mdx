@@ -1,0 +1,69 @@
+---
+title: For Each
+description: "Use for-range to discard an index and observe map iteration order."
+---
+
+Save each program separately. Run `xgo run for-each-2.xgo` for the first one, then substitute the filename shown above each subsequent program.
+
+## Use `range` as foreach
+
+XGo has no separate `foreach` keyword. Combine `for` with `range` and choose whether to use the index or key and the value.
+
+## Bind the value only
+
+A for-range loop can bind the position and value. For arrays, slices, and strings, the first variable is an index. For maps, it is a key. The second variable is the value. Use names such as `i`, `k`, and `v` when they make the role clear.
+
+Use `_` when you do not need the first variable.
+
+```xgo title="for-each-2.xgo"
+evenVals := []int{2, 4, 6, 8, 10, 12}
+for _, v := range evenVals {
+    println(v)
+}
+```
+
+```text
+2
+4
+6
+8
+10
+12
+```
+
+The example prints each even number. The index is discarded, so only `v` is available in the body.
+
+## Range over a map
+
+A map range provides a key and a value. The map in this example has three entries. The outer loop repeats the map traversal three times so you can observe that map order is unspecified.
+
+```xgo title="for-each-3.xgo" verify="xgo run for-each-3.xgo"
+m := map[string]int{
+    "a": 1,
+    "c": 3,
+    "b": 2,
+}
+for i := 0; i < 3; i++ {
+    println("Loop", i)
+    for k, v := range m {
+        println(k, v)
+    }
+}
+```
+
+One run produced the following output.
+
+```text
+Loop 0
+b 2
+a 1
+c 3
+Loop 1
+a 1
+c 3
+b 2
+Loop 2
+a 1
+c 3
+b 2
+```

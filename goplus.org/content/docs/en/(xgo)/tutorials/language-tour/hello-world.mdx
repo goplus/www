@@ -1,0 +1,64 @@
+---
+title: Hello world
+description: "Print a greeting as a command, as a function call, and inside a Go-style main function."
+---
+
+Print `Hello world` in three styles. The first two examples both use commands. Try each program here or in the [XGo Playground](https://play.xgo.dev).
+
+To run the examples locally, save each one under the filename shown. Start with `xgo run hello-11.xgo`.
+
+## Write a command
+
+Give `println` the text you want to print. The double quotes mark the beginning and end of the text.
+
+```xgo title="hello-11.xgo"
+println "Hello world"
+```
+
+```text
+Hello world
+```
+
+We recommend starting with commands. Even young students can read this line as an instruction before they learn what a function is. XGo also gives `println` a second name, `echo`. Both commands print the text and end the line.
+
+```xgo title="hello-12.xgo"
+echo "Hello world"
+```
+
+```text
+Hello world
+```
+
+## Call a function
+
+Put the text in parentheses after `println` to call it as a function. The text is the argument, the value you give the function to work with.
+
+```xgo title="hello-2.xgo"
+println("Hello world")
+```
+
+```text
+Hello world
+```
+
+If you have seen a function such as `sin(x)` in math class, the parentheses play a familiar role. Python and many other programming languages use this notation for function calls.
+
+## Write a main function
+
+Put the call inside `func main()` and add `package main` at the top. This is the program structure XGo inherits from Go.
+
+```xgo title="hello-3.xgo"
+package main
+
+func main() {
+    println("Hello world")
+}
+```
+
+```text
+Hello world
+```
+
+A function groups instructions under a name. In the `main` package, the `main` function is where the program starts. As a program grows, functions let you divide the work into smaller tasks, and packages give a team a way to organize related code.
+
+You can keep using the Playground as you learn the syntax. To run XGo on your own computer, follow the [installation guide](/docs/getting-started/installation).

@@ -1,0 +1,63 @@
+---
+title: 数组
+description: "读写数组元素，让编译器推断数组长度，再用嵌套循环填充二维数组。"
+---
+
+每段程序单独保存。先运行 `xgo run arrays1.xgo`，再把命令中的文件名换成下一段的文件名。
+
+## 读写数组元素
+
+数组按顺序存放固定数量的同类型元素。长度和元素类型都是数组类型的一部分。`var a [5]int` 声明了一个包含五个整数的数组，每个整数的初始值都是 `0`。
+
+索引从 0 开始。用 `array[index] = value` 给元素赋值，用 `array[index]` 读取元素。这里的 `a[4]` 是最后一个元素。内置函数 `len(a)` 返回数组长度 `5`。
+
+```xgo title="arrays1.xgo"
+var a [5]int
+
+println "empty:", a
+a[4] = 100
+println "set:", a
+println "get:", a[4]
+println "len:", len(a)
+b := [5]int{1, 2, 3, 4, 5}
+println "dcl:", b
+c := [...]int{1, 2, 3}
+println c
+```
+
+```text
+empty: [0 0 0 0 0]
+set: [0 0 0 0 100]
+get: 100
+len: 5
+dcl: [1 2 3 4 5]
+[1 2 3]
+```
+
+声明 `b` 时，一行就给五个元素都赋了值。在 `[...]int{1, 2, 3}` 中，编译器会根据字面量推断长度，所以 `c` 的类型是 `[3]int`。
+
+## 用数组作为元素
+
+单个数组只有一维。想表示一张表，可以让数组的每个元素都是一行。`[2][3]int` 有两行，每行三个整数。嵌套循环把行索引和列索引的和写入对应的单元格。
+
+```xgo title="arrays2.xgo"
+var twoD [2][3]int
+
+for i := 0; i < 2; i++ {
+    for j := 0; j < 3; j++ {
+        twoD[i][j] = i + j
+    }
+}
+println "2d: ", twoD
+var threeDimensionalArray [2][2][3]int
+println threeDimensionalArray
+```
+
+```text
+2d:  [[0 1 2] [1 2 3]]
+[[[0 0 0] [0 0 0]] [[0 0 0] [0 0 0]]]
+```
+
+再加一维就得到 `[2][2][3]int`，可以把它看作两张表，每张表有两行三列。
+
+没有显式赋值的元素取所属类型的零值。数字的零值是 `0`，布尔值的零值是 `false`，字符串的零值是 `""`。数组可以存放字符串、整数、浮点数、布尔值等，示例见[值](/zh-CN/docs/tutorials/language-tour/values)。

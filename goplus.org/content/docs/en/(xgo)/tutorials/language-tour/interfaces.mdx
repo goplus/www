@@ -1,0 +1,113 @@
+---
+title: Interfaces
+description: Define a geometry interface, implement it for two shapes, and measure both shapes.
+---
+
+Save each program separately. Run `xgo run interfaces-1.xgo` for the first one, then substitute the filename shown above each subsequent program.
+
+## Declare the interface and the shapes
+
+The `geometry` interface requires `area()` and `perim()`. A type that supplies both methods can be used wherever `geometry` is required. The first fragment declares the interface, `rect`, `circle`, and the circle methods.
+
+```xgo title="interfaces-1.xgo" verify="xgo run interfaces-1.xgo"
+import "math"
+type geometry interface {
+    area() float64
+    perim() float64
+}
+type rect struct {
+    width  float64
+    height float64
+}
+
+type circle struct {
+    radius float64
+}
+func (c circle) area() float64 {
+    return math.Pi * c.radius * c.radius
+}
+
+func (c circle) perim() float64 {
+    return 2 * math.Pi * c.radius
+}
+```
+
+These declarations produce no output.
+
+At this point `circle` satisfies the interface. The rectangle still needs both methods.
+
+## Measure values through the interface
+
+Implement both methods on `rect`, then pass a rectangle and a circle to `measure`.
+
+```xgo title="interfaces-2.xgo"
+import (
+    "math"
+)
+
+type geometry interface {
+    area() float64
+    perim() float64
+}
+
+type rect struct {
+    width  float64
+    height float64
+}
+
+type circle struct {
+    radius float64
+}
+
+func (r rect) area() float64 {
+    return r.width * r.height
+}
+
+func (r rect) perim() float64 {
+    return 2 * (r.width + r.height)
+}
+
+func (c circle) area() float64 {
+    return math.Pi * c.radius * c.radius
+}
+
+func (c circle) perim() float64 {
+    return 2 * math.Pi * c.radius
+}
+
+func measure(g geometry) {
+    println(g)
+    println("area:", g.area())
+    println("perimeter:", g.perim())
+}
+
+r := rect{width: 6, height: 9}
+c := circle{radius: 2}
+
+measure(r)
+measure(c)
+
+/*
+Run results:
+
+{6 9}
+area: 54
+perimeter: 30
+{2}
+area: 12.566370614359172
+perimeter: 12.566370614359172
+*/
+```
+
+```text
+{6 9}
+area: 54
+perimeter: 30
+{2}
+area: 12.566370614359172
+perimeter: 12.566370614359172
+```
+
+`measure` accepts a `geometry` value. It can call only the methods required by that interface. The concrete value still supplies the implementation. The program prints an area and a perimeter for each shape.
+
+Read [interface types](/docs/reference/mini-specification#interface-types) for method sets and interface embedding.

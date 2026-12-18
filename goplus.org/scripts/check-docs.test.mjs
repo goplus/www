@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -50,6 +51,48 @@ test('checks example audit links against each edition and its headings', () => w
     entry.urls['zh-CN'] = invalid;
     assert.equal(errors().length, 1);
   }
+}));
+
+test('requires the original tour programs in both editions even if a replacement also runs', () => withFixture((root, docs, header) => {
+  const file = path.join(root, 'content/upstream-coverage.json');
+  const example = 'println "Hello world"';
+  const entry = {
+    path: '101-Hello-world/hello-11.gop',
+    legacyUrl: 'https://tutorial.xgo.dev/hello-world',
+    siteUrls: ['/docs/tutorials/language-tour/hello-world', '/zh-CN/docs/tutorials/language-tour/hello-world'],
+    codeSha256: createHash('sha256').update(example).digest('hex'),
+  };
+  const tour = {
+    sourceAudit: { publicTopics: 1, publicSourceFiles: 1 },
+    guideSourceCommit: 'b'.repeat(40),
+    files: [entry],
+  };
+  fs.writeFileSync(file, JSON.stringify({ projects: { 'goplus/tutorial': tour } }));
+  const manifestFile = path.join(root, 'content/sources.json');
+  const manifest = JSON.parse(fs.readFileSync(manifestFile));
+  manifest.sourceLicenses[`goplus/tutorial@${tour.guideSourceCommit}`] = { name: 'Apache-2.0', path: 'LICENSE' };
+  for (const [index, locale] of ['en', 'zh-CN'].entries()) {
+    const dir = path.join(docs, locale, 'tutorials/language-tour');
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'index.mdx'), header + `[Hello](${entry.siteUrls[index]})\n`);
+    fs.writeFileSync(path.join(dir, 'hello-world.mdx'), header + `\n\`\`\`xgo title="hello-11.xgo"\n${example}\n\`\`\`\n`);
+    for (const slug of ['index', 'hello-world']) {
+      const key = `content/docs/${locale}/tutorials/language-tour/${slug}.mdx`;
+      manifest.pages[key] = {
+        ...manifest.pages['content/docs/index.mdx'],
+        externalSources: [{ repository: 'goplus/tutorial', path: entry.path, commit: tour.guideSourceCommit }],
+        ...(locale === 'zh-CN' && { translationOf: key.replace('zh-CN', 'en'), translationReviewStatus: 'pending' }),
+      };
+    }
+  }
+  fs.writeFileSync(manifestFile, JSON.stringify(manifest));
+  assert.deepEqual(checkDocs(root).errors, []);
+  fs.writeFileSync(file, '{}');
+  assert.match(checkDocs(root).errors.join('\n'), /missing language tour inventory/);
+  fs.writeFileSync(file, JSON.stringify({ projects: { 'goplus/tutorial': tour } }));
+  const zh = path.join(docs, 'zh-CN/tutorials/language-tour/hello-world.mdx');
+  fs.writeFileSync(zh, fs.readFileSync(zh, 'utf8').replace(example, 'echo "Hello, Calf"'));
+  assert.match(checkDocs(root).errors.join('\n'), /zh-CN.*hello-11\.gop/);
 }));
 
 test('checks standalone blog URLs and rejects links to the former docs paths', () => withFixture((root, docs, header) => {

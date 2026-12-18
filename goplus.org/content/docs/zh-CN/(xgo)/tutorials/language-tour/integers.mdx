@@ -1,0 +1,51 @@
+---
+title: 整数
+description: "使用有符号和无符号整数、不同进制、数字分隔符、布尔值转换和固定宽度整数。"
+---
+
+保存为 `integers.xgo`，运行 `xgo run integers.xgo`。
+
+`int` 可以表示正整数、负整数和零，位宽取决于平台，为 32 位或 64 位。XGo 还提供 `int8`、`int16`、`int32`、`int64` 和 `int128` 等固定宽度类型。除非程序需要指定宽度，否则使用 `int`。
+
+`uint` 类型表示非负整数，位宽也取决于平台。需要无符号整数且不指定位宽时，可以使用 `uint`。固定宽度的无符号类型包括 `uint8`、`uint16`、`uint32`、`uint64` 和 `uint128`。整数字面量是无类型常量。写成 `n := 20` 时默认取 `int`，写成 `var n uint = 20` 时则取 `uint`。XGo 没有单独的 `uint` 字面量语法。
+
+整数可以写成十六进制、八进制或二进制形式，也可以用下划线分隔数字。XGo 还支持把布尔值转换为数值类型。
+
+```xgo title="integers.xgo"
+num := 1_000_000 //XGo support, same as 1000000
+println num
+
+println int(true)       //XGo support cast bool to int
+println float64(true)   //and to float64
+println complex64(true) //and to complex64, and so on.
+
+println 20+20
+println 20+30
+println 0x14      //in hex
+println 0o24      //in octal
+println 0b0010100 // binary
+
+c := int128(12345) // If you want a different type of integer, you can use casting.
+println c
+
+u128 := uint128(12345)
+println(u128)
+```
+
+```text
+1000000
+1
+1
+1
+40
+50
+20
+20
+20
+12345
+12345
+```
+
+示例把 `1_000_000` 输出为 `1000000`。对于 `int(true)`、`float64(true)` 和 `complex64(true)`，当前编译器生成的调用都是 `fmt.Println(1)`。随后程序输出十进制和带进制前缀的整数。转换为 `int128` 和 `uint128` 时，程序选择了固定宽度的整数类型。
+
+`0x14`、`0o24` 和 `0b0010100` 都表示十进制的 `20`。

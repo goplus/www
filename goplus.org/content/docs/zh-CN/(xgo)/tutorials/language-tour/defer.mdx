@@ -1,0 +1,62 @@
+---
+title: 延迟调用
+description: "用 defer 安排文件关闭操作，并观察多个延迟调用的执行顺序。"
+---
+
+每段程序单独保存。先运行 `xgo run defer-1.xgo`，再把命令中的文件名换成下一段的文件名。
+
+用 `defer` 关闭复制文件时打开的文件。执行 `defer` 语句时，调用的实参会立即求值，函数调用本身则推迟到外层函数返回时执行。这样，打开文件和安排关闭文件就可以写在一起。
+
+## 关闭复制过程中打开的文件
+
+```xgo title="defer-1.xgo" verify="xgo run defer-1.xgo"
+import (
+    "io"
+    "os"
+)
+
+func CopyFile(dstName, srcName string) (written int64, err error) {
+    src, err := os.open(srcName)
+    if err != nil {
+        return
+    }
+    defer src.close()
+
+    dst, err := os.create(dstName)
+    if err != nil {
+        return
+    }
+    defer dst.close()
+
+    return io.copy(dst, src)
+}
+```
+
+`CopyFile` 每成功打开或创建一个文件，就安排一次关闭操作。即使创建目标文件失败并提前返回，源文件也会关闭。`io.copy` 返回后，两个文件都会关闭。这段示例只定义 `CopyFile`，运行时没有输出，也不会复制文件。
+
+## 按逆序执行多个延迟调用
+
+多个延迟调用按后进先出顺序执行。每轮循环先把当时的 `i` 保存为实参。程序先打印 `done`，然后延迟调用才依次打印 `9` 到 `0`。
+
+```xgo title="defer-2.xgo"
+println("counting")
+for i := 0; i < 10; i++ {
+    defer println(i)
+}
+println("done")
+```
+
+```text
+counting
+done
+9
+8
+7
+6
+5
+4
+3
+2
+1
+0
+```

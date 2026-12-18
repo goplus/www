@@ -1,0 +1,36 @@
+---
+title: Type Switches
+description: Use a type switch to branch on the dynamic type of an interface value.
+---
+
+Save the program as `type-switch.xgo` and run `xgo run type-switch.xgo`.
+
+## Select a branch by type
+
+A type `switch` checks the dynamic type of an interface value. Use it when an interface value may hold several types.
+
+```xgo title="type-switch.xgo"
+whatAmI := func(i interface{}) {
+    switch t := i.(type) {
+    case bool:
+        println "I'm a bool"
+    case int:
+        println "I'm an int"
+    default:
+        printf "Don't know type %T\n", t
+    }
+}
+whatAmI true
+whatAmI 1
+whatAmI "hey"
+```
+
+```text
+I'm a bool
+I'm an int
+Don't know type string
+```
+
+In a case that names one type, `t` has that type. In the default branch, `t` keeps the original interface type. The first call selects `bool` and prints `I'm a bool`. The second selects `int` and prints `I'm an int`. The string has no matching case, so the default branch prints its dynamic type with `%T`.
+
+See [type switches](/docs/reference/mini-specification#type-switches).

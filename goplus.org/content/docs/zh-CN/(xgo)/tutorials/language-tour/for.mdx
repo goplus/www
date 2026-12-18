@@ -1,0 +1,217 @@
+---
+title: for 循环
+description: "遍历集合、筛选数值范围，再控制何时跳过一次迭代或结束循环。"
+---
+
+每段程序单独保存。先运行 `xgo run for-1.xgo`，再把命令中的文件名换成下一段的文件名。
+
+## 用 `for` 和 `in` 遍历元素
+
+XGo 的各种循环都用同一个关键字 `for`。先试试常用的 `for value in names` 写法。遍历切片或映射时，单个变量会依次取得每个值。`in` 后面也可以跟数值范围或自定义迭代器。
+
+如果还需要切片索引，就写 `for i, name in names`。遍历映射时，两个变量分别取得键和值。只想取键时，可以写 `for key, _ in m`。每次遍历同一个映射，键值对的顺序都可能不同。
+
+```xgo title="for-1.xgo" verify="xgo run for-1.xgo"
+names := ["Sam", "Peter"]
+for i, name in names {
+    println i, name
+}
+
+m := {"one": 1, "two": 2}
+for key, val in m {
+    println key, val
+}
+for key, _ in m {
+    println key
+}
+
+for val in names {
+    println val
+}
+for val in m {
+    println val
+}
+```
+
+以下是一次运行的结果。
+
+```text
+0 Sam
+1 Peter
+one 1
+two 2
+one
+two
+Sam
+Peter
+1
+2
+```
+
+## 按步长计数
+
+范围表达式 `start:end:step` 包含起点，不包含终点。起点默认为 `0`，步长默认为 `1`。先比较 `:5` 和 `1:5` 的输出，再看看把步长改为 `2` 后的 `1:5:2`。这一轮只输出 `1` 和 `3`。
+
+```xgo title="for-2.xgo"
+for i in :5 {
+    println i
+}
+
+for i in 1:5 {
+    println i
+}
+
+for i in 1:5:2 {
+    println i
+}
+```
+
+```text
+0
+1
+2
+3
+4
+1
+2
+3
+4
+1
+3
+```
+
+## 筛选要处理的值
+
+用 `in` 遍历时，都可以加上 `if` 条件。下面两个循环都会输出 0 到 9 中能被 3 整除的数，包括 0。第一个循环从切片中取数，第二个循环按范围逐个生成数字。
+
+```xgo title="for-3.xgo"
+numbers := [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+for num in numbers if num%3 == 0 {
+    println num
+}
+
+for num in :10 if num%3 == 0 {
+    println num
+}
+```
+
+```text
+0
+3
+6
+9
+0
+3
+6
+9
+```
+
+## 条件成立就继续循环
+
+先把 1 到 100 的整数加起来。每次进入循环体之前，程序都会检查 `i <= 100`。记得在循环体内递增 `i`，否则条件就会一直成立。
+
+省略条件后，`for` 会无限循环。这里 `sum` 已经大于 0，所以第二个循环第一次执行就会遇到 `break` 并退出。也可以用 `return` 直接退出所在的函数。
+
+```xgo title="for-4.xgo"
+sum := 0
+i := 1
+for i <= 100 {
+    sum += i
+    i++
+}
+println sum
+
+for {
+    if sum > 0 {
+        break
+    }
+}
+```
+
+```text
+5050
+```
+
+## 把计数器更新写在循环头部
+
+C 风格的三段式循环把初始化、条件判断和更新写在一起，可以减少忘记更新计数器而陷入死循环的情况。`i` 等于 `6` 时，`continue` 跳过输出语句，随后仍会执行 `i += 2`，所以下一次输出的是 `8`。
+
+```xgo title="for-5.xgo"
+for i := 0; i < 10; i += 2 {
+    if i == 6 {
+        continue
+    }
+    println i
+}
+```
+
+```text
+0
+2
+4
+8
+```
+
+## 跳过一轮或结束循环
+
+`continue` 会跳过本轮循环体中剩下的语句。也可以用 `if` 和 `else` 串起各个分支，达到相同效果。无论用哪种 `for`，都可以用 `break` 立即退出循环。
+
+在这个版本的 FizzBuzz 中，输出 `Fizz` 后执行 `continue`，就不会再输出当前数字。到 `5` 时，程序第一次输出 `Buzz` 就结束循环。把 `break` 改成 `continue`，就能看到程序在 `15` 时输出 `FizzBuzz`。
+
+```xgo title="for-6.xgo"
+for i := 1; i <= 100; i++ {
+    if i%3 == 0 && i%5 == 0 {
+        println("FizzBuzz")
+        continue
+    }
+    if i%3 == 0 {
+        println("Fizz")
+        continue
+    }
+    if i%5 == 0 {
+        println("Buzz")
+        break
+    }
+    println(i)
+}
+```
+
+```text
+1
+2
+Fizz
+4
+Buzz
+```
+
+## 用标签跳到外层循环
+
+循环嵌套时，不带标签的 `break` 和 `continue` 默认作用于最内层循环。给外层循环加上标签，就可以指定要控制哪一层。
+
+程序逐个输出字符的起始字节位置、Unicode 码点和字符本身。内层循环一打印出字符串中的第一个 `l`，`continue outer` 就会跳过剩余字符和末尾的空行，开始处理下一个字符串。
+
+```xgo title="for-7.xgo"
+samples := []string{"hello", "apple_π!"}
+outer:
+    for _, sample := range samples {
+        for i, r := range sample {
+            println(i, r, string(r))
+            if r == 'l' {
+                continue outer
+            }
+        }
+        println()
+    }
+```
+
+```text
+0 104 h
+1 101 e
+2 108 l
+0 97 a
+1 112 p
+2 112 p
+3 108 l
+```
+
+试着把 `continue outer` 换成 `break outer`。程序在 `hello` 的第一个 `l` 处就会退出两层循环，第二个字符串也就不会输出了。

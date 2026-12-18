@@ -1,0 +1,100 @@
+---
+title: Method Values and Expressions
+description: Bind a method to a receiver or pass the receiver as the first argument.
+---
+
+Save each program separately. Run `xgo run method-values-1.xgo` for the first one, then substitute the filename shown above each subsequent program.
+
+## Bind the receiver with a method value
+
+Compare the two uses of `hello.Say`. The first prints a greeting. The second lets you inspect the type of the function.
+
+```xgo title="method-values-1.xgo"
+type Hello struct {
+}
+
+func (hello *Hello) Say() {
+    println "Hello"
+}
+
+hello := &Hello{}
+
+hello.Say
+
+printf("%T", hello.Say)
+```
+
+```text
+Hello
+func()
+```
+
+On a line by itself, `hello.Say` is an XGo command that calls the method. As an argument to `printf`, `hello.Say` is a *method value*. It captures the current receiver, the pointer in `hello`, much as a closure captures a value.
+
+The receiver is already bound, so the function has type `func()`. You can pass it to another function that expects a `func()` and call it later without supplying `hello` again.
+
+## Pass the receiver with a method expression
+
+Add two points twice, once with `p.Add(another)` and once with `Point.Add(p, another)`. Both calls return the same new point.
+
+```xgo title="method-values-2.xgo"
+type Point struct {
+    x float64
+    y float64
+}
+
+func (p Point) Add(another Point) Point {
+    return Point{p.x + another.x, p.y + another.y}
+}
+
+func (p Point) String() string {
+    return sprintf("x: %.1f, y: %.1f", p.x, p.y)
+}
+
+p := Point{20, 10}
+another := Point{30, 40}
+
+println p.Add(another)
+println Point.Add(p, another)
+```
+
+```text
+x: 50.0, y: 50.0
+x: 50.0, y: 50.0
+```
+
+The *method expression* `Point.Add` starts with a type name. It yields a function of type `func(p Point, another Point) Point`. You supply the receiver as the first argument when you call it.
+
+## Use a pointer receiver
+
+For a method declared on `*Point`, write the method expression as `(*Point).Add`. The general form is `(*Type).Method`.
+
+```xgo title="method-values-3.xgo"
+type Point struct {
+    x float64
+    y float64
+}
+
+func (p *Point) Add(another Point) {
+    p.x += another.x
+    p.y += another.y
+}
+
+func (p *Point) String() string {
+    return sprintf("x: %.1f, y: %.1f", p.x, p.y)
+}
+
+p := &Point{20, 10}
+another := Point{30, 40}
+
+p.Add(another)
+(*Point).Add(p, another)
+
+println p
+```
+
+```text
+x: 80.0, y: 90.0
+```
+
+Here `Add` updates the point through a pointer. The first call changes `(20, 10)` to `(50, 50)`. The second adds the same offset to that result, leaving `(80, 90)`.

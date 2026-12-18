@@ -1,0 +1,63 @@
+---
+title: Arrays
+description: "Set an array element, infer an array length, and fill a two-dimensional array."
+---
+
+Save each program separately. Run `xgo run arrays1.xgo` for the first one, then substitute the filename shown above each subsequent program.
+
+## Read and write an element
+
+An array holds a fixed number of elements of one type. Both the length and the element type are part of the array type. The declaration `var a [5]int` gives you five integers, all initially `0`.
+
+Indexes start at zero. Use `array[index] = value` to write an element and `array[index]` to read it. Here `a[4]` is the last element. The built-in function `len(a)` returns `5`.
+
+```xgo title="arrays1.xgo"
+var a [5]int
+
+println "empty:", a
+a[4] = 100
+println "set:", a
+println "get:", a[4]
+println "len:", len(a)
+b := [5]int{1, 2, 3, 4, 5}
+println "dcl:", b
+c := [...]int{1, 2, 3}
+println c
+```
+
+```text
+empty: [0 0 0 0 0]
+set: [0 0 0 0 100]
+get: 100
+len: 5
+dcl: [1 2 3 4 5]
+[1 2 3]
+```
+
+The declaration of `b` sets all five values in one line. In `[...]int{1, 2, 3}`, the compiler infers the length, so `c` has type `[3]int`.
+
+## Use arrays as elements
+
+Each array has one dimension. To build a table, use an array of rows. In `[2][3]int`, each of the two rows contains three integers. The nested loops store the sum of the row and column indexes in each cell.
+
+```xgo title="arrays2.xgo"
+var twoD [2][3]int
+
+for i := 0; i < 2; i++ {
+    for j := 0; j < 3; j++ {
+        twoD[i][j] = i + j
+    }
+}
+println "2d: ", twoD
+var threeDimensionalArray [2][2][3]int
+println threeDimensionalArray
+```
+
+```text
+2d:  [[0 1 2] [1 2 3]]
+[[[0 0 0] [0 0 0]] [[0 0 0] [0 0 0]]]
+```
+
+Add another dimension with `[2][2][3]int`. This gives you two tables, each with two rows of three integers.
+
+Every element you leave unset starts at its type's zero value. For numbers this is `0`, for booleans `false`, and for strings `""`. See [Values](/docs/tutorials/language-tour/values) for examples of strings, integers, floating-point numbers, and booleans you can store in arrays.

@@ -1,0 +1,33 @@
+---
+title: 布尔值
+description: "声明布尔值，并把布尔值转换为数值类型。"
+---
+
+每段程序单独保存。先运行 `xgo run boolean-1.xgo`，再把命令中的文件名换成下一段的文件名。
+
+`bool` 的两个值是 `true` 和 `false`。它的零值是 `false`。
+
+```xgo title="boolean-1.xgo"
+var flag bool // no value assigned, set to false
+var isAwesome = true
+
+println(flag, isAwesome)
+```
+
+```text
+false true
+```
+
+第一个变量没有初始值，所以 `flag` 从 `false` 开始。第二个变量初始化为 `true`。XGo 可以把布尔值转换为数值类型。对于下面三个常量表达式，包括最后一行的 `complex64(true)`，当前编译器生成的调用都是 `fmt.Println(1)`。
+
+```xgo title="boolean-2.xgo"
+println int(true)       // 1
+println float64(true)   // 1
+println complex64(true) // 1
+```
+
+```text
+1
+1
+1
+```
