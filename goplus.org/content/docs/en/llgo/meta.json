@@ -1,0 +1,16 @@
+{
+  "title": "LLGo",
+  "description": "Compile Go to native code with LLVM.",
+  "root": true,
+  "icon": "Cpu",
+  "pages": [
+    "index",
+    "getting-started",
+    "tutorials",
+    "language-support",
+    "compilation-targets",
+    "build-test-debug",
+    "bindings-and-examples",
+    "reference-and-internals"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "title": "SPX",
+  "description": "创建并运行精灵游戏。",
+  "root": true,
+  "icon": "Gamepad2",
+  "pages": [
+    "index",
+    "tutorials",
+    "guides",
+    "cli",
+    "examples",
+    "contributing"
+  ]
+}

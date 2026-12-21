@@ -1,0 +1,29 @@
+---
+title: Using XGo documentation with AI tools
+sidebarTitle: AI and coding agents
+description: Find a guide, retrieve its Markdown, and give a coding assistant the source and toolchain context for an XGo question.
+---
+
+If you want help with a particular XGo program, start with the guide that covers the operation you are trying to perform. Open the guide and choose **Copy Markdown**. Give your assistant that text, the relevant source files, the command you ran, and the result you expected.
+
+## Retrieve one page
+
+This guide is also available in English as Markdown at `/AGENTS.md`.
+
+Append `.md` to the page URL to retrieve the article as Markdown. For example, `/docs/tutorials/functions.md` contains the functions lesson, including its source listings and expected output. To retrieve the Chinese edition, use `/zh-CN/docs/tutorials/functions.md`. HTTP clients can also request the regular page URL with the header `Accept: text/markdown`.
+
+## Find material for a broader question
+
+| Task | Path |
+| --- | --- |
+| Discover pages and available full-text collections | `/llms.txt` |
+| Read the XGo documentation collection in English | `/docs/llms-full.txt` |
+| Read the XGo documentation collection in Simplified Chinese | `/zh-CN/docs/llms-full.txt` |
+| Work with the SPX project collection | `/docs/spx/llms-full.txt` |
+| Retrieve the site-wide full-text export | `/llms-full.txt` |
+
+## Give the assistant a reproducible question
+
+Suppose a Go function builds when you run a package but appears undefined when you run one XGo file. Include the filenames, package declarations, exact command, full diagnostic, and output of `xgo version`. Ask the assistant to explain which files the command selected. The mixed-package guide provides a working example to compare with your own. [Go interoperability](/docs/interoperability/go) · [Check the installation](/docs/getting-started/installation#check-the-installation)
+
+For a syntax question, use the XGo reference for XGo-specific forms and the Go documentation for shared library APIs. Link to the page you used and include the source revision listed there when reporting a discrepancy. [Language reference](/docs/reference/language) · [Go documentation for XGo projects](/docs/interoperability/go-resources)

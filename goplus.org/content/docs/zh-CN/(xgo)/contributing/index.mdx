@@ -1,0 +1,150 @@
+---
+title: 参与贡献
+description: 向 XGo 报告问题，并提出代码或文档改进建议。
+---
+
+如遇语言或编译器问题，请在 XGo 的问题跟踪器中附上修订号、执行的命令和实际输出。建议修改本站内容时，请使用相应页面末尾的编辑入口。[XGo 问题跟踪器](https://github.com/goplus/xgo/issues)。
+
+参与 XGo 社区须遵守行为准则。编译器采用 Apache License 2.0。[行为准则](/zh-CN/docs/contributing/code-of-conduct) · [许可证](https://github.com/goplus/xgo/blob/c70869bd8cc9936c9fa2f3023566662c8963c49a/LICENSE) · [安全问题报告](/zh-CN/docs/contributing/security)
+
+## 提交代码前
+
+XGo 欢迎代码贡献。对于较大的改动，请先在 GitHub 的 Issue 中讨论。你可以新建 Issue，或在已有 Issue 中说明你愿意接手。也可以浏览已分类的 Issue，寻找合适的贡献机会。
+
+除极小的改动外，每项贡献都应关联到一个已有 Issue。尽早讨论方案，可以在写代码前验证设计、避免重复工作，并确认它符合语言和工具的目标。
+
+## 提交代码改动
+
+下面以修正 `goplus/xgo` 仓库 `README.md` 中的拼写为例，将 “Github” 改成 “GitHub”，并向上游的 `main` 分支提交改动。
+
+### 第 1 步：Fork 上游仓库
+
+按 [GitHub 的 Fork 指南](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo)将上游仓库 Fork 到个人账号或你拥有的组织。
+
+以下示例假设 Fork 的地址为 `https://github.com/YOUR_USERNAME/gop.git`。
+
+### 第 2 步：克隆 Fork
+
+在终端中克隆 Fork，然后进入克隆得到的目录。后续命令都在该目录下执行。
+
+```sh
+git clone https://github.com/YOUR_USERNAME/gop.git
+cd gop
+```
+
+### 第 3 步：创建分支
+
+建议为每项贡献创建独立分支。改动合入上游目标分支后，可以删除该分支。
+
+按 [GitHub 的同步指南](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/syncing-a-fork)将 Fork 的 `main` 同步到上游 `main`，再创建并切换到功能分支。
+
+```sh
+git checkout -b typo main
+```
+
+### 第 4 步：修改文件
+
+修改 `README.md`，将 “Github” 改为 “GitHub”。实际贡献中，这一步通常耗时最长。
+
+### 第 5 步：提交并推送
+
+将改动加入暂存区并创建带签署行的提交。
+
+```sh
+git add README.md
+git commit -s -m 'README.md: correct typo "Github" to "GitHub"'
+```
+
+示例中的提交消息较短。撰写正式提交时，可以参考本页的[提交消息](#提交消息)。
+
+将提交推送到 GitHub 上的 Fork。
+
+```sh
+git push --set-upstream origin typo
+```
+
+### 第 6 步：创建 Pull Request
+
+在上游仓库按 [GitHub 的说明](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/creating-a-pull-request)创建 Pull Request。请清楚说明改动内容和理由。
+
+Pull Request 的标题和说明通常取自 Fork 分支中的第一条提交消息，可以按需调整。
+
+### 第 7 步：处理审阅反馈
+
+收到审阅反馈后，在同一功能分支上修改，并创建带 DCO 签署的新提交。推送到自己的 Fork 后，已有的 Pull Request 会自动包含这次提交。
+
+```sh
+git add README.md
+git commit -s -m 'docs: clarify the README wording'
+git push origin typo
+```
+
+### 第 8 步：合并后清理分支
+
+Pull Request 通过 [Squash and merge](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/about-pull-request-merges#squash-and-merge-your-commits) 合并后，删除本地和 Fork 中的贡献分支。
+
+```sh
+git checkout main
+git branch -d typo
+git push origin -d typo
+```
+
+## 提交消息
+
+XGo 对提交消息有以下约定。完整示例如下。
+
+```text
+docs: revise contribution guidelines for clarity and inclusivity
+
+As our project grows, we want to ensure that our community understands
+how to contribute effectively and feels welcomed to do so. This update
+to our contribution guidelines aims to clarify the process and encourage
+more developers to get involved.
+
+Key changes include:
+  - Simplified the language to make the guidelines more accessible to
+    non-native English speakers and newcomers to open source.
+  - Included a step-by-step guide on setting up the development
+    environment, submitting a pull request, and what to expect during
+    the review process.
+  - Added a new section on community standards and code of conduct to
+    foster a respectful and inclusive community atmosphere.
+  - Provided clear examples of desirable contributions, such as bug
+    fixes, feature proposals, and documentation improvements.
+
+Fixes #123
+
+Signed-off-by: John Doe <john@example.com>
+```
+
+### 首行
+
+首行用一句简短的摘要说明提交的作用，通常以主要受影响的组件开头，例如包名。许多 Git 界面适合显示约 72 个字符，XGo 将这个长度作为建议。
+
+把英文摘要看作 “This commit modifies XGo to …” 的续写。动作描述用小写字母起首，直接说明提交的作用，采用简短短语。
+
+如有正文，请在摘要和正文之间空一行。
+
+### 正文
+
+正文使用完整句子和准确的标点，说明改动背景和动机。使用纯文本。对于性能改动，请提供相关信息，例如基准测试数据。
+
+为便于 Git 界面显示，正文每行尽量控制在约 72 个字符。ASCII 图、表格和长 URL 可以超出这一宽度。
+
+### 引用 Issue
+
+`Fixes #123` 将提交关联到 Issue 123。提交合入后，问题跟踪系统会自动将对应 Issue 标记为已解决。
+
+只解决 Issue 的一部分时，使用 `Updates #123`。合入这类提交后，Issue 仍然保持打开。
+
+同时解决多个 Issue 时，以逗号和空格分隔编号，例如 `Fixes #123, #456`。跨仓库引用使用完整的 `user/repo#number` 形式，如 `Fixes goplus/xgo#123`。
+
+### Signed-off-by
+
+每条提交消息的末尾都必须有符合[开发者来源证明（DCO）](https://developercertificate.org/)的 `Signed-off-by` 签署行，贡献才会被接受。
+
+## 行为准则
+
+项目准则全文说明了适用范围、举报方式和处理流程。[行为准则](/zh-CN/docs/contributing/code-of-conduct)。
+
+<span id="我们的承诺" /> <span id="我们的标准" /> <span id="执行职责" /> <span id="适用范围" /> <span id="举报与处理" /> <span id="处理指引" /> <span id="1-纠正" /> <span id="2-警告" /> <span id="3-暂时封禁" /> <span id="4-永久封禁" /> <span id="署名与来源" />

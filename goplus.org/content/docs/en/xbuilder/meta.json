@@ -1,0 +1,13 @@
+{
+  "title": "XBuilder",
+  "description": "Build SPX games in your browser.",
+  "root": true,
+  "icon": "XBuilderMark",
+  "pages": [
+    "index",
+    "getting-started",
+    "code-kiko",
+    "guides",
+    "developer"
+  ]
+}

@@ -1,0 +1,186 @@
+---
+title: 运行 LLGo 上游示例
+description: 用 Go 回调传递 C 结构体，并找到 C++、Go 文件操作及其他 LLGo 目标的源码示例。
+---
+
+把包含两个字段的结构体从 Go 传给 C，再让 C 调用 Go 函数修改并返回它。完成后可以在 LLGo `v1.0.10` 的检出目录中运行完整的 ABI（应用二进制接口）、C++ 和输入输出示例。
+
+## 通过 C 回调传递结构体
+
+使用 Go 1.27 和 LLGo `v1.0.10` 原生工具链。本示例已在 macOS amd64 上实跑。[安装 LLGo](/zh-CN/docs/llgo/getting-started/installation)
+
+在空目录中执行以下命令。
+
+```sh
+go mod init example.com/point-callback
+mkdir _wrap
+```
+
+将以下代码保存为 `main.go`。`structs.HostLayout` 选择原生结构体布局。回调类型上的 `//llgo:cdecl` 使它遵循 C 调用约定。这里直接传入函数 `offset`，函数没有捕获外部变量。
+
+```go title="main.go" verify="llgo run ."
+package main
+
+import (
+	"fmt"
+	"structs"
+	_ "unsafe"
+)
+
+const LLGoFiles = "_wrap/point.c"
+
+type Point struct {
+	_ structs.HostLayout
+	X int32
+	Y int32
+}
+
+//llgo:cdecl
+type Transform func(Point) Point
+
+//go:linkname applyPoint C.apply_point
+func applyPoint(point Point, transform Transform) Point
+
+func offset(point Point) Point {
+	point.X++
+	point.Y += 2
+	return point
+}
+
+func main() {
+	result := applyPoint(Point{X: 41, Y: 40}, offset)
+	fmt.Println(result.X, result.Y)
+}
+```
+
+将 C 代码保存为 `_wrap/point.c`。`LLGoFiles` 将 C 源码与 Go 包一起编译，linkname 声明将 `applyPoint` 绑定到 C 的 `apply_point` 符号。两边都使用两个有符号的 32 位字段。
+
+```c title="_wrap/point.c" verify="llgo run ."
+#include <stdint.h>
+
+struct point {
+    int32_t x;
+    int32_t y;
+};
+
+typedef struct point (*transform_fn)(struct point);
+
+struct point apply_point(struct point point, transform_fn transform) {
+    return transform(point);
+}
+```
+
+构建并运行。如果链接器需要 Boehm 垃圾收集器的库路径，按[编译第一个 Go 程序](/zh-CN/docs/llgo/getting-started/first-program)设置。
+
+```sh
+llgo run .
+```
+
+```text
+42 42
+```
+
+C 按值将结构体传给 `offset`，再把回调产生的值返回给 Go。绑定中如果有指针或宽度随平台变化的 C 类型，需要核对目标平台上的字段大小和偏移量。[调用约定与原生布局](/zh-CN/docs/llgo/reference-and-internals/reference/calling-conventions)
+
+## 从检出目录运行完整示例
+
+在另一个目录按发布标签克隆 LLGo 仓库。`_demo/c`、`_demo/go` 等示例组各有自己的 Go 模块。
+
+```sh
+git clone --branch v1.0.10 --depth 1 https://github.com/xgo-dev/llgo.git
+cd llgo
+```
+
+在仓库根目录用 POSIX shell 执行以下命令。C++ 示例需要目标平台的原生 C++ 工具链和库。
+
+```sh
+(cd _demo/c/cabi && GOWORK=off llgo run .)
+(cd _demo/c/cppintf && GOWORK=off llgo run .)
+(cd _demo/go/osfile && GOWORK=off llgo run .)
+(cd _demo/go/commandrun && GOWORK=off llgo run .)
+```
+
+- `cabi` 检查各种形状的 C 结构体如何传入和返回，包括按值返回结构体的回调。输出中可以找到 `callback1 ret: 100,200`。
+- `cppintf` 检查 C++ 字符串转换，以及单继承和多重继承下的虚函数调用。第一个虚函数回调返回 `1`，第二个计算 `2` 的平方根。示例用到平台专用的虚函数表和调用约定代码，其中包括 Windows 386 所需的 C++ 适配函数。编写采用 C 入口的新绑定时，请参阅[链接本地 C 或 C++ 函数](/zh-CN/docs/llgo/tutorials/native-library)。
+- `osfile` 检查临时文件、目录创建、按偏移量读写、文件截断、目录列表和路径不存在错误，通过后打印 `fileio ok`。
+- `commandrun` 检查可执行文件查找、子进程的工作目录和输出捕获，通过后打印 `process ok`。Unix 版本还会在子进程中检查 C 的 `execlp` 和 Go 的 `syscall.Exec` 进程替换接口。Windows 下对应的 Go 案例将 `cmd.exe` 启动为子进程。
+
+## 安装 cargs 案例库
+
+在 macOS 或 Linux amd64 上，安装该发行版 CI 使用的 cargs 案例压缩包。以下命令从 LLGo 发行版仓库根目录执行。Apple 芯片的 macOS 使用 `cargs_darwin_arm64.zip`，Linux amd64 使用 `cargs_linux_amd64.zip`。
+
+```sh
+asset=cargs_darwin_amd64.zip
+prefix=$(mktemp -d)
+curl -fL "https://github.com/xgo-dev/llpkg/releases/download/cargs/v1.0.0/$asset" -o "$prefix/$asset"
+unzip -q "$prefix/$asset" -d "$prefix"
+for template in "$prefix"/lib/pkgconfig/*.pc.tmpl; do
+  sed "s|{{.Prefix}}|$prefix|g" "$template" > "${template%.tmpl}"
+done
+export PKG_CONFIG_PATH="$prefix/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+pkg-config --modversion cargs
+(cd _demo/c/cargs && GOWORK=off llgo run .)
+```
+
+```text
+1.2.0
+```
+
+原版案例成功时不输出内容。它向 cargs 传入固定的 `-h` 参数并检查返回选项。让 `LLGO_FULL_RPATH` 保持未设置或启用状态，程序才能找到动态库。
+
+## 查找源码示例
+
+前两张表中的路径相对于发布版检出目录。运行原生示例时，先进入所在目录，再执行 `GOWORK=off llgo run .`。
+
+| C 或 C++ 案例 | 可以查看的用法 |
+| --- | --- |
+| `_demo/c/hello`、`_demo/c/qsort` | 向 C 标准流写入内容、操作 C 内存，或给 `qsort` 传入比较函数。[C 标准流和回调示例](/zh-CN/docs/llgo/bindings-and-examples/examples) |
+| `_demo/c/cabi`、`_demo/c/cabisret`、`_demo/c/cppintf` | 检查 C 结构体、大型结构体的按值返回，以及 C++ 虚函数调用。 |
+| `_demo/c/cgofull` | 通过 `import "C"` 调用 C 宏、结构体、`errno`、回调和 CPython。需要 CPython 头文件和 `python3-embed` 的 pkg-config 元数据。[C 与 C++ 支持](/zh-CN/docs/llgo/language-support/c-cpp-support) |
+| `_demo/c/cargs` | 检查绑定为 Go 方法的 C 函数能否解析预设的 `-h` 参数。 [安装固定版本的 cargs 案例库](#安装-cargs-案例库) |
+| `_demo/c/asmfullcall`、`_demo/c/stacksave` | 查看带目标平台构建约束的 LLGo 内联汇编，并对照两种方式读出的栈指针。[转换 Plan 9 汇编](/zh-CN/docs/llgo/bindings-and-examples/ecosystem/plan9asm)介绍了 Go `.s` 文件的用法。 |
+| `_demo/c/catomic`、`_demo/c/thread` | 检查 C 原子操作和 POSIX 线程局部数据。线程案例需要 pthreads。 |
+| `_demo/c/ctime`、`_demo/c/setjmp` | 检查原生时间与随机数接口，或查看平台专用的 setjmp 案例。 |
+| `_demo/c/fcntl`、`_demo/c/netdbdemo` | 使用原生文件接口，或用 `getaddrinfo` 解析 `localhost:80`。解析案例无需启动服务。 |
+| `_demo/c/socket/server`、`_demo/c/socket/client` | 在测试机上通过 TCP `1234` 端口传递一条消息。服务端监听所有 IPv4 接口。等服务端开始监听后再启动客户端。 |
+| `_demo/c/llama2-c` | 按仓库 README 准备模型和分词器文件，运行本地推理。[Llama2 示例及其依赖](/zh-CN/docs/llgo/bindings-and-examples/examples) |
+
+| Go 或 Python 案例 | 可以查看的用法 |
+| --- | --- |
+| `_demo/go/commandrun`、`_demo/go/osfile` | 运行子进程或检查原生文件操作。 |
+| `_demo/go/createtemp-1654`、`_demo/go/sysopen-1654`、`_demo/go/syscallraw` | 测试并发创建临时文件，检查以排他方式创建已存在路径时的错误，或直接通过系统调用写入内容。 |
+| `_demo/go/abimethod`、`_demo/go/cabi`、`_demo/go/ifaceconv`、`_demo/go/linkname` | 检查方法接收者、ABI 转换、接口转换和提升方法，或符号绑定。 |
+| `_demo/go/gobuild`、`_demo/go/reflect`、`_demo/go/stdlib` | 使用 Go 构建元数据和类型 API、反射，以及数学、日志、模板等标准库包。 |
+| `_demo/go/sync`、`_demo/go/timer`、`_demo/go/issue1538` | 验证 goroutine 协作、计时器行为和数值转换。 |
+| `_demo/go/failed/stacktrace` | 通过泛型方法和泛型函数主动触发 panic。在堆栈中查看 `panic: panic occurs here` 及应用程序的调用帧。 |
+| `_demo/go/export` | 在共享库与静态归档的 C 头文件中暴露 Go 函数、回调和数据类型。上游的 `test.sh` 还会编译 C 调用方。[导出 C 库](/zh-CN/docs/llgo/tutorials/export-c-library) |
+| `_demo/py/basic`、`_demo/py/matrix`、`_demo/py/tensor` | 调用 Python 内置函数和标准库模块、将 NumPy 数组相加，或创建 PyTorch 张量。[配置 CPython 和第三方包](/zh-CN/docs/llgo/tutorials/python) |
+
+下表列出的示例需要指定构建目标或使用专用流程。
+
+| 案例 | 目标或运行方式 |
+| --- | --- |
+| `_demo/c/helloc` | 在 WASI 的 C 接口示例中调用 C 的 `printf`。[构建 WebAssembly 程序](/zh-CN/docs/llgo/compilation-targets/webassembly) |
+| `_demo/embed/esp32/hello`、`_demo/embed/esp32/libc`、`_demo/embed/esp32/rt` | 查看 ESP32 的串口输出、嵌入式 C 库和编译器运行时例程。相邻的 `watchdog` 目录是辅助包。 |
+| `_demo/embed/esp32c3/float-1664`、`_demo/embed/esp32c3/print-float-1723` | 查看 ESP32-C3 上的窄位宽浮点转换及浮点数格式化。 |
+| `_demo/embed/export`、`_demo/embed/targetsbuild` | 使用示例旁的脚本检查原生符号导出和固件构建。 |
+| `_demo/embed/testdata/esp32-serial` | 用各测试目录中的 `expect.txt` 核对串口启动输出。[构建和运行嵌入式程序](/zh-CN/docs/llgo/compilation-targets/embedded/build-and-flash) |
+
+常规原生 CI 任务查看 `_demo/c`、`_demo/go` 和 `_demo/py` 的一级子目录中是否有 Go 文件。它默认跳过 WASI 与模型案例，嵌入式案例由单独任务选择。在两个进程中运行嵌套的 TCP 示例。单独运行主动触发 panic 的案例可以检查堆栈。具体的平台筛选和优化构建配置可在发布版检出目录的 `.github/workflows/test_demo.sh` 中查看。
+
+发行版 README 中的原版 `doc/_readme/llgo_py_list` 在 macOS amd64 上可以构建，但使用 CPython 3.12.14 和 NumPy 1.26.4 运行时发生段错误。教程中的矩阵程序会校验结果的每个元素。[从虚拟环境加载 NumPy](/zh-CN/docs/llgo/tutorials/python#从虚拟环境加载-numpy)
+
+## 对比 Go 和 C 的问候程序
+
+在另一个空目录中检出这两个入门程序。第一个程序调用 `fmt.Printf`。第二个使用仓库固定的 `github.com/goplus/lib` v0.7.1，将 C 字符串传给 `c.Printf`。两条运行命令都在仓库根目录执行。
+
+```sh
+git clone https://github.com/xgo-dev/demo.git
+git -C demo checkout --detach ae2e786fe618390334a5657c9a70e4c6fcc5aaa9
+(cd demo && llgo run ./hello-go && llgo run ./hello-c)
+```
+
+```text
+Hello Go
+Hello LLGo
+```

@@ -1,0 +1,165 @@
+---
+title: 方法与包示例
+description: 比较方法接收者，通过嵌入字段组合结构体，并调用另一个包导出的方法。
+---
+
+把每个示例单独保存成 `.xgo` 文件，运行 `xgo run <文件名>`。 包可见性示例使用独立的文件布局和命令。
+
+## 值接收者和指针接收者
+
+通过值接收者读取计数，再通过指针接收者更新它。
+
+```xgo title="receivers.xgo" playground
+type Tally struct {
+    count int
+}
+
+func (t Tally) Total() int {
+    return t.count
+}
+
+func (t *Tally) Add(n int) {
+    t.count += n
+}
+
+tally := Tally{count: 2}
+echo tally.Total()
+tally.Add(3)
+echo tally.Total()
+```
+
+```text
+2
+5
+```
+
+Total 接收计数结构体的副本，Add 接收指向原结构体的指针。变量可取地址，所以 tally.Add(3) 可以自动取其地址。增大实参，观察新的总数。
+
+## 方法值和方法表达式
+
+用两种形式保存同一个方法，再分别调用。
+
+```xgo title="method-forms.xgo" playground
+type Offset int
+
+func (o Offset) Shift(n int) int {
+    return int(o) + n
+}
+
+base := Offset(10)
+var shift func(int) int = base.Shift
+var apply func(Offset, int) int = Offset.Shift
+echo shift(2)
+echo apply(Offset(20), 2)
+```
+
+```text
+12
+22
+```
+
+创建方法值时会绑定接收者。方法表达式把接收者作为第一个实参。试着在第二次调用时换一个接收者。
+
+把无参方法单独写成一行，XGo 会用命令式语法调用它。将同样的方法选择表达式赋给函数变量，得到的是可供稍后调用的方法值。
+
+```xgo title="method-statement.xgo"
+type Signal string
+
+func (s Signal) Report() {
+    echo "Signal:", string(s)
+}
+
+signal := Signal("ready")
+signal.Report
+var report func() = signal.Report
+echo "Saved the method"
+report()
+```
+
+```text
+Signal: ready
+Saved the method
+Signal: ready
+```
+
+## 嵌入字段
+
+为读数嵌入标签，再在外层类型上声明一个同名方法。
+
+```xgo title="embedded.xgo" playground
+type Label string
+
+func (l Label) Text() string {
+    return string(l)
+}
+
+type PlainReading struct {
+    Label
+}
+
+type Reading struct {
+    Label
+}
+
+func (r Reading) Text() string {
+    return "Reading: " + r.Label.Text()
+}
+
+plain := PlainReading{Label: "wind"}
+reading := Reading{Label: "rain"}
+echo plain.Text()
+echo reading.Text()
+echo reading.Label.Text()
+```
+
+```text
+wind
+Reading: rain
+rain
+```
+
+PlainReading 提升了 Label.Text，因此调用方可以用 plain.Text()。Reading 声明了自己的 Text 方法。用 reading.Label.Text() 可以显式选择嵌入字段的方法。
+
+## 包可见性
+
+创建一个 Go 包，再从 XGo 程序中使用它。把两个文件保存到同一工作目录，Go 文件放在 `meter` 子目录里。
+
+```go title="meter/meter.go" localOnly
+package meter
+
+type Meter struct {
+    count int
+}
+
+func New(count int) Meter {
+    return Meter{count: count}
+}
+
+func (m Meter) Count() int {
+    return m.count
+}
+```
+
+```xgo title="main.xgo" localOnly
+import "example.com/mixgo/meter"
+
+reading := meter.New(6)
+echo reading.Count()
+```
+
+在 `main.xgo` 所在目录运行以下命令。
+
+```sh
+xgo mod init example.com/mixgo
+xgo run .
+```
+
+```text
+6
+```
+
+Go 包中，首字母大写的 `New` 和 `Count` 是导出名称。字段 `count` 只在包内可见，调用方通过方法访问它。
+
+进一步阅读
+
+- [Go 规范中的方法集](https://go.dev/ref/spec#Method_sets)和[导出标识符](https://go.dev/ref/spec#Exported_identifiers)

@@ -1,0 +1,49 @@
+---
+title: 递归
+description: "用递归函数计算阶乘和斐波那契数列的前十项。"
+---
+
+保存为 `recursion.xgo`，运行 `xgo run recursion.xgo`。
+
+让函数调用自身，分别计算阶乘和斐波那契数列。这种写法叫作递归。函数需要有能直接返回结果的终止条件，每一次递归调用也要更接近这个条件，否则调用可能持续到栈空间耗尽。
+
+```xgo title="recursion.xgo"
+func factorial(i int) int {
+    if i <= 1 {
+        return 1
+    }
+    return i * factorial(i-1)
+}
+func fibonaci(i int) (ret int) {
+    if i == 0 {
+        return 0
+    }
+    if i == 1 {
+        return 1
+    }
+    return fibonaci(i-1) + fibonaci(i-2)
+}
+
+println "Factorial of 15 is", factorial(15)
+for i := 0; i < 10; i++ {
+    println fibonaci(i)
+}
+```
+
+```text
+Factorial of 15 is 1307674368000
+0
+1
+1
+2
+3
+5
+8
+13
+21
+34
+```
+
+对非负整数 `i`，当 `i <= 1` 时，`factorial` 直接返回 `1`。对于更大的值，它返回 `i` 与 `factorial(i-1)` 的乘积。在 `int` 为 64 位的系统上，`factorial(15)` 得到 `1307674368000`。
+
+示例把第二个函数命名为 `fibonaci`。下标为 `0` 或 `1` 时，它分别返回 `0` 或 `1`。对于更大的下标，它返回数列中前两项之和。循环打印下标 `0` 到 `9` 对应的十项，最后一项是 `34`。

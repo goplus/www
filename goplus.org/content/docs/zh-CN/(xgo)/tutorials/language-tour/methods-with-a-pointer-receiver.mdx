@@ -1,0 +1,47 @@
+---
+title: 指针接收者方法
+description: 用指针接收者修改点的坐标，再改用值接收者比较结果。
+---
+
+保存为 `ptr-methods-1.xgo`，运行 `xgo run ptr-methods-1.xgo`。
+
+## 修改原来的点
+
+把点 `Vertex{3, 4}` 的两个坐标都乘以 10。给 `Scale` 声明一个指针接收者，这样随后调用 `Abs` 就能读到新坐标。
+
+指针接收者写成 `(v *T)`。这里的 `T` 是当前包定义的 `Vertex`。`T` 本身不能是 `*int` 这样的指针类型，也不能是接口类型。
+
+```xgo title="ptr-methods-1.xgo"
+import (
+    "math"
+)
+
+type Vertex struct {
+    X, Y float64
+}
+
+func (v Vertex) Abs() float64 {
+    return math.sqrt(v.X*v.X + v.Y*v.Y)
+}
+
+func (v *Vertex) Scale(f float64) {
+    v.X = v.X * f
+    v.Y = v.Y * f
+}
+
+v := Vertex{3, 4}
+v.scale 10
+println v.abs()
+```
+
+```text
+50
+```
+
+在 XGo 中，`v.scale 10` 调用的就是 `v.Scale(10)`。变量 `v` 可以取地址，因此调用时会自动把 `&v` 传给 `Scale`。方法把坐标改成 `(30, 40)`，随后调用 `v.abs()` 得到 `50`。XGo 允许用小写形式 `math.sqrt` 调用 Go 导出的 `math.Sqrt`。
+
+## 换成值接收者
+
+只把 `Scale` 的接收者从 `(v *Vertex)` 改为 `(v Vertex)`，再运行一次。结果变成了 `5`。
+
+值接收者和普通函数参数一样，拿到的是点的副本。此时给 `v.X` 和 `v.Y` 赋值只会改变副本。很多方法需要修改原值，因此常用指针接收者。`Abs` 只读取坐标，用值接收者就够了。

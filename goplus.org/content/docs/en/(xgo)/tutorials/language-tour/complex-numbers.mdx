@@ -1,0 +1,61 @@
+---
+title: Complex Numbers
+description: "Create complex values, read their real and imaginary parts, and perform arithmetic."
+---
+
+Save each program separately. Run `xgo run complex-1.xgo` for the first one, then substitute the filename shown above each subsequent program.
+
+XGo has two complex types, `complex64` and `complex128`. Create a complex value with the built-in function `complex` or with an expression such as `10 + 11i`. The imaginary literal is `11i`.
+
+## Initialize a complex number
+
+Both forms produce the same value.
+
+```xgo title="complex-1.xgo"
+c1 := complex(10, 11) // constructor init
+c2 := 10 + 11i        // complex number init syntax
+println c1, c2
+```
+
+```text
+(10+11i) (10+11i)
+```
+
+## Read the two parts
+
+A complex number has a real part and an imaginary part. Use `real` and `imag` to read them.
+
+```xgo title="complex-2.xgo"
+cc := complex(23, 31)
+realPart := real(cc) // gets real part
+imagPart := imag(cc) // gets imaginary part
+println realPart, imagPart
+```
+
+```text
+23 31
+```
+
+## Calculate with complex numbers
+
+Complex values support addition, subtraction, multiplication, and division. The example adds two complex values and then reads the real and imaginary parts of the sum.
+
+```xgo title="complex-3.xgo"
+c11 := complex(10, 11) // constructor init
+c22 := 10 + 11i        // complex number init syntax
+
+ccc := complex(2, 3)
+cc2 := 4 + 5i            // complex initializer syntax a + ib
+cc3 := c11 + c22         // addition just like other variables
+println "Add: ", cc3     // prints "Add:  (20+22i)"
+re := real(cc3)          // get real part
+im := imag(cc3)          // get imaginary part
+println ccc, cc2, re, im // prints (2+3i) (4+5i) 20 22
+```
+
+```text
+Add:  (20+22i)
+(2+3i) (4+5i) 20 22
+```
+
+The sum uses `c11` and `c22`, both equal to `10 + 11i`. The last line prints `ccc` and `cc2` separately, followed by the real and imaginary parts of the sum, `20` and `22`.

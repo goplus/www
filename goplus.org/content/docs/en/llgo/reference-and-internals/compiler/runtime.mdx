@@ -1,0 +1,40 @@
+---
+title: LLGo runtime model
+description: Understand LLGo's target-specific scheduling, garbage collection, calling conventions, and use of Go runtime source.
+---
+
+LLGo provides its own runtime. The compiler lowers operations such as starting a goroutine, allocating an object, or invoking a closure against that runtime's calling conventions and data layouts. Go source compatibility lets packages use these operations through their usual Go APIs. Binary interoperability with native libraries uses the target's C application binary interface (ABI).
+
+## Goroutines and memory
+
+On native targets, each goroutine runs on an OS thread with a fixed native stack. A synchronous C call stays on that stack and keeps the goroutine's context. When C calls back into Go on the same thread, the callback reuses that context. The runtime can adopt a foreign thread when it enters Go. Thread ownership matters for the garbage collector and runtime inspection. The default native collector is the conservative Boehm–Demers–Weiser collector (BDWGC), which treats values that could be heap pointers as possible references.
+
+Hosted WebAssembly has its own scheduling and collection rules. An Emscripten build uses a single worker by default and can opt into multiple workers, with each goroutine staying on its assigned worker. The Wasmer WASI pthread backend uses one goroutine per pthread and can stop participating threads for serial collection in linear memory. On that backend, a thread blocked in uninstrumented C code can delay a collection. If the stop times out, the collector resumes stopped threads and skips that collection. Bare-metal targets use a TinyGo-derived conservative mark-and-sweep collector. The `nogc` build tag disables garbage collection.
+
+Wasm goroutine stacks have fixed sizes. `-goroutine-stack-size=2MB` changes the goroutine stack and its Asyncify buffer, which stores stack state when a call suspends. The main goroutine's stack has its own size. JavaScript-hosted builds check stack bounds and abort on overflow.
+
+## Function values and closures
+
+An LLGo function value contains a code pointer and an environment pointer. Plain functions use a nil environment. Capturing closures and bound methods carry the values they need in an environment. The environment is part of the physical calling convention, so a closure still has the same Go function type as a plain function with matching parameters and results.
+
+The LLVM target determines how to pass the environment. Qualified native targets use a hidden register selected through LLVM's `nest` or `swiftself` attribute. Wasm uses an explicit parameter for entries that require the environment. Reflection uses target-specific libffi adapters to call these entries. When an external C API accepts a function pointer and a context argument, pass a direct callback and supply its state through the context argument.
+
+## Selected Go runtime source
+
+The application selects a GOROOT, the directory of the Go toolchain and standard library. LLGo reuses reviewed routines from that toolchain, including UTF-8 encoding and decoding and complex division. It overlays selected implementations during package loading, preserving their Go source locations and including their bytes in the build cache fingerprint. Scheduling, stack switching, garbage collection, and type metadata still follow LLGo's runtime contracts. These contracts shape compatibility with code that depends on Go's internal ABI, including runtime assembly.
+
+Compiler contributors can generate this inventory from the root of the [LLGo development checkout](/docs/llgo/reference-and-internals/contributing/development). By default the tool selects Go using the current directory. Pass `-dir` with an application directory to audit its Go toolchain.
+
+```sh
+go run ./dev/runtimeaudit -goos=linux -goarch=amd64 -o=runtime-linux.json
+```
+
+In `runtime-linux.json`, check `go_version`, `goos`, `goarch`, and `tags` first. Each entry in `symbols` identifies a declaration, its owner, and its source file. The `required` array records compiler references. The command writes the report and exits with an error if it finds missing references (`missing`), unbounded lookups (`dynamic_compiler_uses`), or boundaries without a provider (`unresolved_boundaries`). Run a target program to check the ABI at execution time.
+
+## Why a deferred call survives collection
+
+On native targets, the runtime keeps the head of each defer chain in the goroutine’s runtime context. A thread-local integer locates the context. The context itself is allocated as a garbage-collector root, keeping the deferred calls reachable while the goroutine runs. During unwinding, the compiler updates the head as it restores the previous link.
+
+## How often the native collector runs
+
+Native builds using BDWGC 8.2 or newer set a minimum allocation budget after initialization and after each collection. The collector considers both scan work and the budget derived from GOGC. Fewer short-lived allocations can change the timing of the next collection. Occupied heap blocks include fragmentation, so use a workload measurement when comparing memory use. Windows uses a fixed minimum as the basis for its heap budget.

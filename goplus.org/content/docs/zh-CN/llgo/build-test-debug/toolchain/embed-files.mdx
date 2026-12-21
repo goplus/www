@@ -1,0 +1,117 @@
+---
+title: 将文件嵌入 LLGo 可执行文件
+sidebarTitle: 嵌入文件
+description: 使用 go:embed 将数据文件编入 LLGo 可执行文件，并验证重建时会读取修改后的内容。
+---
+
+构建一个自带问候文本的程序，在只有可执行文件的目录中运行，然后修改文本并重新构建。示例使用 LLGo `v1.0.10`、Go 1.27，以及 macOS 或 Linux 的本机工具链与 POSIX shell。[安装 LLGo](/zh-CN/docs/llgo/getting-started/installation)
+
+## 添加要嵌入的文件
+
+在空目录中创建模块和 `messages` 包，将文本文件放在包目录内。
+
+```sh
+go mod init example.com/embed-messages
+mkdir -p messages/text run
+printf '%s\n' 'Welcome v1' > messages/text/welcome.txt
+```
+
+保存 `messages/messages.go`。
+
+```go title="messages/messages.go" verify="llgo build -o run/greet . && (cd run && ./greet)"
+package messages
+
+import "embed"
+
+//go:embed text/*.txt
+var Files embed.FS
+```
+
+在模块根目录中保存 `main.go`。`Files.ReadFile` 在嵌入的文件系统中打开指定路径。此处的匹配模式和读取路径都相对于 `messages` 包目录。
+
+```go title="main.go" verify="llgo build -o run/greet . && (cd run && ./greet)"
+package main
+
+import (
+	"fmt"
+	"log"
+
+	"example.com/embed-messages/messages"
+)
+
+func main() {
+	greeting, err := messages.Files.ReadFile("text/welcome.txt")
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Print(string(greeting))
+}
+```
+
+## 构建后切换目录运行
+
+如果 Boehm 垃圾回收库位于链接器默认搜索路径之外，请在当前 shell 设置 `LDFLAGS`。[本机工具链配置](/zh-CN/docs/llgo/getting-started/first-program)
+
+```sh
+export LDFLAGS="$(pkg-config --libs-only-L bdw-gc) ${LDFLAGS:-}"
+```
+
+在模块根目录中将可执行文件生成到 `run/`，再进入该目录启动程序。
+
+```sh
+llgo build -o run/greet .
+(cd run && ./greet)
+```
+
+```text
+Welcome v1
+```
+
+`run/` 中只有可执行文件。LLGo 在编译 `messages` 包时就已读取 `messages/text/welcome.txt`。
+
+## 修改文件后重新构建
+
+修改文本，先运行已有的可执行文件，再重新构建并运行。
+
+```sh
+printf '%s\n' 'Welcome v2' > messages/text/welcome.txt
+(cd run && ./greet)
+llgo build -o run/greet .
+(cd run && ./greet)
+```
+
+```text
+Welcome v1
+Welcome v2
+```
+
+LLGo 的包缓存记录嵌入文件的内容，因此仅修改内容、文件大小不变时，重新构建也会读取新内容。每次构建的可执行文件都包含当次读取的数据。
+
+## 选择变量类型和匹配模式
+
+- 使用 `embed.FS` 按路径读取一个或多个文件。它是只读文件系统，提供 `ReadFile` 和 `ReadDir` 方法。
+- 使用 `string` 或 `[]byte` 将单个文件的内容存入包级变量。将 `//go:embed` 放在变量声明的正上方。源文件中没有其他代码引用 `embed` 包时，使用 `import _ "embed"`。
+- 路径以 `/` 分隔。匹配目录时会递归纳入文件，并在遍历时跳过名称以 `.` 或 `_` 开头的项目。用 `all:text` 这样的写法可纳入这些项目。每个模式都要匹配至少一个可嵌入的文件。[Go 的 `embed` 指令](https://pkg.go.dev/embed#hdr-Directives)
+
+## 排查模式没有匹配项
+
+将示例中唯一的 `.txt` 文件改名，再尝试构建。
+
+```sh
+mv messages/text/welcome.txt messages/text/welcome.bak
+llgo build -o run/greet .
+```
+
+构建会失败，并提示 `pattern text/*.txt: no matching files found`。以含有指令的 Go 文件所在目录为基准检查匹配模式，然后恢复匹配的文件并重新构建。
+
+```sh
+mv messages/text/welcome.bak messages/text/welcome.txt
+llgo build -o run/greet .
+(cd run && ./greet)
+```
+
+```text
+Welcome v2
+```
+
+这条指令也可以直接写在 XGo 源文件中。[在 XGo 中嵌入文本文件](/zh-CN/docs/interoperability/go#嵌入文本文件)

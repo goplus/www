@@ -1,0 +1,122 @@
+---
+title: XGo 语言导览
+sidebarTitle: 语言导览与学习路线
+description: 从 Hello world 开始，逐课运行 44 个主题的示例，或沿九课学习路线完成一个命令行工具。
+---
+
+[XGo](https://xgo.dev) 是一门开源编程语言，希望每个人都能用它动手创造。先试试[用三种写法运行四个 Hello world 示例](/zh-CN/docs/tutorials/language-tour/hello-world)，也可以从下面两章选一课。每课都配有代码和讲解。
+
+想跟着项目练习，可以直接看[九课学习路线](#学习路线图)。
+
+## 顺序编程
+
+<div className="sm:columns-2 gap-8 [&_ul]:my-0 [&_li]:break-inside-avoid [&_li]:my-0 [&_li]:py-1 sm:[&_li:nth-child(13)]:break-before-column">
+
+- [你好，世界（Hello world）](/zh-CN/docs/tutorials/language-tour/hello-world)
+- [值](/zh-CN/docs/tutorials/language-tour/values)
+- [常量](/zh-CN/docs/tutorials/language-tour/constants)
+- [变量](/zh-CN/docs/tutorials/language-tour/variables)
+- [赋值](/zh-CN/docs/tutorials/language-tour/assignments)
+- [类型](/zh-CN/docs/tutorials/language-tour/types)
+- [整数](/zh-CN/docs/tutorials/language-tour/integers)
+- [浮点数](/zh-CN/docs/tutorials/language-tour/floating-point-numbers)
+- [复数](/zh-CN/docs/tutorials/language-tour/complex-numbers)
+- [布尔值](/zh-CN/docs/tutorials/language-tour/booleans)
+- [字符串](/zh-CN/docs/tutorials/language-tour/strings)
+- [有理数](/zh-CN/docs/tutorials/language-tour/rational-numbers)
+- [if 和 else 条件分支](/zh-CN/docs/tutorials/language-tour/if-else)
+- [switch 多分支判断](/zh-CN/docs/tutorials/language-tour/switch)
+- [for 循环](/zh-CN/docs/tutorials/language-tour/for)
+- [数组](/zh-CN/docs/tutorials/language-tour/arrays)
+- [切片](/zh-CN/docs/tutorials/language-tour/slices)
+- [映射](/zh-CN/docs/tutorials/language-tour/maps)
+- [结构体](/zh-CN/docs/tutorials/language-tour/structs)
+- [指针](/zh-CN/docs/tutorials/language-tour/pointers)
+- [逐项遍历（For Each）](/zh-CN/docs/tutorials/language-tour/for-each)
+- [用 range 遍历](/zh-CN/docs/tutorials/language-tour/for-range)
+- [列表推导式](/zh-CN/docs/tutorials/language-tour/list-comprehension)
+
+</div>
+
+## 结构化编程
+
+<div className="sm:columns-2 gap-8 [&_ul]:my-0 [&_li]:break-inside-avoid [&_li]:my-0 [&_li]:py-1 sm:[&_li:nth-child(12)]:break-before-column">
+
+- [函数](/zh-CN/docs/tutorials/language-tour/functions)
+- [多个返回值](/zh-CN/docs/tutorials/language-tour/multiple-return-values)
+- [错误](/zh-CN/docs/tutorials/language-tour/errors)
+- [函数值](/zh-CN/docs/tutorials/language-tour/function-values)
+- [闭包](/zh-CN/docs/tutorials/language-tour/closures)
+- [Lambda 表达式](/zh-CN/docs/tutorials/language-tour/lambda-expressions)
+- [递归](/zh-CN/docs/tutorials/language-tour/recursion)
+- [可变参数](/zh-CN/docs/tutorials/language-tour/variadic-parameters)
+- [延迟调用](/zh-CN/docs/tutorials/language-tour/defer)
+- [异常与恢复](/zh-CN/docs/tutorials/language-tour/exceptions)
+- [方法](/zh-CN/docs/tutorials/language-tour/methods)
+- [指针接收者方法](/zh-CN/docs/tutorials/language-tour/methods-with-a-pointer-receiver)
+- [用结构体嵌入组合类型](/zh-CN/docs/tutorials/language-tour/composing-types-by-struct-embedding)
+- [方法值和方法表达式](/zh-CN/docs/tutorials/language-tour/method-values-and-expressions)
+- [封装](/zh-CN/docs/tutorials/language-tour/encapsulation)
+- [接口](/zh-CN/docs/tutorials/language-tour/interfaces)
+- [实现接口](/zh-CN/docs/tutorials/language-tour/interface-satisfaction)
+- [接口值](/zh-CN/docs/tutorials/language-tour/interface-values)
+- [error 接口](/zh-CN/docs/tutorials/language-tour/the-error-interface)
+- [类型断言](/zh-CN/docs/tutorials/language-tour/type-assertions)
+- [类型选择](/zh-CN/docs/tutorials/language-tour/type-switches)
+
+</div>
+
+## 学习路线图
+
+| 阶段 | 你会完成的练习 |
+| --- | --- |
+| [01 至 04　写出第一个小程序](/zh-CN/docs/tutorials/first-program) | 把问候语封装成函数，用分支和循环处理输入，处理字符串转换失败的情况。 |
+| [05 至 07　处理数据与建模](/zh-CN/docs/tutorials/process-collections) | 筛选记录，用分数做精确计算，并为测量值定义结构体和方法。 |
+| [08 至 09　组织项目与并发执行](/zh-CN/docs/tutorials/organize-projects) | 构建一个多文件程序，再用通道在 goroutine 之间传递分数。 |
+| [综合练习：编写文件汇总工具](/zh-CN/docs/tutorials/readings-cli) | 从文件读取整数、计算总和，分别用有效和无效的输入检查程序。 |
+
+## 输出第一句问候
+
+在这个补充练习中，先向 Calf 问好，再用 Go 标准库改变显示的内容。[安装 XGo](/zh-CN/docs/getting-started/installation) 后，创建一个目录来存放下面两个程序。
+
+```sh
+mkdir tour
+cd tour
+xgo mod init example.org/tour
+```
+
+把下面这行保存为 `hello.xgo`，运行 `xgo run hello.xgo`。
+
+```xgo title="hello.xgo"
+echo "Hello, Calf"
+```
+
+```text
+Hello, Calf
+```
+
+## 调用 Go 包
+
+把第二段程序保存为 `tour.xgo`，运行 `xgo run tour.xgo`。外层的 `echo` 使用 XGo 命令式调用，传入的参数是 Go 函数 `strings.ToUpper` 的返回值。
+
+```xgo title="tour.xgo"
+import "strings"
+
+echo strings.ToUpper("calf")
+```
+
+```text
+CALF
+```
+
+## 让精灵说出问候语
+
+在 SPX 的 Hello 游戏里，`Calf.spx` 中的 `onStart` 事件处理函数会在精灵启动时调用 `say "Hello XGo"`，问候语随即出现在精灵旁边。打开 Hello 工程，改一句台词，再运行一次，具体步骤见 [SPX 的第一个游戏](/zh-CN/docs/spx)。
+
+## 下一步学什么
+
+按照课程顺序学习时，先用变量和字符串写一句带姓名的问候语。[开始第一课](/zh-CN/docs/tutorials/first-program)。
+
+想单独练习某个语法点，可以运行一个短程序并核对输出。[按例学习 XGo](/zh-CN/docs/tutorials/by-example)。
+
+完成综合练习后，可以按兴趣选择应用方向。[工程开发](/zh-CN/docs/applications/engineering) · [STEM 教育](/zh-CN/docs/applications/stem-education) · [数据科学](/zh-CN/docs/applications/data-science)。

@@ -1,0 +1,33 @@
+---
+title: Practice with CodeKiko
+description: Complete two route exercises, add startup and keyboard events to a harvest, then build a game of your own.
+---
+
+Complete the routes after [chapters 1 through 4](/docs/xbuilder/code-kiko/movement-and-loops). Try the harvest exercises after [chapters 5 through 8](/docs/xbuilder/code-kiko/decisions-and-input). Keep the stage and sprites from each starter project.
+
+## Practice set 1. Routes and loops
+
+1. Open [project 26](https://x.qiniu.com/editor/curator/Coding-Course-26/sprites/Kiko/code). Run the starter with `d = 60` and check how far each of the five advances takes Kiko. Use the stone path to decide where to change the distance or turn. Keep the shared distance in a variable and group repeated turns and steps inside `repeat`.
+2. Open [project 27](https://x.qiniu.com/editor/curator/Coding-Course-27/sprites/Kiko/code). Use the supplied `d = 320` in the appropriate stretches of the new route. Add shorter movements as needed and check the route against the placed stones.
+
+In each project, the goal is to reach the radish. Check the route a section at a time by running after each change.
+
+## Practice set 2. Startup and keyboard events
+
+| Project | Finish the starter and check the result |
+| --- | --- |
+| [37. One startup handler](https://x.qiniu.com/editor/curator/Coding-Course-37/sprites/Kiko/code) | Complete the mature, uncollected branch with `turnTo v` and `stepTo v`. Start the preview and check that the loop stops after collecting all nine radishes. |
+| [38. Manual watering](https://x.qiniu.com/editor/curator/Coding-Course-38/sprites/Kiko/code) | Fill in the harvest loop from project 37. Keep the provided `onKey KeyW` handler. Press W while an immature radish remains and check that the handler waters the first one and then exits the loop. |
+| [39. An energy monitor](https://x.qiniu.com/editor/curator/Coding-Course-39/sprites/Kiko/code) | Keep the harvest in its first `onStart` and finish the recovery loop in the second. Set `isRest` while restoring energy and clear it on recovery. Cover the case `power == 20` by starting recovery at `power <= 20`, since the starter's watering check requires `power > 20`. The harvest should resume after the sprite rests. |
+| [40. Rest on demand](https://x.qiniu.com/editor/curator/Coding-Course-40/sprites/Kiko/code) | Fill in the harvest and automatic recovery in the two startup handlers. Press R while the sprite is low on energy to test the separate `onKey KeyR` handler, which adds 20 after the rest animation and caps the result at 100. |
+
+The two `onStart` handlers let the harvest and energy monitor run independently. The `isRest` flag tells the harvest loop when to hold off on its next action.
+
+## Practice set 3. Build a game
+
+Start a new project after [chapters 9 and 10](/docs/xbuilder/code-kiko/multiple-sprites). Pick a goal, such as guiding a sprite to a checkpoint before a timer runs out, and set up the stage and characters that goal requires.
+
+1. Make one sprite respond to keys and verify its movement in the preview.
+2. Track progress in a variable, then use a condition to decide when the game ends.
+3. Let a second sprite react to a message or use a shared stage function. Add one response and test it before adding another.
+4. Play through a route that meets your goal and one that does not. Run a second time and check that the game starts with the intended initial state.

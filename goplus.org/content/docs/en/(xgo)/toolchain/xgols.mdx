@@ -1,0 +1,42 @@
+---
+title: Use the XGo language server
+description: Install xgols and connect a local LSP client to Go and XGo projects.
+sidebarTitle: 'xgols: Local language server'
+---
+
+`xgols` is the local Language Server Protocol (LSP) server for Go and XGo. It analyzes a workspace and lets editors provide completion, diagnostics, navigation, hover information, formatting, references, and rename operations. The server is suitable for editors that can launch an LSP process, including the XGo Visual Studio Code extension.
+
+## Install xgols
+
+Install the server with the XGo toolchain.
+
+~~~sh
+xgo install github.com/goplus/xgols@latest
+~~~
+
+Make sure the directory containing the installed executable is on `PATH`. Check the XGo installation first with `xgo version`, then restart the editor so its extension can discover the new server.
+
+## Use xgols in an editor
+
+For Visual Studio Code, install the `goplus.gop` extension and open the module directory containing `go.mod`. The extension recognizes `.xgo` files and starts `xgols` when XGo analysis is enabled. Follow [Edit XGo in Visual Studio Code](/docs/toolchain/vscode) for the complete editor setup.
+
+Other LSP clients can start the `xgols` executable over standard input and output. Configure the client to use the workspace root as the server's root directory. Keep the Go and XGo toolchains available in the environment inherited by the editor.
+
+## Supported project shapes
+
+`xgols` runs locally and supports a workspace with multiple projects. It supports packages that mix Go and XGo source files. The client and server negotiate the capabilities during the LSP `initialize` request, so an editor may expose a different set of commands.
+
+The server is most useful when the editor opens the module directory rather than an individual source file. This gives it access to `go.mod`, neighboring packages, and the files needed for package analysis. XGo projects can use the same module and project conventions described in [Tooling conventions](/docs/toolchain/tooling-conventions).
+
+## Troubleshoot editor analysis
+
+If the editor reports that analysis tools are missing, check the following items in the editor's integrated terminal.
+
+~~~sh
+xgo version
+command -v xgols
+~~~
+
+If `xgols` is not found, add the installation directory to `PATH` and restart the editor. If the server starts but diagnostics or completion fail, open the module directory containing `go.mod`, confirm that the project uses the XGo toolchain selected by the editor, and inspect the client's LSP log.
+
+See the [xgols repository](https://github.com/goplus/xgols) for the server source and release history.

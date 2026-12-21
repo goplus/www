@@ -1,0 +1,94 @@
+---
+title: Pointers
+description: "Take an address, change a value through pointers, and follow a pointer chain."
+---
+
+Save each program separately. Run `xgo run pointer-1.xgo` for the first one, then substitute the filename shown above each subsequent program.
+
+## Take an address
+
+A pointer stores a memory address. Put `&` before a variable name to create a pointer. Its type starts with `*` and names the type stored at that address. A pointer to `int` has type `*int`.
+
+```xgo title="pointer-1.xgo" verify="xgo run pointer-1.xgo"
+first := 100
+var second *int = &first
+first++
+println("First:", first)
+println("Second:", second)
+```
+
+One run produced the following output.
+
+```text
+First: 101
+Second: 0x28f41b91e020
+```
+
+The pointer's type is fixed. This pointer can point to an `int`, but it cannot point to a `float64`.
+
+## Follow a pointer
+
+Dereferencing means reading the value at the address. Put `*` before a pointer expression. The statement `*second++` increments the integer reached through `second`.
+
+```xgo title="pointer-2.xgo"
+first := 100
+second := &first
+first++
+*second++
+var myNewPointer *int
+myNewPointer = second
+*myNewPointer++
+println("First:", first)
+println("Second:", *second)
+```
+
+```text
+First: 103
+Second: 103
+```
+
+`second` and `myNewPointer` hold the same address. Following either pointer reaches `first`, so incrementing through one pointer changes the value read through the other.
+
+There are two values. `first` is the integer. `second` is a pointer value that stores its address. The pointer value can be assigned to another variable or passed to a function.
+
+## Understand the nil value
+
+A declared pointer without an initializer has the zero value `nil`. Printing it is safe. Following an uninitialized pointer causes a runtime error.
+
+```xgo title="pointer-3.xgo" verify="xgo run pointer-3.xgo"
+first := 100
+var second *int
+println(second)
+second = &first
+println(second)
+```
+
+One run produced the following output.
+
+```text
+<nil>
+0x3e6522cd4160
+```
+
+The first print displays a nil pointer. After `second = &first`, the second print displays a runtime address. That address can change between runs.
+
+## Point to a pointer
+
+A pointer can store the address of another pointer. Use one `*` for each level when you follow the chain.
+
+```xgo title="pointer-4.xgo"
+first := 100
+second := &first
+third := &second
+println(first)
+println(*second)
+println(**third)
+```
+
+```text
+100
+100
+100
+```
+
+`*second` reads the integer through the first pointer. `**third` first reaches the pointer stored in `second`, then reaches the integer stored in `first`.

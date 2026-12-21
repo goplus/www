@@ -1,0 +1,42 @@
+---
+title: 你的第一个 XGo 程序
+description: 编写并运行一个只有一行代码的 XGo 程序。
+---
+
+先输出一句问候，再改写问候语并重新运行。
+
+## 在浏览器中运行
+
+展开代码下方的**在线运行示例**，点击**运行**。你也可以把这行代码粘贴到 [XGo Playground](/zh-CN/docs/toolchain/playground)。
+
+{/* upstream-snippet:hello-world:start */}
+```xgo title="hello.xgo"
+println "Hello world"
+```
+{/* upstream-snippet:hello-world:end */}
+
+程序会输出以下问候语。
+
+```text
+Hello world
+```
+
+## 在本地运行
+
+[安装 Go 和 XGo](/zh-CN/docs/getting-started/installation)。把 `println "Hello world"` 保存到名为 `hello.xgo` 的文件中，在文件所在目录打开终端，执行下面的命令。程序会输出 `Hello world`。
+
+```bash
+xgo run hello.xgo
+```
+
+## 改写问候语
+
+把引号里的 `Hello world` 改成 `Hello, Ada!`。在浏览器中再次点击**运行**。如果在本地操作，保存文件后重新执行命令。这次会输出 `Hello, Ada!`。
+
+这个程序使用命令式函数调用。参数直接跟在函数名后面，无需括号。`println` 将值写入标准输出。XGo 也提供 `echo` 作为 `println` 的别名。
+
+若要编译文件而不运行，使用 `xgo build hello.xgo`。运行 `xgo help` 可以查看可用命令。
+
+继续阅读[编写一个小型 XGo 程序](/zh-CN/docs/tutorials/first-program)，学习如何声明变量，并在字符串中插入变量的值。
+
+准备编写多文件程序时，可直接练习[组织、运行和构建一个项目](/zh-CN/docs/tutorials/organize-projects)。

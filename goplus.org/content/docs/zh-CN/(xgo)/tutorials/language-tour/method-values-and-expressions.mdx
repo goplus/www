@@ -1,0 +1,100 @@
+---
+title: 方法值和方法表达式
+description: 比较两种写法，先把接收者绑定到方法，再把接收者作为第一个参数传入。
+---
+
+每段程序单独保存。先运行 `xgo run method-values-1.xgo`，再把命令中的文件名换成下一段的文件名。
+
+## 用方法值绑定接收者
+
+比较两处 `hello.Say` 的写法。第一处打印问候语，第二处用来查看函数的类型。
+
+```xgo title="method-values-1.xgo"
+type Hello struct {
+}
+
+func (hello *Hello) Say() {
+    println "Hello"
+}
+
+hello := &Hello{}
+
+hello.Say
+
+printf("%T", hello.Say)
+```
+
+```text
+Hello
+func()
+```
+
+单独成行的 `hello.Say` 是一条 XGo 命令，会调用这个方法。作为 `printf` 的参数时，`hello.Say` 是一个*方法值*。它像闭包一样保存了当前的接收者，也就是 `hello` 里的指针。
+
+方法值已经绑定了接收者，因此它的类型是 `func()`。可以把它传给参数类型为 `func()` 的函数，稍后调用时无需再传入 `hello`。
+
+## 用方法表达式传入接收者
+
+分别用 `p.Add(another)` 和 `Point.Add(p, another)` 把两个点的坐标相加。两次调用返回的新点坐标相同。
+
+```xgo title="method-values-2.xgo"
+type Point struct {
+    x float64
+    y float64
+}
+
+func (p Point) Add(another Point) Point {
+    return Point{p.x + another.x, p.y + another.y}
+}
+
+func (p Point) String() string {
+    return sprintf("x: %.1f, y: %.1f", p.x, p.y)
+}
+
+p := Point{20, 10}
+another := Point{30, 40}
+
+println p.Add(another)
+println Point.Add(p, another)
+```
+
+```text
+x: 50.0, y: 50.0
+x: 50.0, y: 50.0
+```
+
+`Point.Add` 是以类型名开头的*方法表达式*，得到的函数类型是 `func(p Point, another Point) Point`。调用这个函数时，把接收者作为第一个参数传入。
+
+## 传入指针接收者
+
+如果把 `Add` 声明在 `*Point` 上，方法表达式就要写成 `(*Point).Add`。这类表达式的一般形式是 `(*Type).Method`。
+
+```xgo title="method-values-3.xgo"
+type Point struct {
+    x float64
+    y float64
+}
+
+func (p *Point) Add(another Point) {
+    p.x += another.x
+    p.y += another.y
+}
+
+func (p *Point) String() string {
+    return sprintf("x: %.1f, y: %.1f", p.x, p.y)
+}
+
+p := &Point{20, 10}
+another := Point{30, 40}
+
+p.Add(another)
+(*Point).Add(p, another)
+
+println p
+```
+
+```text
+x: 80.0, y: 90.0
+```
+
+这次 `Add` 通过指针修改原来的点。第一次调用把 `(20, 10)` 改成 `(50, 50)`。第二次在这个结果上加上相同的偏移量，最终坐标是 `(80, 90)`。

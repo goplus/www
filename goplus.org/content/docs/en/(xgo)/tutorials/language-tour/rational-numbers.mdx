@@ -1,0 +1,26 @@
+---
+title: Rational Numbers
+description: "Declare bigint values and inspect their zero values."
+---
+
+Save the program as `rational-1.xgo` and run `xgo run rational-1.xgo`.
+
+Use `bigint` for large integers and `bigrat` for exact fractions. The related `bigfloat` type supports high-precision floating-point arithmetic. Use `var` to declare a `bigint` and a Go pointer of type `*big.Int`. Initialize a third variable with `1r << 65`, which shifts 1 left by 65 bits to compute 2 to the power of 65.
+
+```xgo title="rational-1.xgo"
+import "math/big"
+var bint1 bigint
+var bint2 *big.Int
+var bint3 bigint = 1r << 65
+println "bint1:", bint1
+println "bint2:", bint2
+println "bint3:", bint3
+```
+
+```text
+bint1: <nil>
+bint2: <nil>
+bint3: 36893488147419103232
+```
+
+The first two variables have no explicit initializer and both print as `<nil>`. The third prints `36893488147419103232`. Compare integer and rational division in [exact arithmetic](/docs/tutorials/exact-arithmetic).

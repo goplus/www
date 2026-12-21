@@ -1,0 +1,362 @@
+---
+title: Slices
+description: "Change elements through a shared slice, adjust its length, and append new values."
+---
+
+Save each program separately. Run `xgo run slices-01.xgo` for the first one, then substitute the filename shown above each subsequent program.
+
+## Create and edit a slice
+
+Put a list of expressions in square brackets to create an XGo slice literal. A slice of type `[]T` holds elements of type `T`. Use `[]float64([1, 2, 3])` to give this literal a specific slice type. Read its length with `f64.len`.
+
+Indexes start at zero. Compare `nums[0]` with `nums[1:3]`. The first reads a single element. The second takes a slice starting at index `1` and stopping before index `3`. Change `nums[1]` to `5` and check the last line.
+
+```xgo title="slices-01.xgo"
+f64 := []float64([1, 2, 3]) // []float64
+println(f64, f64.len)       // get length by len method
+
+nums := [1, 2, 3]
+println nums      // [1 2 3]
+println nums.len  // 3, XGo support
+println nums[0]   // 1
+println nums[1:3] // [2 3]
+println nums[:2]  // [1 2]
+println nums[2:]  // [3]
+
+nums[1] = 5
+println nums // [1 5 3]
+```
+
+```text
+[1 2 3] 3
+[1 2 3]
+3
+1
+[2 3]
+[1 2]
+[3]
+[1 5 3]
+```
+
+## Share an array between slices
+
+An array has a fixed length. A slice is a view of part of an array, and you can change the length of that view. This flexibility makes slices more common in everyday code.
+
+The expression `a[low:high]` includes `low` and excludes `high`. The slice describes that part of the underlying array without copying the elements. In the next program, `a[1]`, `b[0]`, and `names[1]` all refer to the same element.
+
+```xgo title="slices-03.xgo"
+names := [4]string{
+    "John",
+    "Paul",
+    "George",
+    "Ringo",
+}
+println names
+
+a := names[0:2]
+b := names[1:3]
+println a, b
+
+b[0] = "XXX"
+println a, b
+println names
+```
+
+```text
+[John Paul George Ringo]
+[John Paul] [Paul George]
+[John XXX] [XXX George]
+[John XXX George Ringo]
+```
+
+When you replace `"Paul"` with `"XXX"` through `b`, the change appears in both slices and in `names`. Other slices see an update wherever they overlap the changed element.
+
+## Write a literal with an explicit type
+
+Compare these two expressions. The first creates an array. Leave out the length and the second creates a slice backed by a new array with the same contents.
+
+```text
+[3]bool{true, true, false}
+[]bool{true, true, false}
+```
+
+Use that form to create slices of integers, booleans, and structs. Each struct in `s` pairs an integer with a boolean.
+
+```xgo title="slices-04.xgo"
+q := []int{2, 3, 5, 7, 11, 13}
+println q
+
+r := []bool{true, false, true, true, false, true}
+println r
+
+s := []struct {
+    i int
+    b bool
+}{
+    {2, true},
+    {3, false},
+    {5, true},
+    {7, true},
+    {11, false},
+    {13, true},
+}
+println s
+```
+
+```text
+[2 3 5 7 11 13]
+[true false true true false true]
+[{2 true} {3 false} {5 true} {7 true} {11 false} {13 true}]
+```
+
+## Omit a slice bound
+
+The lower bound defaults to zero. The upper bound defaults to the current length. For the array in this fragment, all four expressions select the entire array.
+
+```text
+var a [10]int
+a[0:10]
+a[:10]
+a[0:]
+a[:]
+```
+
+Each assignment below replaces `s` with a slice of its current contents. After `s[1:]` drops the first number, `s[1:4]` starts at `5`. The last operation keeps `5` and `7`.
+
+```xgo title="slices-05.xgo"
+s := []int{2, 3, 5, 7, 11, 13}
+
+s = s[1:]
+println s
+
+s = s[1:4]
+println s
+
+s = s[:2]
+println s
+```
+
+```text
+[3 5 7 11 13]
+[5 7 11]
+[5 7]
+```
+
+## Check length and capacity
+
+`len(s)` counts the elements you can access now. `cap(s)` tells you how far you can extend the slice from its current start. For these slices, capacity counts the elements from that start to the end of the underlying array.
+
+```xgo title="slices-06.xgo"
+func printSlice(s []int) {
+    printf "len=%d cap=%d %v\n", len(s), cap(s), s
+}
+
+s := []int{2, 3, 5, 7, 11, 13}
+printSlice s
+
+s = s[:0] // Slice the slice to give it zero length.
+printSlice s
+
+s = s[:4] // Extend its length.
+printSlice s
+
+s = s[2:] // Drop its first two values.
+printSlice s
+```
+
+```text
+len=6 cap=6 [2 3 5 7 11 13]
+len=0 cap=6 []
+len=4 cap=6 [2 3 5 7]
+len=2 cap=4 [5 7]
+```
+
+Taking `s[:0]` sets the length to zero but leaves room for six elements. You can extend the slice to four elements with `s[:4]`. Dropping the first two moves the start forward, so the capacity falls to four.
+
+Try replacing `s[:4]` with `s[:7]`. This deliberately exceeds the capacity and causes a run-time panic. Restore the original bound to run the program again.
+
+## Check for a nil slice
+
+The zero value of a slice is `nil`. A nil slice has no underlying array. Its length and capacity are both zero. Compare that with the zero-length view in the previous program.
+
+```xgo title="slices-07.xgo"
+var s []int
+
+println s, len(s), cap(s)
+
+if s == nil {
+    println "nil!"
+}
+```
+
+```text
+[] 0 0
+nil!
+```
+
+## Choose a length and capacity with `make`
+
+The built-in function `make` lets you choose a size at run time. It allocates an array, sets each element to its zero value, and returns a slice of that array. The optional third argument sets the capacity.
+
+Trace the length and capacity in this fragment as `b` grows to fill the array and then drops its first element.
+
+```text
+a := make([]int, 5)     // len(a)=5
+b := make([]int, 0, 5)  // len(b)=0, cap(b)=5
+b = b[:cap(b)]          // len(b)=5, cap(b)=5
+b = b[1:]               // len(b)=4, cap(b)=4
+```
+
+Now keep each view in a separate variable. Although `c` has length two, its capacity is five. That leaves room to take `c[2:5]` for `d`.
+
+```xgo title="slices-08.xgo"
+func printSlice(s string, x []int) {
+    printf "%s len=%d cap=%d %v\n",
+        s, len(x), cap(x), x
+}
+
+a := make([]int, 5)
+printSlice "a", a
+
+b := make([]int, 0, 5)
+printSlice "b", b
+
+c := b[:2]
+printSlice "c", c
+
+d := c[2:5]
+printSlice "d", d
+```
+
+```text
+a len=5 cap=5 [0 0 0 0 0]
+b len=0 cap=5 []
+c len=2 cap=5 [0 0]
+d len=3 cap=3 [0 0 0]
+```
+
+## Build a tic-tac-toe board
+
+A slice can hold elements of any one type, including another slice. Use `[][]string` for a board and `[]string` for each row. Alternate between `X` and `O`, then join the cells in each row with spaces.
+
+```xgo title="slices-09.xgo"
+import (
+    "strings"
+)
+
+board := [][]string{
+    []string{"_", "_", "_"},
+    []string{"_", "_", "_"},
+    []string{"_", "_", "_"},
+}
+
+board[0][0] = "X" // The players take turns.
+board[2][2] = "O"
+board[1][2] = "X"
+board[1][0] = "O"
+board[0][2] = "X"
+
+for i := 0; i < len(board); i++ {
+    printf "%s\n", strings.join(board[i], " ")
+}
+```
+
+```text
+X _ X
+O _ X
+_ _ O
+```
+
+## Append one or more elements
+
+The [built-in functions reference](/docs/reference/builtins) describes `append`. Read its signature as `func append(s []T, vs ...T) []T`. The first argument is a slice. The remaining arguments are values of its element type `T`.
+
+Assign the result back to `s`. It contains the original elements followed by the new values. If the array is too small, `append` allocates a larger one and returns a slice of that array. The exact capacity after growth can vary.
+
+```xgo title="slices-10.xgo" verify="xgo run slices-10.xgo"
+func printSlice(s []int) {
+    printf "len = %d cap = %d %v\n", len(s), cap(s), s
+}
+
+var s []int
+
+printSlice s
+
+s = append(s, 0) // append works on nil slices.
+printSlice s
+
+s = append(s, 1) // The slice grows as needed.
+printSlice s
+
+s = append(s, 2, 3, 4) // We can add more than one element at a time.
+printSlice s
+```
+
+One run produced the following output.
+
+```text
+len = 0 cap = 0 []
+len = 1 cap = 1 [0]
+len = 2 cap = 2 [0 1]
+len = 5 cap = 6 [0 1 2 3 4]
+```
+
+You can start with a nil slice. The first two calls each add one number. The last call adds three at once.
+
+## Read indexes and values with `range`
+
+The `range` form of `for` works on slices and maps. For a slice, the first variable receives the index and the second receives a copy of the element. Here each index is the exponent and the element is the corresponding power of two.
+
+```xgo title="slices-11.xgo"
+var pow = []int{1, 2, 4, 8, 16, 32, 64, 128}
+
+for i, v := range pow {
+    printf "2**%d = %d\n", i, v
+}
+```
+
+```text
+2**0 = 1
+2**1 = 2
+2**2 = 4
+2**3 = 8
+2**4 = 16
+2**5 = 32
+2**6 = 64
+2**7 = 128
+```
+
+## Keep only the index or the value
+
+The blank identifier `_` discards either result. These loop headers omit their bodies. The first and last keep only the index. The middle one keeps only the value.
+
+```text
+for i, _ := range pow
+for _, value := range pow
+for i := range pow
+```
+
+Use the indexes to write ten powers of two into `pow`. Then print the values without their indexes.
+
+```xgo title="slices-12.xgo"
+pow := make([]int, 10)
+for i := range pow {
+    pow[i] = 1 << uint(i) // == 2**i
+}
+for _, value := range pow {
+    printf "%d\n", value
+}
+```
+
+```text
+1
+2
+4
+8
+16
+32
+64
+128
+256
+512
+```

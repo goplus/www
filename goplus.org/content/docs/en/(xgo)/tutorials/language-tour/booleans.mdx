@@ -1,0 +1,33 @@
+---
+title: Booleans
+description: "Declare Boolean values and convert them to numeric types."
+---
+
+Save each program separately. Run `xgo run boolean-1.xgo` for the first one, then substitute the filename shown above each subsequent program.
+
+The `bool` type has two values, `true` and `false`. Its zero value is `false`.
+
+```xgo title="boolean-1.xgo"
+var flag bool // no value assigned, set to false
+var isAwesome = true
+
+println(flag, isAwesome)
+```
+
+```text
+false true
+```
+
+The first variable has no initializer, so `flag` starts as `false`. The second variable is initialized to `true`. XGo can convert a Boolean to a numeric type. For each of these constant expressions, even `complex64(true)`, the current compiler generates `fmt.Println(1)`.
+
+```xgo title="boolean-2.xgo"
+println int(true)       // 1
+println float64(true)   // 1
+println complex64(true) // 1
+```
+
+```text
+1
+1
+1
+```

@@ -1,0 +1,66 @@
+---
+title: Select an embedded target
+description: Compare target profiles and link a small Cortex-M executable using the handlers supplied on this page.
+---
+
+Choose a profile that matches the chip, board, or emulator you intend to use. LLGo `v1.0.10` can print the target settings before you build.
+
+## Inspect the target
+
+```sh
+llgo env -target=esp32c3-basic LLGO_TARGET_LLVM_TARGET LLGO_TARGET_LIBC LLGO_TARGET_FLASH_COMMAND LLGO_TARGET_EMULATOR
+llgo env -target=rp2040 LLGO_TARGET_LLVM_TARGET LLGO_TARGET_LIBC LLGO_TARGET_FLASH_METHOD
+llgo env -target=cortex-m-qemu LLGO_TARGET_LLVM_TARGET LLGO_TARGET_LIBC LLGO_TARGET_EMULATOR
+```
+
+| Profile | LLVM target and C library | Firmware and launch method |
+| --- | --- | --- |
+| `esp32c3-basic` | `riscv32-esp-elf`, `newlib-esp32` | Links with `esp32c3.memory.ld`. Espressif QEMU emulates the `esp32c3` machine. On hardware, `esptool.py` writes the binary to offset `0x0`. |
+| `rp2040` | `thumbv6m-unknown-unknown-eabi`, `picolibc` | The mass-storage flash method copies a UF2 file to the `RPI-RP2` volume as `firmware.uf2`. The `pico` board profile adds a 2 MiB flash size and second-stage boot code. |
+| `cortex-m-qemu` | `thumbv7m-unknown-unknown-eabi`, `picolibc` | QEMU's `qemu-system-arm` loads the ELF directly on the `lm3s6965evb` machine. |
+
+Run `llgo env -json -target=rp2040` to print the resolved settings for the chip. With the generic `rp2040` profile, a package containing only an empty `main` fails to link with undefined symbols including `__flash_size` and `Reset_Handler`. Select the board profile to supply the flash layout and provide startup code for the reset handler.
+
+The Nordic `nrf52840` profile selects a Cortex-M4, the `nrf52840.ld` linker script, and the `nrf52840.s` device assembly. The register descriptions derive from Nordic's System View Description (SVD) files. Use the specific board and bootloader profile to determine which flash addresses and upload method apply.
+
+## Select the firmware output
+
+For the ESP32-C3 serial program, `llgo build -target=esp32c3-basic -obin -o hello.elf .` produces the ELF and `hello.bin`. Other boards or bootloaders can require Intel HEX (`-ohex`), a firmware image (`-oimg`), UF2 (`-ouf2`), or a ZIP/DFU archive (`-ozip`). Each format flag requires a target profile. [Build the ESP32-C3 example](/docs/llgo/compilation-targets/embedded) · [Run or flash the firmware](/docs/llgo/compilation-targets/embedded/build-and-flash)
+
+## Link a Cortex-M ELF
+
+To check that the Cortex-M linker and startup symbols are available, create a separate module. The target's interrupt vector points to `Reset_Handler`. This program supplies that symbol in a package named `C` and loops there after reset.
+
+```sh
+mkdir cortex-link
+cd cortex-link
+go mod init example.com/cortex-link
+mkdir C
+```
+
+```go title="main.go" verify="llgo build -target=cortex-m-qemu -o hello-cortex.elf ."
+package main
+
+import _ "example.com/cortex-link/C"
+
+func main() {}
+```
+
+```go title="C/c.go" verify="llgo build -target=cortex-m-qemu -o hello-cortex.elf ."
+package C
+
+func XhandleHardFault() {}
+func XhandleInterrupt() {}
+
+func Reset_Handler() {
+	for {
+	}
+}
+```
+
+```sh
+llgo build -target=cortex-m-qemu -o hello-cortex.elf .
+file hello-cortex.elf
+```
+
+The `file` output identifies a 32-bit ARM ELF executable. This program has no serial output. To inspect execution with an ARM-capable GDB and `qemu-system-arm` on `PATH`, start `llgo debug -target=cortex-m-qemu .`, set `break Reset_Handler`, and use `continue` to stop at the reset handler. [Debugging sessions](/docs/llgo/build-test-debug/debugging/debug-sessions)

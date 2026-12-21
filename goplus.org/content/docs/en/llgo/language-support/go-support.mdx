@@ -1,0 +1,84 @@
+---
+title: Go language and standard library support
+sidebarTitle: Go support
+description: Check Go source, standard-library packages, and runtime behavior on your LLGo target.
+---
+
+LLGo v1.0.10 accepts Go 1.20 and later source and implements Go language syntax through Go 1.27. The selected Go toolchain determines which standard-library APIs and release build tags are available. LLGo supplies its own backend and runtime, so your application also depends on the target's libraries and operating-system services.
+
+## Read the compatibility results
+
+- **Go language.** LLGo runs applicable tests from the selected Go toolchain's `GOROOT/test`. The runner records expected failures separately from passes and distinguishes tests that exercise Go compiler internals from tests that the host must skip.
+- **Standard library.** Upstream's routine native checks run a core package set. Its compatibility suite uses real Go 1.20 through 1.27 toolchains. Go 1.20 through 1.26 each have a representative Linux package set. Go 1.27 has the full native suite, with Windows MSVC and MinGW tested separately. For an application, use a test that exercises its API on the deployment target.
+- **Go command.** LLGo delegates commands such as `fmt`, `mod`, and `work` to Go. LLGo implements `build`, `run`, and `test` with a defined set of flags. Workflows that require `-race`, `-pgo`, or execution tracing still need the standard Go toolchain for those checks. [Go command compatibility](/docs/llgo/build-test-debug/toolchain/go-compatibility)
+
+## Package evidence by target
+
+Use the rows below to find a test close to your application. Each result covers the listed case or suite on the indicated target. For example, the JSON tests exercise encoding and decoding in memory. Network access, file access, and process execution depend on the target's platform services.
+
+| Target | Package or capability | Evidence for v1.0.10 |
+| --- | --- | --- |
+| Native macOS amd64 | `encoding/binary` byte-order round trip | Tested locally with Go 1.27.4. `TestEndianUintRoundTrip` passed for 16-, 32-, and 64-bit unsigned integers in both byte orders. |
+| Native Linux, macOS, and Windows | `bytes`, `encoding/json`, `fmt`, `io`, `strings`, `sync`, and the rest of the core suite | The release-commit CI ran the Go 1.27 core suite. Windows jobs exercise MSVC and MinGW separately. |
+| WASI, Emscripten Memory32 and Memory64 | `bytes`, `strings`, `encoding/json` | The upstream standard-library job passed the three test packages on each profile. The script requires a completed run for each package and checks for failed or skipped cases. |
+| GoJS (`GOOS=js GOARCH=wasm`) | `runtime`, including caller information | The upstream test-command job passed its runtime suite on the GoJS host. |
+| Bare metal | Represented board profiles, including Cortex-M QEMU | Release CI compiled empty and `defer` programs for its board matrix and ran Cortex-M debugger fixtures on an emulator. Check the board profile for its available services and exercise peripheral or device behavior on the board. [Embedded targets](/docs/llgo/compilation-targets/embedded/targets) |
+
+To run the native byte-order check, create an empty directory, run `go mod init example.com/endian`, and save this test as `endian_test.go`.
+
+```go title="endian_test.go" verify="llgo test -v ."
+package endian_test
+
+import (
+	"encoding/binary"
+	"math"
+	"testing"
+)
+
+func TestEndianUintRoundTrip(t *testing.T) {
+	orders := []struct {
+		name  string
+		order binary.ByteOrder
+	}{
+		{"little", binary.LittleEndian},
+		{"big", binary.BigEndian},
+	}
+
+	values16 := []uint16{0, 1, 0x1234, math.MaxUint16}
+	values32 := []uint32{0, 1, 0x89abcdef, math.MaxUint32}
+	values64 := []uint64{0, 1, 0x0102030405060708, math.MaxUint64}
+
+	buf := make([]byte, 8)
+	for _, order := range orders {
+		for _, v := range values16 {
+			order.order.PutUint16(buf[:2], v)
+			if got := order.order.Uint16(buf[:2]); got != v {
+				t.Fatalf("%s Uint16 round-trip mismatch: got 0x%x want 0x%x", order.name, got, v)
+			}
+		}
+		for _, v := range values32 {
+			order.order.PutUint32(buf[:4], v)
+			if got := order.order.Uint32(buf[:4]); got != v {
+				t.Fatalf("%s Uint32 round-trip mismatch: got 0x%x want 0x%x", order.name, got, v)
+			}
+		}
+		for _, v := range values64 {
+			order.order.PutUint64(buf, v)
+			if got := order.order.Uint64(buf); got != v {
+				t.Fatalf("%s Uint64 round-trip mismatch: got 0x%x want 0x%x", order.name, got, v)
+			}
+		}
+	}
+}
+```
+
+Run `llgo test -v .`. The output includes `--- PASS: TestEndianUintRoundTrip` and `PASS`.
+
+For a dependency that opens files or sockets, use a workload that exercises the actual path on your target. Match the host runner and its permissions to how you will deploy the program. [WebAssembly host requirements](/docs/llgo/reference-and-internals/reference/webassembly) · [Check an embedded target](/docs/llgo/compilation-targets/embedded/targets)
+
+## Check the Go boundary in your project
+
+1. From your module root, use `llgo list -json ./...` to inspect its package sources. Compare `GoFiles`, `CgoFiles`, and `SFiles` with `go list -json ./...` when a dependency uses build constraints. LLGo's default source tags include `llgo` and `purego`, and named targets change source selection. [Go project tutorial](/docs/llgo/tutorials/from-go)
+2. Run package tests and build with LLGo, then run a representative workload on the intended target. High concurrency and deep recursion deserve particular attention on hosted native targets. Native goroutines use one OS thread each and a fixed native stack. `runtime.GOMAXPROCS` stores and returns settings, but those settings do not impose an LLGo scheduler limit. [Runtime model](/docs/llgo/reference-and-internals/compiler/runtime)
+3. Check `import "C"` packages on hosted native targets with the needed headers, libraries, and C toolchain. The native cgo tests exercise `C.` calls, C structs, and `errno`. Hosted Wasm C interoperability uses LLGo's native source and binding mechanisms, such as `LLGoFiles` and `go:linkname`. [Attach native files](/docs/llgo/reference-and-internals/native-files)
+4. Test any dependency that ships `.s` files, uses `unsafe` to inspect layouts, or links to internal runtime symbols. LLGo translates applicable Go assembly to LLVM for selected architectures and packages. Code tied to the standard Go compiler's stack layout, register conventions, or private runtime entries may need adaptation. Build Go dependencies from source with LLGo and use the C ABI for a supported shared-library boundary. [Export a C library](/docs/llgo/tutorials/export-c-library)

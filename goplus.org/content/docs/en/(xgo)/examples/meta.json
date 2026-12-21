@@ -1,0 +1,11 @@
+{
+  "title": "Demos",
+  "pages": [
+    "core-language",
+    "mixed-go-generics",
+    "data-and-text",
+    "tinygo-demos",
+    "gsh-and-classfiles",
+    "generate-go"
+  ]
+}

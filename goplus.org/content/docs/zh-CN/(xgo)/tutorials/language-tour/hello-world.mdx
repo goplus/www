@@ -1,0 +1,64 @@
+---
+title: 你好，世界（Hello world）
+description: "用命令、函数调用和 Go 风格的 main 函数输出同一句问候。"
+---
+
+用三种写法输出 `Hello world`。前两个示例都用命令。你可以在本页或 [XGo Playground](https://play.xgo.dev) 里逐个运行这四段程序。
+
+在本地运行时，按代码框上方的文件名分别保存，先试试 `xgo run hello-11.xgo`。
+
+## 写一条命令
+
+在 `println` 后面写上要输出的文字，用双引号标出文字的起点和终点。
+
+```xgo title="hello-11.xgo"
+println "Hello world"
+```
+
+```text
+Hello world
+```
+
+建议初学者从命令写法入手。即使还没学过函数，中小学生也可以把这一行读成“输出这句话”。XGo 还给 `println` 起了个别名 `echo`。两者都会输出文字并换行。
+
+```xgo title="hello-12.xgo"
+echo "Hello world"
+```
+
+```text
+Hello world
+```
+
+## 调用函数
+
+也可以在 `println` 后面加一对圆括号，把文字写在里面。这是一次函数调用。括号里的文字叫作参数，是你交给函数处理的值。
+
+```xgo title="hello-2.xgo"
+println("Hello world")
+```
+
+```text
+Hello world
+```
+
+如果你在数学课上见过 `sin(x)` 这样的写法，就已经熟悉了把参数放在括号里的形式。Python 等许多编程语言也这样调用函数。
+
+## 写一个 main 函数
+
+把函数调用放进 `func main()` 的函数体，再在文件开头写上 `package main`。这种程序结构沿用了 Go 的写法。
+
+```xgo title="hello-3.xgo"
+package main
+
+func main() {
+    println("Hello world")
+}
+```
+
+```text
+Hello world
+```
+
+函数把一组指令放在同一个名字下面。程序从 `main` 包的 `main` 函数开始执行。程序变大以后，可以用函数把工作拆成几个小任务，再把相关代码组织到包里，方便多人分工。
+
+学习基础语法时可以继续使用 Playground。要在自己的电脑上运行 XGo，请参阅[安装指南](/zh-CN/docs/getting-started/installation)。

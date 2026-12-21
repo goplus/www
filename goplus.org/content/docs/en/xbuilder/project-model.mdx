@@ -1,0 +1,32 @@
+---
+title: Understand XBuilder projects
+description: Work with stages, sprites, assets, previews, cloud saves, and XBP import and export.
+---
+
+An XBuilder project is a runnable SPX game. It has project metadata and game content. The game content contains one stage, zero or more sprites, sounds, a z-order, and project configuration such as camera behavior.
+
+## Work with the project parts
+
+- A **stage** owns global logic, backdrops, and stage configuration.
+- A **sprite** owns its script, costumes, initial transform, and visibility settings.
+- A **sound** is reusable by the stage or any sprite.
+- The **z-order** controls the rendering order of sprites and other stage content.
+- An **asset** is reusable project content such as a sprite, sound, or backdrop.
+
+Create stage behavior in the stage editor. Create character behavior in the selected sprite editor. Run the preview to see the current project state in the browser.
+
+## Save and share
+
+When you edit a project you own, XBuilder saves changes automatically. Hover over the cloud icon beside the title. Wait for **Saved** before switching devices. **Pending save**, **Saving**, **Failed to save**, and **No internet connection** tell you why an edit may still be local. A recovered browser draft still needs a cloud save.
+
+To share a release, open the project menu as the owner and choose **Publish project...**. Enter a release description and play instructions, then publish. XBuilder makes the project public and creates a release from the saved revision. Use **Open project page** to find the page to share. Later edits can remain in the owner’s working copy until the next release. Owners can use **Unpublish project** when a public project should become private.
+
+## Import and export
+
+Export produces an XBP file containing the game's content and metadata such as its project type, display name, description, and instructions. The editor uses the internal project name for the export filename. Import replaces the open project's game content and applies metadata from the package. The open project keeps its internal name and visibility.
+
+Open the package in a separate practice project to keep both versions. [Export and reopen a copy](/docs/xbuilder/getting-started/debug-and-export#export-and-reopen-a-copy) Historical XBP files without an explicit project type are treated as `game`, the type used by SPX projects.
+
+## Use the editor as a learning environment
+
+XBuilder's code editor provides hover information, navigation, context actions, API reference snippets, runtime output, formatting, and Copilot assistance. Preview changes frequently so the visible result guides the next edit. For a first guided exercise, follow [XBuilder first game preview](/docs/xbuilder).

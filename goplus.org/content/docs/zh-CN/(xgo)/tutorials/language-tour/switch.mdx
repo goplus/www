@@ -1,0 +1,70 @@
+---
+title: switch 多分支判断
+description: "用 switch 匹配值、依次判断条件，再用 fallthrough 继续执行下一个分支。"
+---
+
+保存为 `switch-1.xgo`，运行 `xgo run switch-1.xgo`。
+
+## 匹配数字和星期
+
+用 `switch` 从多个分支中选择一个。第一条 `switch` 依次把 `i` 和各个 `case` 的值比较。`i` 的值是 `2`，因此程序输出 `Write 2 as two`。
+
+同一个 `case` 可以用逗号分隔多个表达式。这里把星期六和星期日放在同一个分支里，其余日期由可选的 `default` 分支处理。程序根据运行时的本地日期和时间输出相应的消息。
+
+```xgo title="switch-1.xgo" verify="xgo run switch-1.xgo"
+import (
+    "time"
+)
+i := 2
+print "Write ", i, " as "
+switch i {
+case 1:
+    println "one"
+case 2:
+    println "two"
+case 3:
+    println "three"
+}
+switch time.now().weekday() {
+case time.Saturday, time.Sunday:
+    println "It's the weekend"
+default:
+    println "It's a weekday"
+}
+t := time.now()
+switch {
+case t.hour() < 12:
+    println "It's before noon"
+default:
+    println "It's after noon"
+}
+score := 80
+switch {
+case score < 50:
+    printf "%d < 50\n", score
+    fallthrough
+case score < 100:
+    printf "%d < 100\n", score
+    fallthrough
+case score < 200:
+    printf "%d < 200\n", score
+}
+```
+
+以下是一次运行的结果。
+
+```text
+Write 2 as two
+It's a weekday
+It's after noon
+80 < 100
+80 < 200
+```
+
+## 依次判断条件
+
+省略 `switch` 后面的表达式，就能像使用 `if` 和 `else if` 一样依次判断条件，选中第一个条件成立的分支。`case` 中也可以使用运行时才算出的值。这里用 `t.hour() < 12` 判断是否还没到中午。正午十二点整也会进入另一个分支。
+
+## 用 `fallthrough` 继续执行下一个分支
+
+匹配的分支执行完毕后，程序通常就会退出 `switch`，无需写 `break`。`score` 为 `80` 时，第一个成立的条件是 `score < 100`。这个分支末尾的 `fallthrough` 会让程序直接进入下一个分支，跳过 `score < 200` 的判断。试着删掉这条 `fallthrough`，看看输出会少哪一行。

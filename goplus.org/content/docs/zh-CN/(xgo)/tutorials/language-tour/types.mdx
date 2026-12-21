@@ -1,0 +1,79 @@
+---
+title: 类型
+description: "比较整数和有理数的除法，再输出三个变量各自的类型和值。"
+---
+
+每段程序单独保存。先运行 `xgo run types-2.xgo`，再把命令中的文件名换成下一段的文件名。
+
+先算出一个超过 `uint64` 取值范围的整数，再看看整数和有理数分别除以 3 会得到什么。
+
+## 大整数和精确分数
+
+XGo 用后缀 `r` 表示有理数字面量。`a := 1r << 200` 把 1 左移 200 位，得到 2 的 200 次方。把 `1 << 200` 转成 `bigint` 也能得到这个值。在 `c := 4/5r` 中，右边的值恰好是五分之四，`c` 的类型是 `bigrat`。
+
+```xgo title="types-2.xgo"
+a := 1r << 200
+b := bigint(1 << 200)
+c := 4/5r
+d := bigrat(a) - 1/3r + 3*1/2r
+println a, b, c, d
+
+r1 := 1r
+br := bigrat(1r) // Casting rational numbers works like other primitive types
+cr := bigrat(1)  // Casting normal numbers also works like other primitive types
+println r1/3     // 0
+println br/3     // 1/3
+println cr/3     // 1/3
+```
+
+```text
+1606938044258990275541962092341162602522202993782792835301376 1606938044258990275541962092341162602522202993782792835301376 4/5 9641628265553941653251772554046975615133217962696757011808263/6
+0
+1/3
+1/3
+```
+
+写下 `r1 := 1r` 时，`r1` 的默认类型是 `bigint`。整数相除会舍去余数，所以 `r1/3` 得到 `0`。`1r` 和普通整数常量 `1` 都可以转换为 `bigrat`，转换后除以 3，两者都能得到精确的分数 `1/3`。
+
+## 常用类型一览
+
+```text
+bool
+int8    int16   int32   int    int64    int128
+uint8   uint16  uint32  uint   uint64   uint128
+uintptr          足以容纳指针值的无符号整数
+byte             uint8 的别名
+rune             int32 的别名，用于表示 Unicode 码点
+string
+float32 float64
+complex64 complex128
+bigint bigrat
+unsafe.Pointer   指针类型，类似 C 的 void*
+any              空接口 interface{} 的别名
+```
+
+`uintptr` 与 C 的 `size_t` 都是无符号整数，位宽取决于平台。在 32 位系统上，`int`、`uint` 和 `uintptr` 通常占 32 位，在 64 位系统上通常占 64 位。一般的整数用 `int` 即可，需要特定位宽或无符号整数时再选择相应的类型。
+
+在 `var` 后面加一对圆括号，可以把有关联的变量声明写在一起，与分组导入包的写法相似。下面的程序声明了一个布尔值、`uint64` 能表示的最大整数，以及一个复数的平方根。`printf` 用 `%T` 输出类型，用 `%v` 输出值。
+
+```xgo title="types.xgo"
+import (
+    "math/cmplx"
+)
+
+var (
+    ToBe   bool       = false
+    MaxInt uint64     = 1<<64 - 1
+    z      complex128 = cmplx.sqrt(-5 + 12i)
+)
+
+printf "Type: %T Value: %v\n", ToBe, ToBe
+printf "Type: %T Value: %v\n", MaxInt, MaxInt
+printf "Type: %T Value: %v\n", z, z
+```
+
+```text
+Type: bool Value: false
+Type: uint64 Value: 18446744073709551615
+Type: complex128 Value: (2+3i)
+```

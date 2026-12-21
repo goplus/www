@@ -1,0 +1,56 @@
+---
+title: WebAssembly 目标配置
+description: 选择 WebAssembly 宿主，了解对应的 LLGo 构建产物和运行工具。
+---
+
+根据加载程序的宿主选择目标配置。Memory32 和 Memory64 表示 WebAssembly 内存地址的位宽。
+
+| 构建选项 | 配置 | v1.0.10 的宿主和运行工具 |
+| --- | --- | --- |
+| `-target=wasi` 或 `-target=wasip1` | W32，Memory32 | 通过 LLGo 的 Wasmer 分支运行支持线程的 WASI Preview 1 模块 |
+| `-target=emscripten` 或 `-target=wasm` | J32，Memory32 | 通过 LLGo 的 Node.js 运行工具加载 Emscripten ES 模块 |
+| `-target=emscripten-memory64` | J64，Memory64 | 通过 LLGo 的 Memory64 运行工具加载 Emscripten ES 模块 |
+| `GOOS=js GOARCH=wasm` | J32，Memory32 | 提供与 Go 兼容的 JavaScript API，通过 LLGo 的浏览器加载器或 Node.js 运行工具启动 |
+| `GOOS=wasip1 GOARCH=wasm` | W32，Memory32 | 按 Go 的 WASI 规则选择源文件，通过 LLGo 支持线程的 Wasmer 运行工具启动 |
+
+使用 `llgo env -json -target=wasi` 查看命名目标的配置。给 `llgo run` 或 `llgo test` 加上 `-emulator`，即可使用该目标配置指定的运行工具。直接设置 `GOOS` 和 `GOARCH` 时，LLGo 会在运行程序时根据环境选择宿主适配器。 [构建并运行 WebAssembly 程序](/zh-CN/docs/llgo/tutorials/webassembly)
+
+## 核对 Go 与 C 的内存布局
+
+LLGo v1.0.10 在三种配置下都使用 Go 的 64 位字长。C 编译器则采用所选 Wasm 目标的地址宽度。绑定向 C 传递结构体指针或数组时，需要核对两侧的字段偏移和元素大小。
+
+| 类型大小（字节） | J32 和 W32 | J64 |
+| --- | ---: | ---: |
+| Go 的 `int`、`uint`、`uintptr` 或普通 Go 指针 | 8 | 8 |
+| C 的 `int` | 4 | 4 |
+| C 的 `long`、`size_t` 或数据指针 | 4 | 8 |
+
+例如，C 结构体依次包含 `void *data` 和 `size_t size` 时，`size` 在 Memory32 上的字节偏移为 4，在 Memory64 上为 8。普通 Go 结构体依次声明 `Data unsafe.Pointer` 和 `Size uintptr` 时，第二个字段在两种目标上的偏移都是 8。在首个字段加上 `structs.HostLayout` 标记后，Go 字段仍保留原有的存储宽度。在使用该标记的 Memory32 结构体中，可用两个 32 位字段分别保存 C 地址和长度，在接口边界完成转换。
+
+已有绑定可能在结构体类型上使用旧指令 `//llgo:cdecl`。这类结构体中的指针和 `uintptr` 字段使用 C 的存储宽度。在 Memory32 上，上例的两个字段各占 4 字节，在 Memory64 上各占 8 字节。将绑定迁移到 `structs.HostLayout` 时，请逐个目标比较 Go 字段偏移与 C 的 `offsetof` 结果。
+
+## JavaScript 宿主
+
+命名的 Emscripten 目标会生成一个 ES 模块和同目录下的 `.wasm` 文件。请将两个文件放在同一目录，并使用相应配置的运行工具。
+
+对于 `-target=emscripten-memory64`，LLGo 使用构建自身的 LLVM 工具链中的 Clang 编译生成的 LLVM 中间表示。Emscripten 负责编译 C 和 C++ 源码，并执行最终链接。如果 Clang 报告无法识别 `-enable-emscripten-sjlj`，请检查 `PATH` 中实际选用的 `clang`。
+
+使用 `GOOS=js GOARCH=wasm` 构建时，LLGo 会选用 Go 的 `syscall/js` API，并在 WebAssembly 文件旁生成 LLGo 的 `wasm_exec.js` 加载器。加载器提供 Go 的浏览器 API，包括 `new Go()`、`go.importObject` 和 `go.run()`。LLGo 生成的二进制文件含有 Emscripten 生成的导入项，请使用与模块配套生成的加载器。同一目录有多个构建产物时，加载器的名称可能带上输出文件名的主干，例如 `app_wasm_exec.js`。
+
+在 Emscripten 构建中，`-goroutine-stack-size=2MB` 设置 goroutine 固定栈和 Asyncify 缓冲区的大小。主栈有单独的上限。`-pthread-stack-size` 是同一选项的别名。可以将 `LLGO_WASM_WORKERS` 设为 `2` 到 `16`，让 Emscripten 浏览器运行时使用有数量上限的 Worker 池。
+
+### 文件系统访问
+
+在浏览器中，同一个 Emscripten 模块内的 Go 和 C 代码共用运行时的虚拟文件系统，包括已打开的文件描述符和当前工作目录。默认的内存文件系统（MEMFS）在模块运行期间保存文件。需要持久化时，请在应用中配置持久存储挂载。Memory32 和 Memory64 生成的模块都内置浏览器文件系统适配层。自定义加载器仍可通过生成的 `wasm_fs.js` 接口接入文件系统。
+
+无论使用单 Worker 调度器还是有数量上限的 Worker 池，文件系统操作都会转交给 Emscripten 运行时线程。工作目录或共享文件描述符的变化对模块内的其他 Worker 可见。如果多个 goroutine 依赖这些操作的先后顺序，请在应用中协调。
+
+在 Node.js 中，Go 的文件操作通过 `node:fs` 访问宿主文件系统。C 的文件操作继续使用 Emscripten 的虚拟文件系统。请在应用实际运行的宿主中测试 Go 和 C 是否能按预期共享文件。
+
+## 支持线程的 WASI
+
+W32 使用 wasi-libc 的 POSIX 线程启动机制、共享线性内存，以及 LLGo 支持线程的垃圾回收器。它可以在无 Binaryen Asyncify 的情况下运行。除 WASI Preview 1 接口外，模块还会导入共享的 `env.memory` 和 `wasi.thread-spawn`。LLGo 的 Wasmer 分支提供该配置所需的线程、异常和已编译模块缓存支持。
+
+在 WASI 下，每个 goroutine 占用一个宿主线程，所以并发量受宿主的线程和内存上限约束。进程栈、各 goroutine 的栈和 Wasmer 的宿主栈分别有自己的容量上限。自定义 W32 配置可以继承 `wasi`，并以字节为单位设置 `wasm-initial-memory`、`wasm-max-memory` 和 `wasm-stack-size`。内存大小必须是 64 KiB 的整数倍。进程栈必须按 16 字节对齐。
+
+LLGo v1.0.10 的覆盖率实现适用于本机执行。Wasm 和模拟器目标会拒绝覆盖率选项。 [LLGo 覆盖率](/zh-CN/docs/llgo/build-test-debug/testing/coverage)

@@ -1,0 +1,56 @@
+---
+title: 移动 Kiko 并重复路线
+description: 运行 CodeKiko 第一至第四章，用转向、目标、循环和变量收集萝卜。
+---
+
+从 Kiko 的第一段直线移动开始，按顺序打开每个课程项目。用项目自带的地图和精灵观察结果。[打开并编辑课程项目](/zh-CN/docs/xbuilder/code-kiko)
+
+## 1. 移动和转向
+
+| 项目 | 操作和观察结果 |
+| --- | --- |
+| [1. 第一次移动](https://x.qiniu.com/editor/curator/Coding-Course-1/sprites/Kiko/code) | 运行 `step 160`，观察 Kiko 沿初始朝向向前移动。 |
+| [2. 修改步数](https://x.qiniu.com/editor/curator/Coding-Course-2/sprites/Kiko/code) | 把 `step 160` 改为 `step 200`，比较两次运行停在萝卜的什么位置。 |
+| [3. 转向再移动](https://x.qiniu.com/editor/curator/Coding-Course-3/sprites/Kiko/code) | 保留 `turn Right`，把 `step 120` 改为 `step 160`，沿新的朝向接近萝卜。 |
+| [4. 绕过树林](https://x.qiniu.com/editor/curator/Coding-Course-4/sprites/Kiko/code) | 在 `turn Right` 和 `step 190` 后添加 `turn Left` 和 `step 160`，确认两段路线绕开树林。 |
+| [5. 绕障碍练习](https://x.qiniu.com/editor/curator/Coding-Course-5/sprites/Kiko/code) | 先规划可以通行的路段，再用 `turn` 和 `step` 到达目标。 |
+| [6. 斜向移动](https://x.qiniu.com/editor/curator/Coding-Course-6/sprites/Kiko/code) | 把 `turn -30` 改为 `turn -45`，保留 `step 300`，比较两次移动的终点。 |
+| [7. 三段路线](https://x.qiniu.com/editor/curator/Coding-Course-7/sprites/Kiko/code) | 依次向右、向左、向左转，每次转向后分别移动 180、200、180。观察 Kiko 是否沿折线到达萝卜。 |
+
+`turn` 以精灵当前朝向为基准。每段路线的方向取决于关卡和精灵的起始朝向。
+
+## 2. 朝对象移动
+
+| 项目 | 操作和观察结果 |
+| --- | --- |
+| [8. 转向目标](https://x.qiniu.com/editor/curator/Coding-Course-8/sprites/Kiko/code) | 先运行 `turnTo Radish`，再运行 `step 200`。转向由名为 `Radish` 的精灵的位置决定。 |
+| [9. 转向对象练习](https://x.qiniu.com/editor/curator/Coding-Course-9/sprites/Kiko/code) | 保留 `turnTo Radish`，调整 `step 90` 的步数以到达目标。 |
+| [10. 移动到对象](https://x.qiniu.com/editor/curator/Coding-Course-10/sprites/Kiko/code) | 在 `stepTo Radish` 前加上 `turnTo Radish`，观察 Kiko 先转向再移动到目标。 |
+| [11. 依次访问三个目标](https://x.qiniu.com/editor/curator/Coding-Course-11/sprites/Kiko/code) | 按顺序对 `Radish`、`Radish2`、`Radish3` 重复转向和移动。 |
+| [12. 在 Kiko 脚本里控制船](https://x.qiniu.com/editor/curator/Coding-Course-12/sprites/Kiko/code) | 对 `Boat` 调用两次 `Boat.turn Right`，再用 `Boat.step 120` 把船开到路线中，最后调用 `stepTo Radish`。观察船先动，Kiko 再过河。 |
+| [13. 对象交互练习](https://x.qiniu.com/editor/curator/Coding-Course-13/sprites/Kiko/code) | 先辨认每条命令要移动哪个精灵，再检查各对象是否在 Kiko 继续之前到位。 |
+
+## 3. 选择循环
+
+| 项目 | 操作和观察结果 |
+| --- | --- |
+| [15. 重复一段路线](https://x.qiniu.com/editor/curator/Coding-Course-15/sprites/Kiko/code) | 运行项目中的 `repeat 5` 循环，数出五次前进。教材用的是 `step 100`，项目用的是 `step 50`。试一试两个距离，比较路线长度。 |
+| [14. 固定次数循环练习](https://x.qiniu.com/editor/curator/Coding-Course-14/sprites/Kiko/code) | 把重复动作放进 `repeat` 的循环体，检查执行次数。 |
+| [16. 嵌套循环练习](https://x.qiniu.com/editor/curator/Coding-Course-16/sprites/Kiko/code) | 重复一个本身含重复动作的图案，确认外层每次迭代都执行完整的内层序列。 |
+| [28. 到指定坐标后停止](https://x.qiniu.com/editor/curator/Coding-Course-28/sprites/Kiko/code) | 在循环体中保留 `step 10`，对比初始条件 `xpos >= Radish.xpos` 和教材中的固定阈值 `xpos > 80`。检查条件成立后 Kiko 是否停止。 |
+| [29. 等萝卜成熟](https://x.qiniu.com/editor/curator/Coding-Course-29/sprites/Kiko/code) | 在已有的 `waitUntil Radish.IsMature` 后面补上 `turnTo Radish` 和 `stepTo Radish`，观察 Kiko 在萝卜成熟后才开始移动。 |
+
+项目 15 中的 `repeat` 示例先转 60 度再前进，共执行五次。要走出闭合的正五边形，每次转向的角度大小为 `360 / 5`，即 72 度。
+
+## 4. 保存和修改数值
+
+| 项目 | 操作和观察结果 |
+| --- | --- |
+| [19. 保存移动距离](https://x.qiniu.com/editor/curator/Coding-Course-19/sprites/Kiko/code) | 把 `var x float64 = 100` 改为 `var x float64 = 160`，保留 `step x`，比较移动距离。 |
+| [20. 保存循环次数](https://x.qiniu.com/editor/curator/Coding-Course-20/sprites/Kiko/code) | 用 `var n int = 3` 控制 `repeat n` 回调的执行次数。修改后数一数实际走了几段。 |
+| [21. 在循环体里读取距离](https://x.qiniu.com/editor/curator/Coding-Course-21/sprites/Kiko/code) | 循环前设定 `var stepN float64 = 100`，循环体内左转并运行 `step stepN`。三次前进的距离相同。 |
+| [22. 在循环中用变量练习](https://x.qiniu.com/editor/curator/Coding-Course-22/sprites/Kiko/code) | 在循环体里用变量控制路径，改变变量初始值后确认哪些路段随之变化。 |
+| [25. 每一轮改变距离](https://x.qiniu.com/editor/curator/Coding-Course-25/sprites/Kiko/code) | 从 `x = 145` 开始，依次用 `step x` 和 `step -x` 走出去再退回。将项目中的 `x = x + 20` 改为教材中的 `x = x + 70`，三次向外移动的距离分别为 145、215、285。 |
+| [23. 变量练习](https://x.qiniu.com/editor/curator/Coding-Course-23/sprites/Kiko/code)、[24. 进阶变量练习](https://x.qiniu.com/editor/curator/Coding-Course-24/sprites/Kiko/code) | 为新路线设置变量。先预测每一轮如何读写变量，再和运行结果比较。 |
+
+接着完成[综合一](/zh-CN/docs/xbuilder/code-kiko/practice#综合一-路线和循环)。

@@ -1,0 +1,18 @@
+---
+title: LLGo tutorials
+description: Follow a Go module from its first native build to a library call, a WebAssembly host, or a firmware image.
+---
+
+Start by building a native executable that prints `Hello, LLGo`. Seeing it run confirms that the compiler, linker, and runtime work together on your machine. The tutorials use LLGo `v1.0.10`. [Install the toolchain](/docs/llgo/getting-started/installation) · [Build your first program](/docs/llgo/getting-started/first-program)
+
+## Choose a path
+
+| Your goal | Suggested order | Check your result |
+| --- | --- | --- |
+| Migrate a Go module | [Build the same module with Go and LLGo](/docs/llgo/tutorials/from-go), then [check package and target support](/docs/llgo/language-support/go-support). | Both executables greet the same user and the package tests pass. Repeat the comparison with your module. |
+| Call a C or C++ library | [Link a local function](/docs/llgo/tutorials/native-library), then [reuse a binding](/docs/llgo/tutorials/bindings) or [generate one from headers](/docs/llgo/bindings-and-examples/ecosystem/llcppg). For a C caller, follow [Export an LLGo library to C](/docs/llgo/tutorials/export-c-library). | The local function returns 42. The export lesson obtains the same value in a C executable. |
+| Use Python from Go or XGo | [Select a CPython environment and call Python from Go](/docs/llgo/tutorials/python). For an XGo project, continue with [Analyze measurements with Python](/docs/llgo/tutorials/analyze-measurements). | Check the square root from Python's math module or compare the calculated mean with your input data. |
+| Run on the web or a WASI host | [Choose a host and its required files](/docs/llgo/compilation-targets/webassembly), then [build and load the module](/docs/llgo/tutorials/webassembly). | Look for the greeting in the selected host's output. Keep the loader and module together when the profile emits both. |
+| Build firmware | [Choose a board or emulator](/docs/llgo/compilation-targets/embedded/targets), then [build the image and monitor the device](/docs/llgo/compilation-targets/embedded/build-and-flash). | Inspect the firmware first. Confirm startup separately by reading the serial output on the selected board or emulator. |
+
+If a build fails, identify the step that failed before changing the program. Check the selected compiler and target when compiling, native libraries when linking, and the runner or dynamic libraries when starting the executable. [Inspect the environment](/docs/llgo/getting-started/environment) · [Read compiler diagnostics](/docs/llgo/build-test-debug/debugging/diagnostics)

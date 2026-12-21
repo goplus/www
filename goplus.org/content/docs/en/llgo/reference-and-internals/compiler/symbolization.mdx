@@ -1,0 +1,74 @@
+---
+title: Runtime symbolization and PCLN metadata
+description: Understand how LLGo resolves program counters and package the metadata used by stack traces.
+---
+
+LLGo v1.0.10 uses program counter and line metadata (PCLN) to resolve execution locations to functions, source files, and lines. APIs such as `runtime.Caller` and `runtime.CallersFrames` use this data, as do supported panic and pprof paths. LLDB source debugging uses DWARF, which has separate build options. [Debugger options](/docs/llgo/build-test-debug/debugging/debug-sessions)
+
+## From program counter to source location
+
+1. The compiler records functions and source locations and emits address anchors for the target. Function records describe physical functions, including compiler-generated wrappers.
+2. Once the native linker chooses final code addresses, LLGo can join the anchors to the function records. On eligible ELF and Mach-O executables, the post-link step builds a table ordered by entry PC and a bucket index for lookup. It uses linked symbols to distinguish true function entries from anchor copies emitted during link-time inlining. When the rewrite cannot produce a valid table, applicable native paths can build an index from metadata available in the image.
+3. The runtime looks up the function range and applies source location records within that function. For return addresses collected by `runtime.Callers`, use `runtime.CallersFrames` so the runtime can adjust the address to the call site and account for inline frames where the metadata provides them.
+
+The Stage 5 design records the rules for preserving attribution. In the supported native frame-pointer path, unwinding walks a bounded chain of saved frame pointers. The lookup uses the address just before a return address so that the result refers to the call instruction. The frame bounds and this adjustment also apply when LLGo has to build the table at runtime. The design gates this unwinder on frame-pointer support and metadata availability. Windows, WebAssembly and embedded targets have their own runtime paths.
+
+## Select a packaging policy
+
+| Option | Effect |
+| --- | --- |
+| `-pclntab=embedded` | Default. Stores runtime symbolization metadata with the executable. |
+| `-pclntab=external` | Writes a paired `<executable>.pclntab` file and loads it on the first safe lookup. Supported by native Darwin and Linux executables on amd64 and arm64 without a named target, and by hosted WASI and JavaScript Wasm executables. |
+| `-pclntab=none` | Omits LLGo's function and line metadata. The runtime uses diagnostics available through the selected fallback path. |
+
+External mode requires an executable build. Its pairing token ties the file to the matching build. Publish the executable and its metadata together. The runtime caches the first load result, including a failure caused by a missing or mismatched file. A process restart lets it try again. Fatal traceback paths use metadata already available and can fall back immediately when a load would be unsafe.
+
+With Emscripten, keep `app.wasm.pclntab` beside `app.wasm`, even when the build output is named `app.mjs`. The browser loader uses the Wasm module URL to find the file. With WASI, the host needs to expose the directory to the guest, or set `LLGO_PCLNTAB` to an accessible absolute guest path. [Wasm hosts](/docs/llgo/reference-and-internals/reference/webassembly)
+
+## Keep runtime locations when omitting DWARF
+
+Use LLGo v1.0.10 on a supported native target. Create a module with `go mod init example.com/symbolization` in an empty directory, then save this program as `main.go`.
+
+```go title="main.go" verify="llgo build -ldflags=-w -pclntab=external -o app . && test -s app.pclntab && ./app"
+package main
+
+import (
+	"fmt"
+	"path/filepath"
+	"runtime"
+)
+
+//go:noinline
+func reportLocation() {
+	_, file, line, ok := runtime.Caller(0)
+	fmt.Println(filepath.Base(file), ok && line > 0)
+}
+
+func main() {
+	reportLocation()
+}
+```
+
+```sh
+llgo build -ldflags=-w -pclntab=external -o app .
+test -s app.pclntab
+./app
+```
+
+```text
+main.go true
+```
+
+This executable resolves the source file and a positive line number at runtime with DWARF omitted. In a macOS amd64 test, moving `app.pclntab` aside changed the output to `??? true` on the next launch. That fallback returned a positive line value with an unknown file, so inspect both the file and the line when checking source locations. Use the default embedded policy to keep the runtime metadata with the executable.
+
+## Resolve a Wasm panic log offline
+
+**Development snapshot `5c132605`.** A Wasm program built with `-pclntab=external` can report a frame as `???` with an `[llgo-location=…]` ID if it panics before the runtime loads its symbol map. Keep the original Wasm module and the `.pclntab` file from that build. The v1.0.10 CLI reports `unknown LLGo tool "symbolize"` for the command below.
+
+With the development CLI, place `app.wasm.pclntab` beside `app.wasm` and pass the captured traceback on standard input.
+
+```sh
+llgo tool symbolize app.wasm < panic.log
+```
+
+The tool checks that the map belongs to the module, then writes the traceback to standard output. It replaces each recognized location ID with the function name, file, and line. Unrecognized frames remain in the log. A missing or mismatched map produces an error.

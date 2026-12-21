@@ -1,0 +1,63 @@
+---
+title: 方法
+description: 分别为结构体和数值类型定义 Abs 方法，计算点到原点的距离和数的绝对值。
+---
+
+每段程序单独保存。先运行 `xgo run methods-1.xgo`，再把命令中的文件名换成下一段的文件名。
+
+## 给点定义方法
+
+计算点 `Vertex{3, 4}` 到原点的距离。可以直接给 `Vertex` 定义方法，无需声明类。
+
+方法是带有一个特殊参数的函数，这个参数叫作*接收者*。把接收者单独写在一对圆括号里，放在 `func` 和方法名之间。
+
+```xgo title="methods-1.xgo"
+import (
+    "math"
+)
+
+type Vertex struct {
+    X, Y float64
+}
+
+func (v Vertex) Abs() float64 {
+    return math.Sqrt(v.X*v.X + v.Y*v.Y)
+}
+
+v := Vertex{3, 4}
+println(v.Abs())
+```
+
+```text
+5
+```
+
+在 `func (v Vertex) Abs() float64` 中，`v` 是接收者。调用 `v.Abs()` 时，方法接收到这个点的坐标。`3*3 + 4*4` 的平方根是 `5`。
+
+## 给数值类型定义方法
+
+定义一个底层类型为 `float64` 的新类型 `MyFloat`，再给它定义求绝对值的 `Abs` 方法。对 `-math.Sqrt2` 调用这个方法，得到的就是 2 的正平方根。
+
+```xgo title="methods-2.xgo"
+import (
+    "math"
+)
+
+type MyFloat float64
+
+func (f MyFloat) Abs() float64 {
+    if f < 0 {
+        return float64(-f)
+    }
+    return float64(f)
+}
+
+f := MyFloat(-math.Sqrt2)
+println(f.Abs())
+```
+
+```text
+1.4142135623730951
+```
+
+声明接收者为 `T` 或 `*T` 的普通方法时，`T` 和方法必须定义在同一个包中。不能直接给其他包定义的类型或 `int` 这样的内置类型添加方法。这里定义的 `MyFloat` 属于当前包，可以有自己的[方法集](/zh-CN/docs/reference/mini-specification#方法集)。

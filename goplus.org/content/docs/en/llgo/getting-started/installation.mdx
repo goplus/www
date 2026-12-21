@@ -1,0 +1,86 @@
+---
+title: Install LLGo
+description: Prepare the released compiler, its package loader, and the native linker.
+---
+
+The example uses LLGo `v1.0.10` and Go 1.27. Download the [v1.0.10 release archive](https://github.com/xgo-dev/llgo/releases/tag/v1.0.10) for your operating system and processor, extract it, and add its `bin` directory to `PATH`. Keep the surrounding distribution directory intact so LLGo can find the runtime. Keep the Go toolchain on `PATH` for module and package loading.
+
+On macOS and Linux, the standalone archive also needs a native C toolchain, `pkg-config`, and BDWGC (the Boehm garbage collector) 8.2 or later.
+
+<Tabs defaultValue="macos">
+  <TabsList aria-label="LLGo by platform" activateOnFocus>
+    <TabsTrigger value="macos"><PlatformLogo name="apple" />macOS</TabsTrigger>
+    <TabsTrigger value="linux"><PlatformLogo name="linux" />Linux</TabsTrigger>
+    <TabsTrigger value="windows"><PlatformLogo name="windows" />Windows</TabsTrigger>
+  </TabsList>
+
+<TabsContent value="macos">
+
+**macOS**
+
+Homebrew provides the Boehm garbage collector as `bdw-gc`. To install LLGo through Homebrew, use the command below and check the actual version. The package can advance independently of this guide.
+
+```sh
+brew install llgo
+```
+
+</TabsContent>
+<TabsContent value="linux">
+
+**Linux**
+
+On Debian or Ubuntu, install `libgc-dev` and `pkg-config`. The standalone LLGo archive also needs Clang and a native linker.
+
+```sh
+sudo apt-get install libgc-dev pkg-config
+```
+
+</TabsContent>
+
+<TabsContent value="windows">
+
+Extract the ZIP matching your host (`386`, `amd64`, or `arm64`) and add its `bin` directory to `PATH`. Keep the packaged DLLs beside `llgo.exe`. The same release ZIP supports both native ABI profiles. LLGo selects the profile from the target triple reported by the Clang on `PATH` or by the compiler selected in `CC`.
+
+| Native ABI | Toolchain and dependencies |
+| --- | --- |
+| MSVC | Use the Visual Studio developer shell and Windows SDK for the selected architecture. Install native LLVM and use the matching vcpkg triplet (`x86-windows`, `x64-windows`, or `arm64-windows`). |
+| MinGW | Use MSYS2 CLANG64 for amd64 or CLANGARM64 for arm64. For a 386 target, use the `i686-w64-mingw32-clang` driver from llvm-mingw 20260616 with UCRT and 32-bit GNU-target libraries. |
+
+Keep the compiler, headers, import libraries, runtime DLLs, and package metadata in the same ABI and architecture. If PowerShell can find only `pkgconf.exe`, save the wrapper for your profile as `pkg-config.cmd` in a directory on `PATH`. Replace the installation paths and triplet with yours.
+
+**MSVC with vcpkg**
+
+```bat title="pkg-config.cmd"
+@echo off
+"C:\dev\vcpkg-installed\x64-windows\tools\pkgconf\pkgconf.exe" --dont-define-prefix "--with-path=C:\dev\vcpkg-installed\x64-windows\lib\pkgconfig" "--with-path=C:\dev\vcpkg-installed\x64-windows\share\pkgconfig" %*
+```
+
+**MinGW with MSYS2 CLANG64**
+
+```bat title="pkg-config.cmd"
+@echo off
+"C:\msys64\clang64\bin\pkgconf.exe" --define-prefix "--with-path=C:\msys64\clang64\lib\pkgconfig" %*
+```
+
+Run these checks in the same shell you will use to build.
+
+```powershell
+go version
+llgo version
+clang -dumpmachine
+pkg-config --modversion bdw-gc libffi
+```
+
+On amd64, Clang may report `x86_64-w64-mingw32` or `x86_64-w64-windows-gnu` for MinGW. LLGo normalizes both to `x86_64-w64-windows-gnu`. The MSVC target is `x86_64-pc-windows-msvc`. If you set `CC`, run the target check above with that compiler and its configured target flags. Run the executable from the next lesson in the same shell to check DLL loading.
+
+</TabsContent>
+
+</Tabs>
+
+On macOS or Linux, run `pkg-config --libs bdw-gc` to check the linker flags. Then check the LLGo version in your terminal.
+
+```sh
+llgo version
+```
+
+Continue with [your first native executable](/docs/llgo/getting-started/first-program).

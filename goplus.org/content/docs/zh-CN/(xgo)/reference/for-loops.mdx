@@ -1,0 +1,325 @@
+---
+title: for 语句
+description: 使用 XGo 的 for 和 for..in 循环遍历集合、数值范围和自定义迭代器。
+---
+
+XGo 支持 Go 的无条件、条件和三段式 `for`，也支持 `for range`。XGo 的 `for value in expression` 写法在每次迭代中绑定值，可添加 `if` 筛选条件。
+
+## 概览
+
+用无条件 `for` 重复执行，直到循环体主动退出。需要在每轮开始时判断是否继续，可以写条件循环。需要显式初始化和更新时，使用三段式循环。用 `for..in` 可以遍历集合元素、从通道接收值，也可以遍历迭代器提供的数据。
+
+## 无条件 `for` 循环
+
+省略条件的 `for` 会重复执行，直到 `break` 或 `return` 等语句使控制流离开循环。
+
+```xgo title="bare-for.xgo"
+attempts := 0
+for {
+    attempts++
+    if attempts == 3 {
+        break
+    }
+}
+echo attempts
+```
+
+```text
+3
+```
+
+## 带条件的 `for` 循环
+
+每轮迭代前都会对条件求值。条件为真时执行循环体。
+
+```xgo title="condition-for.xgo"
+sum := 0
+i := 1
+for i <= 100 {
+    sum += i
+    i++
+}
+echo sum
+```
+
+```text
+5050
+```
+
+## C 风格的 `for` 循环
+
+三段式循环依次包含初始化语句、循环条件和更新状态的后置语句。执行 `continue` 后也会执行后置语句。
+
+```xgo title="three-clause-for.xgo"
+for i := 0; i < 10; i += 2 {
+    if i == 6 {
+        continue
+    }
+    echo i
+}
+```
+
+```text
+0
+2
+4
+8
+```
+
+## `for..in`
+
+### 语法
+
+循环头可以写一个或两个标识符。迭代变量的作用域限于循环。用 `_` 丢弃迭代器产生的相应分量。
+
+```text
+for value in expression { ... }
+for key, value in expression { ... }
+```
+
+### 变量绑定规则
+
+`for value in expression` 绑定值。当表达式同时产生键或索引以及值时，`for key, value in expression` 按此顺序绑定。
+
+### 可选的 `if` 筛选
+
+在表达式后写 `if condition` 可以筛选迭代项。条件可以引用循环变量，XGo 会在变量绑定后求值，条件为真时才执行循环体。
+
+## 可迭代表达式
+
+`for..in` 可以遍历整数、数组或数组指针、切片、字符串、映射、允许接收的通道、冒号范围表达式、迭代器函数，以及提供 `XGo_Enum` 方法的类型。
+
+## 各类表达式的绑定语义
+
+| 表达式 | 一个标识符 | 两个标识符 |
+| --- | --- | --- |
+| 数组、数组指针或切片 | 元素 | 索引、元素 |
+| 字符串 | rune（Unicode 码点） | 字节偏移、rune |
+| 映射 | 值 | 键、值 |
+| 通道 | 接收到的值 | 使用一个标识符 |
+| 整数 | 当前整数 | 使用一个标识符 |
+| 直接遍历冒号范围 | 计数器的当前值 | 只绑定第二个标识符 |
+| 迭代器函数或 `XGo_Enum` 的结果 | 迭代器产生的值 | 迭代器同时产生的键和值 |
+
+## 分类示例
+
+### 数组、切片、字符串、映射与通道
+
+映射迭代顺序未指定。遍历通道时，循环会持续接收，直到通道已关闭且缓冲区中的值全部取完。
+
+```xgo title="collection-iteration.xgo"
+for i, value in [10, 20] {
+    echo i, value
+}
+
+for offset, ch in "aéb" {
+    echo offset, string(ch)
+}
+
+for key, value in {"ready": true} {
+    echo key, value
+}
+
+messages := make(chan string, 1)
+messages <- "done"
+close(messages)
+for message in messages {
+    echo message
+}
+```
+
+```text
+0 10
+1 20
+0 a
+1 é
+3 b
+ready true
+done
+```
+
+### 整数
+
+遍历整数 `n` 时，从零开始逐一访问小于 `n` 的整数。`n <= 0` 时，循环体执行零次。
+
+```xgo title="integer-iteration.xgo"
+for i in 3 {
+    echo i
+}
+```
+
+```text
+0
+1
+2
+```
+
+### 范围表达式
+
+范围表达式写作 `start:end` 或 `start:end:step`。省略 `start` 时从零开始，省略 `step` 时每次加一。如果只需重复固定次数，`for :3 { ... }` 会执行三次循环体。
+
+在 XGo 提交 `c70869bd` 上，直接写 `for value in start:end:step` 会在每轮开始前检查 `value < end`，在每轮结束后加上 `step`。计数器也可以是浮点数。由于比较条件固定，`3:0:-1` 会执行零次。要倒数，可以写 `for i := 3; i > 0; i-- { ... }`。
+
+列表推导式将起点、终点和步长传给迭代器，三个参数的类型都是 `int`。步长为负时，迭代器按递减顺序访问大于 `end` 的值。[列表推导式](/zh-CN/docs/reference/slices#列表推导式)
+
+```xgo title="range-expression.xgo"
+for value in 0.5:2.0:0.5 {
+    echo value
+}
+
+count := 0
+for value in 3:0:-1 {
+    echo value
+    count++
+}
+echo count
+
+echo [value for value in 3:0:-1]
+```
+
+```text
+0.5
+1
+1.5
+0
+[3 2 1]
+```
+
+步长应为非零值。在直接循环中，零步长会让当前值保持原样，循环可能无法结束。在推导式中，迭代器计算元素个数时遇到零步长会触发 panic。
+
+### 函数（迭代器函数）
+
+迭代器函数每轮调用一次 `yield` 回调。回调返回 `false` 表示遍历结束，迭代器函数应随即返回或执行到函数末尾，避免再次调用回调。
+
+- `func(yield func() bool)` 不产生值。用 `for range iterator` 可以在每次调用时执行循环体。写成 `for _ in iterator` 会编译失败。
+- `func(yield func(V) bool)` 每轮产生一个类型为 `V` 的值。
+- `func(yield func(K, V) bool)` 每轮产生类型分别为 `K` 和 `V` 的键和值。单变量 `for..in` 绑定第二个参数。
+
+```xgo title="iterator-functions.xgo"
+func ticks(yield func() bool) {
+    for i := 0; i < 2; i++ {
+        if !yield() {
+            return
+        }
+    }
+}
+
+func entries(yield func(string, int) bool) {
+    if !yield("left", 10) {
+        return
+    }
+    yield("right", 20)
+}
+
+for range ticks {
+    echo "tick"
+}
+for key, value in entries {
+    echo key, value
+}
+for value in entries {
+    echo value
+    break
+}
+```
+
+```text
+tick
+tick
+left 10
+right 20
+10
+```
+
+### 具有 `XGo_Enum()` 的对象
+
+`XGo_Enum` 方法不接收参数，只返回一个迭代器。它可返回符合上述签名的函数，也可返回具有 `Next() (V, bool)` 或 `Next() (K, V, bool)` 方法的迭代器对象。XGo 在循环开始时获取一次迭代器。遍历对象迭代器时，每轮开始先调用 `Next`。最后一个返回值为 `false` 时结束循环。XGo 也兼容旧方法名 `Gop_Enum`。
+
+这里的 `Labels` 类型返回一个迭代器函数，为每个标签添加前缀。
+
+```xgo title="enum-function.xgo"
+type Labels []string
+
+func (labels Labels) XGo_Enum() func(func(string) bool) {
+    return func(yield func(string) bool) {
+        for _, label := range []string(labels) {
+            if !yield("tag: " + label) {
+                return
+            }
+        }
+    }
+}
+
+labels := Labels{"first", "second"}
+for label in labels {
+    echo label
+}
+```
+
+```text
+tag: first
+tag: second
+```
+
+`Readings` 返回一个依次访问切片的游标。这个游标每轮提供索引和对应的值。
+
+```xgo title="enum-next.xgo"
+type Readings struct {
+    values []int
+}
+
+type Cursor struct {
+    values []int
+    index  int
+}
+
+func (readings Readings) XGo_Enum() *Cursor {
+    return &Cursor{values: readings.values}
+}
+
+func (cursor *Cursor) Next() (int, int, bool) {
+    if cursor.index >= len(cursor.values) {
+        return 0, 0, false
+    }
+    index := cursor.index
+    cursor.index++
+    return index, cursor.values[index], true
+}
+
+readings := Readings{values: [12, 20, 35]}
+for index, value in readings if value >= 20 {
+    echo index, value
+}
+```
+
+```text
+1 20
+2 35
+```
+
+### 带 `if` 的 `for..in`
+
+```xgo title="filtered-for.xgo"
+names := ["Sam", "Peter", "Alice"]
+for i, name in names if i > 0 {
+    echo i, name
+}
+
+for n in :5 if n%2 == 0 {
+    echo n
+}
+```
+
+```text
+1 Peter
+2 Alice
+0
+2
+4
+```
+
+## 限制
+
+- `in` 写法要求至少一个标识符，`for in expression` 属于语法错误。
+- 直接遍历冒号范围时使用一个标识符。如果写了两个标识符，编译器只绑定值。引用第一个标识符时，需要在外层作用域中已有声明。
+- 冒号范围表达式可用于循环或推导式。`values := 0:3` 这样的赋值属于语法错误。

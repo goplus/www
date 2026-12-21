@@ -1,0 +1,39 @@
+---
+title: 精灵素材、输入与碰撞
+description: 从舞台找到精灵的造型和初始位置，读取玩家输入，并按游戏需要选择接触检测方法。
+---
+
+打开 [SPX v4.0.2 源码](/zh-CN/docs/spx)中的 `tutorial/00-Hello`，从舞台中的 `Calf` 一直找到它使用的图片。精灵位置不对或命中没有反应时，也可以沿着这条线索排查。
+
+## 找到精灵和造型
+
+| Hello 项目中的文件 | 检查内容 |
+| --- | --- |
+| `assets/index.json` | `map` 定义 480 × 360 的舞台，`zorder` 中列出了 `"Calf"`。 |
+| `Calf.spx` | 精灵的 `onStart` 处理函数设置对白气泡。 |
+| `assets/sprites/Calf/index.json` | `costumeIndex: 0` 选择第一个造型，它的 `path` 指向同目录下的 `1.png`。 |
+| `assets/index_pack.json` | 示例还附有合并后的索引。它的 `sprites.Calf` 条目与精灵单独的索引同时存在时，运行时优先读取前者。 |
+
+精灵自身的 `x`、`y` 将 Calf 放在世界坐标 `(-59, 2)`。第一个造型中的 `x`、`y` 将旋转中心放在图片中的 `(55, 50)`。改第一组坐标可以移动精灵，改第二组可以调整图片相对同一世界位置的对齐方式。如果项目中有合并索引，也要同步修改其中对应的精灵条目。[坐标系](/zh-CN/docs/spx/coordinate-systems)
+
+造型也可以使用静态 WebP 图片。上游 `test/CI/assets/sprites/Calf/index.json` 用两个独立的 WebP 文件组成一段动画。将每张图片编码为 WebP，在精灵配置中指定起止帧和帧率。[制作命中动画](/zh-CN/docs/spx/tutorials/clones-and-animation)
+
+## 让多个精灵共用一张图片
+
+在 SPX 开发版本 `8d5aa543` 中，将共用的图片存放在 `assets/shared/image.png`。在 `assets/sprites/Hero/index.json` 中，将造型的 `path` 设为 `"../../shared/image.png"`。如果使用 `assets/index_pack.json`，则在 `sprites.Hero` 的造型条目中填同一个路径。合并索引的条目和单独的精灵索引使用同一个目录作为相对路径的起点。图片必须位于 `assets/` 内。
+
+如果旧项目曾通过 `extasset` 引用素材根目录外的图片，将图片移到 `assets/` 内并更新造型路径。项目索引中的路径统一使用正斜杠。
+
+## 读取输入和检查接触
+
+| 精灵脚本中的写法 | 适用情形 |
+| --- | --- |
+| `keyPressed(KeyRight)` | 检查右方向键此时是否按下。在移动循环中更新位置后，调用 `waitNextFrame` 等到下一帧再检查。 |
+| `mouseX` 和 `mouseY` | 读取指针的舞台坐标。Bullet 示例里的飞机将两者传给 `setXYpos`。 |
+| `touching("Beacon")` | 查询两个精灵在执行到这一步时是否重叠。计分游戏中的小车检测到信标后会回到起点。 |
+| `onTouchStart "Bullet"` | 在刚开始重叠时响应。例如，敌人被子弹打中时扣一点生命。 |
+| `isOnFloor` | 检查物理刚体是否已经触地，例如用于判断能否起跳。 |
+
+默认情况下，即使启用了物理模拟，精灵之间也根据造型的可见像素检测接触。两张图片的透明边缘靠近时，可见像素可能仍未重叠。如果项目启用了 `touchByShape`，接触检测会改用精灵的触发形状。命中过早时，可以检查触发形状的大小和偏移。`triggerShapeType: "none"` 表示该精灵在此模式下没有可用于检测的触发形状。刚体的碰撞形状负责移动和阻挡。
+
+要观察每次接触后分数和位置的变化，接着做[碰撞计分教程](/zh-CN/docs/spx/tutorials/score-game)。

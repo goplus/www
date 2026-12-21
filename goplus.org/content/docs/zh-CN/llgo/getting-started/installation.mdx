@@ -1,0 +1,86 @@
+---
+title: 安装 LLGo
+description: 安装发行版编译器，并准备加载 Go 包和链接原生程序所需的环境。
+---
+
+本例使用 LLGo `v1.0.10` 和 Go 1.27。下载与操作系统和处理器匹配的发行包，解压后将其中的 `bin` 目录加入 `PATH`。保留发行包的完整目录结构，以便 LLGo 找到运行时。Go 工具链也需要在 `PATH` 中，以便加载模块和包。[v1.0.10 发行包](https://github.com/xgo-dev/llgo/releases/tag/v1.0.10)
+
+在 macOS 和 Linux 上，使用独立发行包还需要本机 C 工具链、`pkg-config` 以及 8.2 或更高版本的 Boehm 垃圾回收库（BDWGC）。
+
+<Tabs defaultValue="macos">
+  <TabsList aria-label="按平台安装 LLGo" activateOnFocus>
+    <TabsTrigger value="macos"><PlatformLogo name="apple" />macOS</TabsTrigger>
+    <TabsTrigger value="linux"><PlatformLogo name="linux" />Linux</TabsTrigger>
+    <TabsTrigger value="windows"><PlatformLogo name="windows" />Windows</TabsTrigger>
+  </TabsList>
+
+<TabsContent value="macos">
+
+**macOS**
+
+Homebrew 提供的 Boehm 垃圾回收库包名为 `bdw-gc`。也可以用下列命令直接安装 LLGo。Homebrew 中的软件包可能先于本指南更新，安装后请检查实际版本。
+
+```sh
+brew install llgo
+```
+
+</TabsContent>
+<TabsContent value="linux">
+
+**Linux**
+
+在 Debian 或 Ubuntu 上，安装 `libgc-dev` 和 `pkg-config`。独立的 LLGo 发行包还需要 Clang 和本机链接器。
+
+```sh
+sudo apt-get install libgc-dev pkg-config
+```
+
+</TabsContent>
+
+<TabsContent value="windows">
+
+解压与主机架构对应的 ZIP（`386`、`amd64` 或 `arm64`），并将其中的 `bin` 目录加入 `PATH`。将发行包自带的 DLL 保留在 `llgo.exe` 所在目录。同一个发行包支持两种原生 ABI。LLGo 根据 `PATH` 中的 Clang 或 `CC` 指定的编译器报告的目标三元组选择 ABI。
+
+| 原生 ABI | 工具链和依赖 |
+| --- | --- |
+| MSVC | 使用对应架构的 Visual Studio 开发人员命令行和 Windows SDK。安装原生 LLVM，并选用匹配的 vcpkg 三元组（`x86-windows`、`x64-windows` 或 `arm64-windows`）。 |
+| MinGW | amd64 使用 MSYS2 CLANG64，arm64 使用 CLANGARM64。386 目标使用 llvm-mingw 20260616 的 `i686-w64-mingw32-clang` 驱动、UCRT 及 32 位 GNU 目标库。 |
+
+编译器、头文件、导入库、运行时 DLL 和包元数据必须匹配同一 ABI 和架构。如果 PowerShell 只能找到 `pkgconf.exe`，将符合当前环境的脚本保存为 `PATH` 中某个目录下的 `pkg-config.cmd`，并将安装目录和目标三元组换成自己的配置。
+
+**MSVC 与 vcpkg**
+
+```bat title="pkg-config.cmd"
+@echo off
+"C:\dev\vcpkg-installed\x64-windows\tools\pkgconf\pkgconf.exe" --dont-define-prefix "--with-path=C:\dev\vcpkg-installed\x64-windows\lib\pkgconfig" "--with-path=C:\dev\vcpkg-installed\x64-windows\share\pkgconfig" %*
+```
+
+**MinGW 与 MSYS2 CLANG64**
+
+```bat title="pkg-config.cmd"
+@echo off
+"C:\msys64\clang64\bin\pkgconf.exe" --define-prefix "--with-path=C:\msys64\clang64\lib\pkgconfig" %*
+```
+
+在准备执行构建的同一个终端中进行检查。
+
+```powershell
+go version
+llgo version
+clang -dumpmachine
+pkg-config --modversion bdw-gc libffi
+```
+
+在 amd64 上，MinGW Clang 可能报告 `x86_64-w64-mingw32` 或 `x86_64-w64-windows-gnu`，LLGo 将两者统一为后者。MSVC 的目标为 `x86_64-pc-windows-msvc`。如果设置了 `CC`，请用它指定的编译器和目标参数执行上面的目标检查。在同一终端运行下一课生成的程序，确认所需 DLL 可以加载。
+
+</TabsContent>
+
+</Tabs>
+
+在 macOS 或 Linux 上，运行 `pkg-config --libs bdw-gc` 检查链接器参数。随后在终端中查看实际安装的 LLGo 版本。
+
+```sh
+llgo version
+```
+
+接下来可以[构建第一个原生可执行文件](/zh-CN/docs/llgo/getting-started/first-program)。

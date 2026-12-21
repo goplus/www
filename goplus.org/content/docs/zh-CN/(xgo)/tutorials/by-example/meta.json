@@ -1,0 +1,12 @@
+{
+  "title": "按例学习 XGo（选读）",
+  "pages": [
+    "values-and-types",
+    "numbers-and-strings",
+    "control-flow",
+    "collections-and-pointers",
+    "functions-and-errors",
+    "methods-and-packages",
+    "interfaces"
+  ]
+}

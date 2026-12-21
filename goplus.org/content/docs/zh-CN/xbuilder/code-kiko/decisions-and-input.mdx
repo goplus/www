@@ -1,0 +1,52 @@
+---
+title: 做判断、管理集合并响应按键
+description: 运行 CodeKiko 第五至第八章，学习距离、随机数、切片、条件和事件。
+---
+
+打开对应的 [CodeKiko 课程项目](/zh-CN/docs/xbuilder/code-kiko)，保留项目自带的地图和精灵名称。在预览里检查每一步的变化。
+
+## 5. 使用函数的返回值
+
+| 项目 | 操作和观察结果 |
+| --- | --- |
+| [30-1. 计算距离](https://x.qiniu.com/project/curator/Coding-Course-30-1) | 查看项目如何将 `distanceTo(Tree)` 保存到 `n`，再执行 `step n`。按教材的收获路线，将目标改为 `Radish`，并让 Kiko 先面向它。 |
+| [30-4. 距离练习](https://x.qiniu.com/editor/curator/Coding-Course-30-4/sprites/Kiko/code) | 在移动代码里使用到目标的距离。目标偏离当前朝向时，先转向目标。 |
+| [30-2. 随机移动](https://x.qiniu.com/project/curator/Coding-Course-30-2) | 保留 `rand(10, 20)` 决定第一小段的距离。面向 `Radish`，再用新计算的 `distanceTo(Radish)` 决定第二段。多次预览并比较第一段。 |
+| [30-5. 随机数练习](https://x.qiniu.com/editor/curator/Coding-Course-30-5/sprites/Kiko/code) | 把循环的终止条件改为 `distanceTo(Farmland) < 10`，保留 `step rand(1, 10)`。多运行几次，观察 Kiko 每次走的随机步长。它会在距农田中心不足 10 个单位时停下。 |
+
+`distanceTo` 给出直线距离。`step` 沿当前朝向移动。`rand` 的两个边界参数为整数时，结果包含两个端点，以 `float64` 返回，可直接传给 `step`。
+
+## 6. 按下标取值和遍历
+
+课程用 `["Radish", "Radish2", "Radish3"]` 一类 XGo 切片字面量。下标从零开始。在这里，`for v in ...` 按顺序取出每个元素。[切片字面量](/zh-CN/docs/reference/slices)
+
+| 项目 | 操作和观察结果 |
+| --- | --- |
+| [30-3. 选择两个元素](https://x.qiniu.com/editor/curator/Coding-Course-30-3/sprites/Kiko/code) | 取 `radishs` 的下标 0 和 2，分别用 `turnTo` 和 `stepTo` 到达目标，跳过 `"Radish2"`。 |
+| [18. 遍历整个列表](https://x.qiniu.com/editor/curator/Coding-Course-18/sprites/Kiko/code) | 添加 `for v in radishs`，用 `turnTo v` 和 `stepTo v` 按顺序访问三个目标。 |
+| [17. 遍历练习](https://x.qiniu.com/editor/curator/Coding-Course-17/sprites/Kiko/code)、[30. 进阶遍历练习](https://x.qiniu.com/editor/curator/Coding-Course-30/sprites/Kiko/code) | 补全项目 17 中遍历精灵名称的循环。对照项目 30，后者的 `[]radish` 切片存放精灵对象本身。 |
+
+## 7. 决定是否采摘
+
+| 项目 | 操作和观察结果 |
+| --- | --- |
+| [31. 单个条件](https://x.qiniu.com/editor/curator/Coding-Course-31/sprites/Kiko/code) | 把 `turnTo Radish` 和 `stepTo Radish` 放进 `if Radish.IsMature()`。只有萝卜成熟时 Kiko 才过去。 |
+| [32. 逐个判断](https://x.qiniu.com/editor/curator/Coding-Course-32/sprites/Kiko/code) | 保留项目中存放三个精灵的 `[]radish` 切片，在循环中检查 `v.IsMature()`。观察 Kiko 是否只访问成熟的萝卜。 |
+| [33. 条件和循环练习](https://x.qiniu.com/editor/curator/Coding-Course-33/sprites/Kiko/code)、[34. 进阶条件练习](https://x.qiniu.com/editor/curator/Coding-Course-34/sprites/Kiko/code) | 在项目 33 中补全先浇水再收获的两个循环。在项目 34 中沿用已有的浇水循环，再等待成熟并收获。 |
+| [35. 浇水、等待和收获](https://x.qiniu.com/editor/curator/Coding-Course-35/sprites/Kiko/code) | 第一遍访问成熟的萝卜，在 `else` 分支接近未成熟的萝卜，调用 `v.Water()` 并播放 `"浇水"` 动画。第二遍先执行 `waitUntil v.IsMature()`，再移动到各个目标。 |
+| [36. 两个分支的练习](https://x.qiniu.com/editor/curator/Coding-Course-36/sprites/Kiko/code) | 补全遍历船的循环，保留移动到 `"Boat3"` 和收获萝卜的代码。检查调整船的位置后 Kiko 能否到达萝卜。 |
+
+判断成熟和浇水用的是课程项目中的萝卜脚本。
+
+## 8. 执行启动逻辑并响应按键
+
+| 项目 | 操作和观察结果 |
+| --- | --- |
+| [1. 显式启动事件](https://x.qiniu.com/editor/curator/Coding-Course-1/sprites/Kiko/code) | 把 `step 160` 移入 `onStart` 处理器，观察同样的开场移动。 |
+| [41. 单键移动](https://x.qiniu.com/editor/curator/Coding-Course-41/sprites/Kiko/code) | 把 `step 10` 放进 `onKey KeyRight` 处理器。让预览获得键盘焦点，再按右键确认移动。 |
+| [42. 左右移动](https://x.qiniu.com/editor/curator/Coding-Course-42/sprites/Kiko/code) | 在左右处理器中分别将朝向设为 `Right` 或 `Left`，再移动 20 步。检查按键将 Kiko 带向对应一侧的萝卜。 |
+| [43. 四向移动](https://x.qiniu.com/editor/curator/Coding-Course-43/sprites/Kiko/code) | 新增 `KeyUp` 与 `Up`、`KeyDown` 与 `Down` 两组处理器，按四个方向键检查朝向和位移。 |
+| [44. 农场操作](https://x.qiniu.com/editor/curator/Coding-Course-44/sprites/Kiko/code) | 补全 Q 的 `Farmland.planting(xpos, ypos)` 和 W 的 `Farmland.findPlant(xpos, ypos)` 分支。用 `ok` 判断能否使用返回的萝卜。按 Q 时靠近空地并调用 `rad.show`。按 W 时靠近未成熟的作物，调用 `rad.Water()`，并用 `animateAndWait "浇水"` 播放动画。 |
+| [45. 按键练习](https://x.qiniu.com/editor/curator/Coding-Course-45/sprites/Kiko/code)、[46. 进阶事件练习](https://x.qiniu.com/editor/curator/Coding-Course-46/sprites/Kiko/code) | 用已有的 `findFarm` 检查，让 Q 和 W 在多块农田上都能工作。项目 46 的移动和农场操作还会消耗体力。按 R 测试休息，再按方向键打断恢复。 |
+
+接着完成[综合二](/zh-CN/docs/xbuilder/code-kiko/practice#综合二-启动事件和按键)。

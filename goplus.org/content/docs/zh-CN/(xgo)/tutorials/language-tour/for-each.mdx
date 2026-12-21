@@ -1,0 +1,69 @@
+---
+title: 逐项遍历（For Each）
+description: "使用 for-range 忽略索引，并观察映射遍历顺序。"
+---
+
+每段程序单独保存。先运行 `xgo run for-each-2.xgo`，再把命令中的文件名换成下一段的文件名。
+
+## 用 `range` 实现 foreach
+
+XGo 没有单独的 `foreach` 关键字。把 `for` 和 `range` 组合起来，就能选择是否使用索引或键，以及对应的值。
+
+## 只绑定值
+
+for-range 循环可以绑定位置和值。遍历数组、切片和字符串时，第一个变量是索引。遍历映射时，第一个变量是键。第二个变量是值。变量名可以使用 `i`、`k` 和 `v`，也可以选择能说明角色的名称。
+
+不需要第一个变量时，用 `_` 忽略它。
+
+```xgo title="for-each-2.xgo"
+evenVals := []int{2, 4, 6, 8, 10, 12}
+for _, v := range evenVals {
+    println(v)
+}
+```
+
+```text
+2
+4
+6
+8
+10
+12
+```
+
+示例打印每个偶数。索引被忽略，所以循环体中只有 `v` 可以直接使用。
+
+## 遍历映射
+
+遍历映射时会同时得到键和值。这个示例中的映射包含三个条目。外层循环把映射遍历三次，帮助你观察映射的遍历顺序没有规定。
+
+```xgo title="for-each-3.xgo" verify="xgo run for-each-3.xgo"
+m := map[string]int{
+    "a": 1,
+    "c": 3,
+    "b": 2,
+}
+for i := 0; i < 3; i++ {
+    println("Loop", i)
+    for k, v := range m {
+        println(k, v)
+    }
+}
+```
+
+以下是一次运行的结果。
+
+```text
+Loop 0
+b 2
+a 1
+c 3
+Loop 1
+a 1
+c 3
+b 2
+Loop 2
+a 1
+c 3
+b 2
+```

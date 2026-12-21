@@ -1,0 +1,55 @@
+---
+title: 使用 iXGo 解释器运行 XGo
+description: 执行脚本、在交互式终端中求值，并在 Go 程序中嵌入解释器。
+---
+
+iXGo 可以解释执行 Go 和 XGo 源码。先在终端运行一个文件，再用同一个 Go 模块练习包测试、导出和嵌入。
+
+## 安装命令
+
+安装教程使用的修订版，再查看版本信息。参见[安装 iXGo](/zh-CN/docs/ixgo/getting-started#安装命令)。
+
+## 运行 XGo 文件
+
+先写一个求三个数平方的小程序，再用 Go 模块练习运行和测试包。参见[运行脚本](/zh-CN/docs/ixgo/getting-started#运行-xgo-文件)和[模块教程](/zh-CN/docs/ixgo/tutorials)。
+
+## 在终端里求值
+
+用本地交互式终端或浏览器试算表达式。参见[终端 REPL](/zh-CN/docs/ixgo/getting-started#在终端里求值)和[网页版 Playground](/zh-CN/docs/ixgo/web-playgrounds)。
+
+## 在 Go 程序中嵌入解释器
+
+新建一个目录并初始化模块。
+
+```sh
+go mod init example.com/ixgoembed
+go get github.com/goplus/ixgo@61dfa28e05d30b5e60b3cfa83b3c79e870cd629e
+```
+
+将程序保存为 `main.go`。空白导入 `xgobuild` 会注册 XGo 构建器，使 `RunFile` 可以处理 `.xgo` 源码。
+
+```go title="main.go" verify="go mod tidy && go run ."
+package main
+
+import (
+    "github.com/goplus/ixgo"
+    _ "github.com/goplus/ixgo/xgobuild"
+)
+
+func main() {
+    _, err := ixgo.RunFile("main.xgo", `echo "Hello from embedded XGo"`, nil, 0)
+    if err != nil {
+        panic(err)
+    }
+}
+```
+
+运行 `go mod tidy` 和 `go run .`，预期输出如下。
+
+```text
+Hello from embedded XGo
+```
+
+解释执行的 Go 源码如果用到了标准库，应注册相应导出。例如，导入 `fmt` 的被解释程序可以在宿主程序中使用空白导入 `github.com/goplus/ixgo/pkg/fmt`。
+
+[适配器与记忆化](/zh-CN/docs/ixgo/embedding)介绍如何添加直接调用适配器、从被解释的程序向 Go 返回回调，以及如何按解释器上下文控制记忆化。

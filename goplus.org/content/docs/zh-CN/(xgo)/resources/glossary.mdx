@@ -1,0 +1,11 @@
+---
+title: 术语表
+description: 查阅类文件、领域文本字面量和生成的 Go 源码等术语。
+---
+
+| 术语 | 在本文档中的含义 |
+| --- | --- |
+| 类文件（classfile） | 用文件定义一个类，例如 `Calf.spx`。框架可以根据文件名匹配规则提供基类型。见[类文件](/zh-CN/docs/toolchain/classfiles)。 |
+| 领域文本字面量（domain text literal） | 用前缀标明反引号内文本的格式。例如，`json` 表示 JSON 输入。见[领域文本字面量](/zh-CN/docs/reference/domain-text-literals)。 |
+| 生成的 Go 源码（generated Go） | 由 XGo 工具链写出的 Go 文件。修改 XGo 源码后要重新生成，再[用 Go 构建调用端](/zh-CN/docs/interoperability/go)。 |
+| 命令式调用（command-style call） | 在语句中把参数写在函数名后面，例如 `echo n`。它与 `echo(n)` 调用同一个函数。 |

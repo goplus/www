@@ -1,0 +1,23 @@
+---
+title: Troubleshooting
+description: Diagnose missing functions, Go version errors, and classfile configuration problems.
+---
+
+## A function in the next file is undefined
+
+Suppose `main.xgo` calls `greet("Ada")` and `other.go` in the same directory defines `greet` in `package main`. Running `xgo run main.xgo` selects the named file. The compiler reports `undefined: greet` at the call. From the directory containing both files, run `xgo run .` to include the package. Check the package declarations and spelling if the diagnostic persists. Try this with the two files in [Go interoperability](/docs/interoperability/go).
+
+## The CLI build asks for a newer Go version
+
+Check which module the command is building. At the documented revision the root module declares Go 1.26.0 and `cmd/go.mod` declares Go 1.27.0. For a source build of the CLI, use the latter requirement, run `go version` in the `cmd` directory, and retry the [source installation steps](/docs/getting-started/installation).
+
+## A framework method is missing in a classfile
+
+Compare the filename with the framework's `project` and `class` patterns in `gox.mod`. For example, YAP uses `get.yap` to declare a handler for `GET /`. Check that the project requires the matching framework and that its class settings match the working example. See [classfile patterns](/docs/toolchain/gox-mod) and [the YAP project](/docs/yap).
+
+## Where to look next
+
+- To trace a panic to an XGo line or measure a hot function, [debug and profile a mixed package](/docs/toolchain/debug-and-profile).
+- For a failed subcommand, look up its accepted arguments in the [CLI reference](/docs/toolchain/command-reference).
+- For syntax, start with the [mini specification](/docs/reference/mini-specification). For guided exercises, visit [XGo by Example](/docs/tutorials/by-example).
+- To report a compiler problem, include the smallest reproducing files, both tool versions, the command, and its output in the [XGo issue tracker](https://github.com/goplus/xgo/issues).

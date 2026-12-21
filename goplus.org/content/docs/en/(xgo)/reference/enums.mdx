@@ -1,0 +1,139 @@
+---
+title: Enum type
+description: Declare a named type with constants, choose its underlying type, and share compatible constant names in XGo.
+---
+
+Use `type Name const` to declare a named type and its constants together. Each member is an ordinary constant in the declaration's scope, so refer to `Red` directly in the package that declares it and as `palette.Red` from a package importing `palette`.
+
+## Declare an enum
+
+```xgo title="colors.xgo"
+type Color const (
+    Red = iota
+    Green
+    Blue
+)
+
+var accent Color = Blue
+printf "%T %d\n", accent, accent
+```
+
+```text
+main.Color 2
+```
+
+The first constant declaration supplies an expression. In a parenthesized block, omitting a later expression reuses the preceding expression with the current value of `iota`. Leave a type annotation off each member. The enum declaration supplies the member type.
+
+The type and constants above correspond to these Go declarations.
+
+```go
+type Color int
+
+const (
+    Red Color = iota
+    Green
+    Blue
+)
+```
+
+For a single constant declaration, omit the parentheses. You can also declare an enum inside a function, where its type and constants are local.
+
+```xgo title="ready.xgo"
+func showReady() {
+    type ReadyState const Ready = true
+    printf "%T %v\n", Ready, Ready
+}
+
+showReady()
+```
+
+```text
+main.ReadyState true
+```
+
+## How XGo chooses the underlying type
+
+The first expression in the first constant declaration determines the underlying type. For an untyped constant, XGo takes its Go default type. For a typed constant expression, start it with a conversion such as `int8(1)` to select the numeric type you want.
+
+| First expression | Underlying type |
+| --- | --- |
+| `1` or `iota` | `int` |
+| `"debug"` | `string` |
+| `true` | `bool` |
+| `1.5` | `float64` |
+| `'a'` | `rune` (`int32`) |
+| `int8(1)` | `int8` |
+
+Later untyped constants must be representable by the inferred type. XGo converts typed constant expressions to the enum type. In this example `2.0` fits in `int8` and `int16(3)` converts to `SmallNumber`. The omitted expression on the last line reuses `int16(3)`.
+
+```xgo title="small-numbers.xgo"
+type SmallNumber const (
+    First, Second = int8(1), 2.0
+    Third = int16(3)
+    Fourth
+)
+
+printf "%T %d %d %d %d\n", First, First, Second, Third, Fourth
+```
+
+```text
+main.SmallNumber 1 2 3 3
+```
+
+Replacing `2.0` in this example with `2.5` or `128` causes a compile-time error. Similarly, an untyped string cannot supply a member of an enum inferred from `iota`.
+
+## Strings, booleans, and bit flags
+
+```xgo title="options.xgo"
+type LogLevel const (
+    Debug = "debug"
+    Info = "info"
+    Warn = "warn"
+    Error = "error"
+)
+
+type Toggle const (
+    Off = false
+    On = true
+)
+
+type Permission const (
+    Read = 1 << iota
+    Write
+    Execute
+)
+
+printf "%s %t %d\n", Warn, On, Read | Write
+```
+
+```text
+warn true 3
+```
+
+An enum uses Go's named type and constant semantics. For example, `Color(10)` is a valid conversion to the `Color` declared above because `10` fits in its underlying type. Use an explicit check when an input must match one of your declared constants. Read more in the [Go specification on conversions](https://go.dev/ref/spec#Conversions).
+
+## Share a package-level constant name
+
+Different package-level enums can declare a constant with the same name and the same integer or string value. XGo exposes their shared name as an untyped constant, which you can assign to either enum type. The other constants keep their enum types.
+
+```xgo title="shared-none.xgo"
+type Direction const (
+    None = uint8(iota)
+    North
+)
+
+type Priority const (
+    None = iota
+    Low
+)
+
+var direction Direction = None
+var priority Priority = None
+printf "%T %d, %T %d, %T %d\n", direction, direction, priority, priority, None, None
+```
+
+```text
+main.Direction 0, main.Priority 0, int 0
+```
+
+Changing only `Priority`'s `None` to `1` causes a compile-time error because the same name has different values. Use distinct names for constants with different values and for constants of other kinds. The scope rules for ordinary declarations apply within functions.

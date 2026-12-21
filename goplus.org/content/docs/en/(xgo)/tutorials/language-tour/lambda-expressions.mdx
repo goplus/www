@@ -1,0 +1,67 @@
+---
+title: Lambda expressions
+description: "Pass an inline function to transform, return a function, and call an anonymous function immediately."
+---
+
+Save each program separately. Run `xgo run lambda-expressions-1.xgo` for the first one, then substitute the filename shown above each subsequent program.
+
+Use an inline function to square the numbers in a slice. A lambda expression defines a function where you need it, without giving it a name.
+
+## Pass a lambda to a function
+
+`transform` applies its function argument to each element. The compact XGo form `x => x * x` gives the squares `[1 4 9]`. A lambda can also have a block body with explicit returns. The second call uses that form to get the absolute values `[3 1 5]`.
+
+```xgo title="lambda-expressions-1.xgo"
+func transform(a []float64, f func(float64) float64) []float64 {
+    return [f(x) for x in a]
+}
+
+y := transform([1, 2, 3], x => x * x)
+println y // [1 4 9]
+
+z := transform([-3, 1, -5], x => {
+    if x < 0 {
+        return -x
+    }
+    return x
+})
+println z // [3 1 5]
+```
+
+```text
+[1 4 9]
+[3 1 5]
+```
+
+## Return an anonymous function
+
+Leave the name out of a `func` declaration to write a function value. `returnLambda()` returns that value for later use. Calling `consoleLog` then prints `Hello`.
+
+```xgo title="lambda-expressions-2.xgo"
+func returnLambda() func(string) {
+    return func(msg string) {
+        println msg
+    }
+}
+
+consoleLog := returnLambda()
+consoleLog "Hello"
+```
+
+```text
+Hello
+```
+
+## Call an anonymous function immediately
+
+Place an argument list in parentheses after the closing brace of the function body. Here `("Hello")` calls the function as soon as it is defined.
+
+```xgo title="lambda-expressions-3.xgo"
+func(msg string) {
+    println msg
+}("Hello")
+```
+
+```text
+Hello
+```

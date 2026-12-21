@@ -1,0 +1,124 @@
+---
+title: 如何用 SPX 制作一个碰撞得分的 2D 游戏
+description: 用方向键移动小车，碰到信标后增加分数并回到起点。
+---
+
+用方向键操控蓝色小车，让它驶向橙色信标。碰到信标后，舞台计分器加一，小车回到起点。
+
+## 准备游戏工程
+
+请使用已经安装的 SPX v4.0.2 和同版本的桌面运行时，在一个空的工作目录开始。[安装 SPX](/zh-CN/docs/spx)
+
+用脚手架创建工程，再为两个精灵创建造型，也就是决定精灵外观的图像。舞台配置按绘制顺序列出精灵和计分器。信标只需要造型与固定位置，因此 `Beacon.spx` 保持为空。
+
+```sh
+spx init --path ./score-game
+mkdir -p score-game/assets/sprites/Rover score-game/assets/sprites/Beacon
+touch score-game/Beacon.spx
+
+cat > score-game/assets/index.json <<'JSON'
+{
+  "map": {"width": 480, "height": 360},
+  "zorder": [
+    "Beacon",
+    "Rover",
+    {
+      "type": "monitor",
+      "name": "score",
+      "target": "Rover",
+      "val": "getVar:score",
+      "label": "score",
+      "color": 15629590,
+      "mode": 1,
+      "style": "scratch",
+      "x": -220,
+      "y": 160,
+      "visible": true
+    }
+  ]
+}
+JSON
+
+cat > score-game/assets/sprites/Rover/index.json <<'JSON'
+{
+  "costumes": [{"name": "rover", "path": "rover.svg", "x": 18, "y": 18}],
+  "size": 1,
+  "rotationStyle": "normal",
+  "visible": true
+}
+JSON
+
+cat > score-game/assets/sprites/Beacon/index.json <<'JSON'
+{
+  "costumes": [{"name": "beacon", "path": "beacon.svg", "x": 20, "y": 20}],
+  "size": 1,
+  "rotationStyle": "normal",
+  "x": 100,
+  "visible": true
+}
+JSON
+
+cat > score-game/assets/sprites/Rover/rover.svg <<'SVG'
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36">
+  <rect x="2" y="2" width="32" height="32" rx="8" fill="#245cff"/>
+  <path d="M10 15h16v6H10z" fill="#fff"/>
+</svg>
+SVG
+
+cat > score-game/assets/sprites/Beacon/beacon.svg <<'SVG'
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40">
+  <circle cx="20" cy="20" r="18" fill="#ffb126"/>
+  <circle cx="20" cy="20" r="8" fill="#7d3400"/>
+</svg>
+SVG
+```
+
+## 添加操作和计分
+
+创建 `score-game/Rover.spx`。`onStart` 在游戏开始时启动循环。每轮读取方向键，移动小车，检查碰撞，再等到下一帧。
+
+```xgo title="Rover.spx" verify="spx run --path ./score-game"
+var score int
+
+onStart => {
+    setXYpos -150, 0
+    for {
+        if keyPressed(KeyRight) {
+            changeXpos 4
+        }
+        if keyPressed(KeyLeft) {
+            changeXpos -4
+        }
+        if keyPressed(KeyUp) {
+            changeYpos 4
+        }
+        if keyPressed(KeyDown) {
+            changeYpos -4
+        }
+        if touching("Beacon") {
+            score++
+            println "score:", score
+            setXYpos -150, 0
+        }
+        waitNextFrame
+    }
+}
+```
+
+`score` 属于 `Rover`，初始值为 `0`。`assets/index.json` 中的计分器通过 `target` 和 `val` 读取这个变量。信标位于 `(100, 0)`，小车从 `(-150, 0)` 出发，向右移动即可相遇。[舞台坐标](/zh-CN/docs/spx/coordinate-systems)
+
+## 运行并核对分数
+
+```sh
+spx run --path ./score-game
+```
+
+让游戏窗口获得焦点，按住右方向键，让小车驶向信标。首次碰撞后松开按键，确认计分器从 `0` 变为 `1`，小车回到左侧。终端显示下面这行。
+
+```text
+score: 1
+```
+
+再次移动到信标旁，确认计分器显示 `2`。重启游戏可将分数恢复为 `0`。[SPX 命令行用法](/zh-CN/docs/spx/cli)
+
+接下来在游戏运行时创建精灵，并控制每个副本的生命周期。[创建克隆并播放命中动画](/zh-CN/docs/spx/tutorials/clones-and-animation)

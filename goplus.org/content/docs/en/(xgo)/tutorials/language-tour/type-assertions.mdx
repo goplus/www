@@ -1,0 +1,123 @@
+---
+title: Type Assertions
+description: Extract concrete values from interfaces with assertions and handle failed assertions without panics.
+---
+
+Save each program separately. Run `xgo run type-assert-1.xgo` for the first one, then substitute the filename shown above each subsequent program. The first two examples deliberately trigger assertion panics.
+
+## Assert a concrete type
+
+A type assertion has the form `x.(T)`. The operand `x` must have an interface type. If `T` is a concrete type, the assertion succeeds only when the dynamic type of `x` is exactly `T`. The assertion extracts the value already stored in `x`, with type `T`.
+
+```xgo title="type-assert-1.xgo" verify="xgo run type-assert-1.xgo"
+import (
+    "bytes"
+    "io"
+    "os"
+)
+
+var w io.Writer
+
+w = os.Stdout
+f := w.(*os.File)      // success: f == os.Stdout
+c := w.(*bytes.Buffer) // panic: interface conversion: io.Writer is *os.File, not *bytes.Buffer
+printf "f: %T, c: %T", f, c
+```
+
+Expect a panic. The output below stops at the first line of the diagnostic.
+
+```text
+panic: interface conversion: io.Writer is *os.File, not *bytes.Buffer
+```
+
+The assertion to `*os.File` succeeds because `w` holds `os.Stdout`. The assertion to `*bytes.Buffer` fails because the dynamic type is different. A single-result assertion panics on failure. The second assertion is intentionally left after the successful one so the program demonstrates that panic.
+
+## Assert another interface
+
+When `T` is an interface type, the assertion checks whether the dynamic type satisfies that interface. The result remains an interface value with the same dynamic type and value, but its static method set changes to the asserted interface.
+
+```xgo title="type-assert-2.xgo" verify="xgo run type-assert-2.xgo"
+import (
+    "io"
+    "os"
+)
+
+type ByteCounter struct {
+}
+
+func (b *ByteCounter) Write(bytes []byte) (n int, err error) {
+    n = 0
+    err = nil
+    return
+}
+
+var w io.Writer
+
+w = os.Stdout
+rw := w.(io.ReadWriter) // success: *os.File has both Read and Write
+w = new(ByteCounter)
+rw = w.(io.ReadWriter) // panic: *ByteCounter has no Read method
+
+printf "rw: %T\n", rw
+```
+
+Expect a panic. The output below stops at the first line of the diagnostic.
+
+```text
+panic: interface conversion: *main.ByteCounter is not io.ReadWriter: missing method Read
+```
+
+`*os.File` implements both `io.Reader` and `io.Writer`, so the first assertion succeeds. `*ByteCounter` implements `io.Writer` but not `io.Reader`, so the second assertion panics. The type assertion does not extract a new concrete value.
+
+## Assert a less restrictive interface
+
+A nil interface value has no dynamic type. Any assertion applied to it fails. If the target interface requires only methods already guaranteed by the source interface, the assertion succeeds for every non-nil interface value.
+
+```xgo title="type-assert-3.xgo"
+import (
+    "io"
+    "os"
+)
+
+var w io.Writer
+var rw io.ReadWriter = os.Stdout
+
+w = rw             // io.ReadWriter is assignable to io.Writer
+w = rw.(io.Writer) // fails only if rw == nil
+
+printf "w: %T\nrw: %T", w, rw
+```
+
+```text
+w: *os.File
+rw: *os.File
+```
+
+Assigning `rw` to `w` already works because `io.ReadWriter` includes `Write`. The assertion `rw.(io.Writer)` communicates the same method-set relationship and fails only if `rw` is nil.
+
+## Use the two-result form
+
+When you assign an assertion to two variables, the second result reports whether it succeeded.
+
+```xgo title="type-assert-4.xgo"
+import (
+    "bytes"
+    "io"
+    "os"
+)
+
+var w io.Writer = os.Stdout
+
+f, fok := w.(*os.File)      // success: fok, f == os.Stdout
+b, bok := w.(*bytes.Buffer) // failure: !bok, b == nil
+
+printf "f: %T, fok: %v\n", f, fok // f: *os.File, fok: true
+printf "b: %v, bok: %v", b, bok   // b: <nil>, bok: false
+```
+
+```text
+f: *os.File, fok: true
+b: <nil>, bok: false
+```
+
+The conventional second variable is named `ok`. On failure, `ok` is false and the first result is the zero value of the asserted type. Here `b` is a nil `*bytes.Buffer`. See [type assertions](/docs/tutorials/by-example/interfaces#type-assertions).

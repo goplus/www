@@ -1,0 +1,51 @@
+---
+title: Integers
+description: "Work with signed and unsigned integers, numeric bases, separators, Boolean conversions, and fixed-width integers."
+---
+
+Save the program as `integers.xgo` and run `xgo run integers.xgo`.
+
+The `int` type represents positive integers, negative integers, and zero. Its width is 32 or 64 bits, depending on the platform. XGo also provides fixed-width types such as `int8`, `int16`, `int32`, `int64`, and `int128`. Use `int` unless your program needs a specific width.
+
+The `uint` type represents a non-negative whole number. Use `uint` for unsigned integers when you do not require a particular width. Its width also depends on the platform. Fixed-width unsigned types include `uint8`, `uint16`, `uint32`, `uint64`, and `uint128`. An integer literal is an untyped constant. In `n := 20` the default type is `int`, but `var n uint = 20` uses `uint`. XGo does not have a separate `uint` literal syntax.
+
+Write integer literals in hexadecimal, octal, or binary notation. You can use underscores as digit separators. XGo also lets you convert a Boolean to a numeric type.
+
+```xgo title="integers.xgo"
+num := 1_000_000 //XGo support, same as 1000000
+println num
+
+println int(true)       //XGo support cast bool to int
+println float64(true)   //and to float64
+println complex64(true) //and to complex64, and so on.
+
+println 20+20
+println 20+30
+println 0x14      //in hex
+println 0o24      //in octal
+println 0b0010100 // binary
+
+c := int128(12345) // If you want a different type of integer, you can use casting.
+println c
+
+u128 := uint128(12345)
+println(u128)
+```
+
+```text
+1000000
+1
+1
+1
+40
+50
+20
+20
+20
+12345
+12345
+```
+
+The example prints `1_000_000` as `1000000`. For `int(true)`, `float64(true)`, and `complex64(true)`, the current compiler generates the same call, `fmt.Println(1)`. The program then prints decimal and base-prefixed integers. The casts to `int128` and `uint128` select fixed-width integer types.
+
+The hexadecimal `0x14`, octal `0o24`, and binary `0b0010100` literals all represent decimal `20`.

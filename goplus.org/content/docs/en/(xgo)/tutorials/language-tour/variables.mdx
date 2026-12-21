@@ -1,0 +1,36 @@
+---
+title: Variables
+description: "Declare variables, infer their types, and inspect the zero value of an integer."
+---
+
+Save the program as `vars.xgo` and run `xgo run vars.xgo`.
+
+Declare a variable with `var` and print its value. Each variable has a type. The compiler uses that type to check operations such as passing the variable to a function.
+
+```xgo title="vars.xgo"
+var a = "initial"
+
+println a
+var b, c int = 1, 2
+println b, c
+var d = true
+println d
+var e int
+println e
+f := "apple"
+println f
+```
+
+```text
+initial
+1 2
+true
+0
+apple
+```
+
+A `var` declaration can introduce one name, as in `var a = "initial"`, or several at once. In `var b, c int = 1, 2`, both names have type `int`. When you supply an initial value and omit the type, XGo infers it. That makes `a` a `string` and `d` a `bool`.
+
+Every type has a zero value. A variable declared without an initializer starts with that value, which is why `var e int` prints `0` when you print `e`.
+
+The short declaration `f := "apple"` declares and initializes `f` in one step. Here it has the same effect as `var f string = "apple"`.

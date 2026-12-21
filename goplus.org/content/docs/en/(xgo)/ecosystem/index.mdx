@@ -1,0 +1,40 @@
+---
+title: XGo ecosystem
+sidebarTitle: Ecosystem
+description: Find guides for the XGo language, LLGo, iXGo, XBuilder, SPX, and XGo class frameworks.
+---
+
+import { XBuilderLogo, XGoLogo } from '@/components/xgo-logo';
+import { Cpu, Gamepad2, Network, Server, SquareTerminal, Terminal } from 'lucide-react';
+
+<Cards>
+  <Card title="XGo" icon={<XGoLogo className="w-10!" />} href="/docs" description="Install XGo and write your first program." />
+  <Card title="LLGo" icon={<Cpu />} href="/docs/llgo" description="Compile and run a Go program with the LLVM-based compiler." />
+  <Card title="iXGo" icon={<Terminal />} href="/docs/ixgo" description="Run an XGo script, use the REPL, or embed the interpreter." />
+  <Card title="XBuilder" icon={<XBuilderLogo />} href="/docs/xbuilder" description="Build and preview a game in the browser." />
+  <Card title="SPX" icon={<Gamepad2 />} href="/docs/spx" description="Run a game and add behavior to a sprite." />
+  <Card title="MCP and mcptest" icon={<Network />} href="/docs/mcp" description="Build and test a greeting tool for the Model Context Protocol." />
+  <Card title="YAP, yaptest, and YDB" icon={<Server />} href="/docs/yap" description="Route HTTP requests, test a response, and query an in-memory database." />
+  <Card title="Cobra xcmd" icon={<SquareTerminal />} href="/docs/cobra" description="Create a command-line tool with a named flag." />
+</Cards>
+
+## Editors and tools
+
+- [Use the xgols language server](/docs/toolchain/xgols) to add local completion, diagnostics, and navigation to Go/XGo projects. The [Visual Studio Code guide](/docs/toolchain/vscode) covers the extension workflow.
+- Try the experimental extensions for [Zed](https://github.com/goplus/zed-xgo) or [GoLand](https://github.com/goplus/goland-xgo). Check the extension's prerequisites before installing.
+- For browser-based editor integration, follow [the xgolsw guide](/docs/toolchain/xgolsw). Introduced after `xgols`, it documents the WebAssembly language server API for a single pure-XGo project. See the [xgolsw repository](https://github.com/goplus/xgolsw) for source and type definitions.
+- For local debugging, follow [Debug and profile an XGo program](/docs/toolchain/debug-and-profile). See [xgodlv](https://github.com/goplus/xgodlv) for the XGo debugger project.
+- To set up the Go and XGo toolchains in GitHub Actions, see [setup-xgo](https://github.com/goplus/setup-xgo).
+
+<div id="class-frameworks-and-tools" className="scroll-m-28" />
+
+## Libraries and language integrations
+
+- [GSH](/docs/toolchain/gsh) runs a shell command and captures its output from XGo.
+- [DQL](/docs/reference/dql) covers the query language that moved into the XGo standard library. See the [DQL package API](https://pkg.go.dev/github.com/goplus/xgo/dql) and the [HTML link extraction example](/docs/examples/data-and-text#extract-links-from-html).
+- [Run a pseudocode program](/docs/examples/data-and-text#run-a-pseudocode-program) exercises the GCSE pseudocode example shipped with XGo. The [pseudo project](https://github.com/goplus/pseudo) maintains a separate implementation.
+- [Build a class framework](/docs/toolchain/build-a-class-framework) walks through a working project with `go.mod` and XGo classfiles. If you found the [older classfile project template](https://github.com/goplus/classfile-project-template), start with this walkthrough.
+
+## Go+ tutorial collections
+
+[XGo by Example](/docs/tutorials/by-example) offers short programs for the current toolchain. For the earlier collections, see [XGo Tutorials](https://github.com/goplus/tutorial) and [Go+ by Tutorials](https://github.com/goplus/gopbyexample).

@@ -1,0 +1,26 @@
+---
+title: 有理数
+description: "声明 bigint 值，并观察它们的零值。"
+---
+
+保存为 `rational-1.xgo`，运行 `xgo run rational-1.xgo`。
+
+用 `bigint` 存储大整数，用 `bigrat` 表示精确分数。`bigfloat` 用于高精度浮点运算。这里先用 `var` 声明一个 `bigint` 和一个 Go 指针 `*big.Int`，再给第三个变量赋初值。表达式 `1r << 65` 把 1 左移 65 位，得到 2 的 65 次方。
+
+```xgo title="rational-1.xgo"
+import "math/big"
+var bint1 bigint
+var bint2 *big.Int
+var bint3 bigint = 1r << 65
+println "bint1:", bint1
+println "bint2:", bint2
+println "bint3:", bint3
+```
+
+```text
+bint1: <nil>
+bint2: <nil>
+bint3: 36893488147419103232
+```
+
+前两个变量没有显式初值，打印时都显示 `<nil>`。第三个变量的值是 `36893488147419103232`。要比较整数除法和有理数除法，请看[精确算术](/zh-CN/docs/tutorials/exact-arithmetic)。

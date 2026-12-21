@@ -1,0 +1,44 @@
+---
+title: SPX first game
+description: Set up the SPX 2D engine, run a sprite demo, and use events to make sprites interact.
+---
+
+Run the SPX Hello demo locally and change the message shown by its sprite. SPX is a Scratch-compatible 2D game engine. A game project contains `.spx` classfiles and an asset directory.
+
+## Set up the runtime
+
+Install Git, Make, Go, and the XGo CLI. On Windows, use Git Bash and install MinGW-w64. The commands below use the SPX `v4.0.2` release and its matching runtime. Keep the Go executable directory on `PATH`. SPX setup uses Go 1.26.5 and XGo 1.7.5 as its locked build versions.
+
+```sh
+git clone --branch v4.0.2 --depth 1 https://github.com/goplus/spx.git
+cd spx
+make setup
+make doctor
+```
+
+`make setup` downloads the runtime for your host and installs the `spx` command. `make doctor` reports the toolchain and runtime it finds.
+
+## Run Hello and edit its script
+
+From the checkout, open `tutorial/00-Hello` and run the game.
+
+```sh
+cd tutorial/00-Hello
+xgo run .
+```
+
+The game opens a window showing the Calf sprite with the message `Hello XGo`. The `assets/index.json` file lists `Calf` in `zorder`, the stage's drawing order. `Calf.spx` contains the sprite's start event.
+
+```xgo title="Calf.spx"
+onStart => {
+    say "Hello XGo"
+}
+```
+
+Close the window, change the message in `Calf.spx`, and rerun the command to see your edit. For a browser editor and preview, follow the [XBuilder guide](/docs/xbuilder).
+
+## Run the event and state tutorials
+
+Return to the checkout root before opening the next game. Start with Weather and Dragon to make sprites communicate and update a score. Then build your own scoring game before moving on to clones, projectiles, and animation. [SPX tutorial path](/docs/spx/tutorials)
+
+When creating a project from scratch, use the [command-line workflow](/docs/spx/cli). When connecting a sprite script to a stage or costume, consult [sprite assets, input, and collisions](/docs/spx/guides/assets-and-collisions). For the language rules behind sprite files, see the [classfile specification](/docs/toolchain/classfile-specification).

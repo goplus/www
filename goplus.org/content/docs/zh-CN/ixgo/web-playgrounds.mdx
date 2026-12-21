@@ -1,0 +1,17 @@
+---
+title: 在浏览器中试用 iXGo
+description: 用浏览器运行 XGo 程序，在交互终端逐条求值，再用固定版本的本地解释器复现结果。
+---
+
+使用完整程序时，打开 [XGo Playground](https://play.xgo.dev/)，用下方源码替换编辑器里的内容并选择 **Run**。需要逐行试算时，打开 [XGo REPL](https://repl.xgo.dev/)，保持 **XGo Mode** 选中，依次输入两行。
+
+```xgo title="playground.xgo" verify="ixgo run playground.xgo"
+values := [2, 3, 5]
+echo [n*n for n in values]
+```
+
+```text
+[4 9 25]
+```
+
+网页版交互终端会在数字之后显示 `echo` 的返回值 `(9 int, <nil> error)`。要用本地工具链复现这组数值，按[入门指南](/zh-CN/docs/ixgo/getting-started)安装解释器，把两行源码保存为 `playground.xgo`，运行 `ixgo run playground.xgo`。记录 `ixgo version` 的输出，就能指出这个本地结果对应的解释器和 Go 版本。

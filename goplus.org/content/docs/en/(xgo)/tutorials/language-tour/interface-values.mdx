@@ -1,0 +1,119 @@
+---
+title: Interface Values
+description: Compare nil interface values, distinguish a nil pointer inside an interface, and inspect dynamic types.
+---
+
+Save each program separately. Run `xgo run interface-values-1.xgo` for the first one, then substitute the filename shown above each subsequent program. Expect a nil pointer panic, a compile error, and a comparison panic in the first three examples.
+
+## Compare the zero interface value
+
+A type and a value of that type are different. XGo is statically typed, so type information is available at compile time. An interface value stores a dynamic type descriptor and a dynamic value. The descriptor records information such as the type name and its methods. The zero value of an interface has neither component.
+
+```xgo title="interface-values-1.xgo" verify="xgo run interface-values-1.xgo"
+import (
+    "bytes"
+    "io"
+    "os"
+)
+
+var w io.Writer
+
+println w == nil
+
+var w2 io.Writer = os.Stdout
+
+w2 = nil // same as w, both w and w2 interface variable has zero value
+
+println w2 == nil
+
+var r *bytes.Reader
+
+println r == nil
+
+var r2 io.Reader = r // r2 has non-zero interface value. Its dynamic type is *bytes.Reader and its dynamic value is nil. So the result of r2 == nil is false
+
+if r2 != nil {
+    slice := []byte{}
+    r2.Read(slice) // panic: runtime error: invalid memory address or nil pointer dereference
+}
+```
+
+Expect a panic. The output below stops at the first line of the diagnostic.
+
+```text
+true
+true
+true
+panic: runtime error: invalid memory address or nil pointer dereference
+```
+
+`w` is a zero `io.Writer` interface, so `w == nil` is true. Assigning nil to `w2` produces the same zero interface value. The pointer variable `r` is nil, but assigning it to `r2` stores the dynamic type `*bytes.Reader` together with a nil pointer value. The interface itself is non-nil, so `r2 == nil` is false. Calling `Read` through that nil pointer reaches a runtime nil-pointer panic.
+
+## Compare interface values
+
+Basic values such as integers and strings, as well as pointers, support `==` and `!=`. Slices, maps, and functions can only be compared with `nil`.
+
+Two interface values compare equal when both are nil, or when their dynamic types match and their dynamic values compare equal. Interface values can therefore be map keys or switch operands when their dynamic values are comparable.
+
+```xgo title="interface-values-2.xgo" verify="xgo run interface-values-2.xgo"
+var x = []any{1, 2, 3}
+var y = []any{1, 2, 3}
+
+println(x == y) // compile error: a slice can only be compared to nil
+```
+
+Compilation fails with the following diagnostics.
+
+```text
+invalid operation: x == y (slice can only be compared to nil)
+```
+
+The variables `x` and `y` have the concrete slice type `[]any`. A slice can be compared only with nil, so `x == y` is rejected before the program runs. The original lesson predicted a panic here. To see that panic, first put the slices in interfaces.
+
+## Trigger the runtime panic
+
+Store two `[]int` slices in variables of type `any`. The comparison now passes static checking, then panics when the runtime compares the uncomparable dynamic slices.
+
+```xgo title="comparison.xgo" verify="xgo run comparison.xgo"
+var x any = []int{1, 2, 3}
+var y any = []int{1, 2, 3}
+
+println(x == y)
+```
+
+```text
+panic: runtime error: comparing uncomparable type []int
+```
+
+The interface comparison is valid at compile time because both operands have interface type. It panics at runtime because both dynamic values have the non-comparable type `[]int`. Compare interface values only when you know that their dynamic values are comparable. This risk also applies to structs and arrays with interface components, interface map keys, and switch operands.
+
+## Inspect a dynamic type
+
+Use the `%T` formatting verb when you need the dynamic type of an interface value. A nil interface has no dynamic type to print.
+
+```xgo title="interface-values-3.xgo"
+import (
+    "bytes"
+    "fmt"
+    "io"
+    "os"
+)
+
+var w io.Writer
+
+fmt.printf("%T\n", w) // "<nil>"
+
+w = os.Stdout
+fmt.printf("%T\n", w) // "*os.File"
+
+w = new(bytes.Buffer)
+fmt.printf("%T\n", w) // "*bytes.Buffer"
+```
+
+```text
+<nil>
+*os.File
+*bytes.Buffer
+```
+
+The first call prints `<nil>`. Assigning `os.Stdout` gives `w` the dynamic type `*os.File`. Assigning a new buffer changes it to `*bytes.Buffer`. The `fmt` package uses reflection internally to obtain this type name. See [interface types](/docs/reference/mini-specification#interface-types) and [comparison operators](/docs/reference/mini-specification#comparison-operators).

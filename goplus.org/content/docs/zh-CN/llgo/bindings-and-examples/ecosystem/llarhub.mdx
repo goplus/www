@@ -1,0 +1,101 @@
+---
+title: 查找并使用 LLAR Hub 绑定
+description: 为 LLGo 选择 C 和 C++ 绑定，并核查各绑定链接的原生库。
+---
+
+LLAR Hub 在独立的 GitHub 仓库中发布原生库的 Go 绑定。选择满足任务需求的 API 后，再核查绑定需要链接的原生库。Go 模块提供声明，模块中的 `LLGoPackage` 指令告诉 LLGo 去哪里查找提供原生符号的库。
+
+## 选择绑定
+
+执行 `go get` 时使用第一列中的模块路径和版本，并为程序的编译目标安装最后一列所列的原生库。
+
+| 绑定 | 用途 | 原生链接输入 |
+| --- | --- | --- |
+| `github.com/llarhub/clang-c` `v0.10.2` | 用 libclang 解析 C 和 C++，读取语法树。 | `-lclang`。可用时读取 `llvm-config --libdir`。 |
+| `github.com/llarhub/llvm-c` `v0.6.3` | 创建 LLVM 模块和中间表示（IR），或通过 LLVM C API 使用执行引擎。 | `-lLLVM`。可用时读取 `llvm-config --libdir`。 |
+| `github.com/llarhub/py` `v0.5.0` | 嵌入 CPython，通过 Python/C API 直接操作 Python 对象。 | `LLGO_LIB_PYTHON` 提供的链接参数，或 `pkg-config --libs python3-embed`。 |
+
+导入 NumPy 等 Python 模块及使用其包装接口，请参阅 [goplus/lib](/zh-CN/docs/llgo/bindings-and-examples/ecosystem/lib) 和[从 Go 调用 Python](/zh-CN/docs/llgo/tutorials/python)。
+
+其他 LLAR Hub 模块使用前缀 `github.com/llarhub/`，后接下表中的模块名。
+
+| 任务 | 模块名 |
+| --- | --- |
+| 读写数据 | `cjson`、`libxml2`、`libxslt`、`sqlite`、`zlib` |
+| 开发图形应用或游戏 | `raylib` |
+| 网络与异步 I/O | `libuv`、`openssl` |
+| 嵌入脚本语言 | `lua` |
+| 原生运行时与工具链 | `bdw-gc`、`libc`、`libcxx`、`llvm` |
+
+在核对过的版本（`8b6ee771`）中，V8 项目尚无可导入的 Go 绑定。要在浏览器或 Node.js 中运行 LLGo 程序，可以跟随 [WebAssembly 指南](/zh-CN/docs/llgo/compilation-targets/webassembly)完成构建和加载。
+
+[原生库案例](/zh-CN/docs/llgo/bindings-and-examples/ecosystem/native-demos)提供 zlib、SQLite、cJSON、OpenSSL、libuv 和 raylib 的用法。[Lua C API 案例](/zh-CN/docs/llgo/bindings-and-examples/ecosystem/lua)演示栈操作、协程与 Lua 函数的编译和加载。
+
+## 调用 libclang
+
+使用 LLGo `v1.0.10`、原生工具链和同一操作系统、架构的 libclang。实测环境为 macOS amd64，使用 Go 1.27.4 和 LLGo 发行归档内的 LLVM 22.1.4。将该 LLVM 安装的 `bin` 目录放在 `PATH` 最前面，使绑定执行 `llvm-config --libdir` 时能找到对应的库。如果还设置了 `LLVM_CONFIG` 来指定 LLGo 编译器使用的 LLVM 工具，请让它指向同一安装中的 `llvm-config`。
+
+```sh
+llgo env LLGO_LLVM_CONFIG LLGO_LLVM_VERSION
+command -v llvm-config
+llvm-config --libdir
+pkg-config --libs bdw-gc
+```
+
+在空目录初始化 Go 模块，然后添加绑定。
+
+```sh
+go mod init example.com/clang-version
+go get github.com/llarhub/clang-c@v0.10.2
+```
+
+将下列程序保存为 `main.go`。它把原生版本字符串复制为 Go 字符串，再用 `Dispose` 释放 libclang 字符串。
+
+```go title="main.go" verify='llgo run -ldflags="-extldflags=$(pkg-config --libs-only-L bdw-gc)" .'
+package main
+
+import (
+	"fmt"
+
+	"github.com/goplus/lib/c"
+	"github.com/llarhub/clang-c"
+)
+
+func main() {
+	version := clang.GetClangVersion()
+	defer version.Dispose()
+	fmt.Println(c.GoString(version.CStr()))
+}
+```
+
+运行程序。如果 BDWGC 安装在链接器的默认搜索路径之外，可以按下例从 `pkg-config` 读取并传入其库目录。
+
+```sh
+llgo run -ldflags="-extldflags=$(pkg-config --libs-only-L bdw-gc)" .
+```
+
+实测输出以如下文字开头。LLVM 发行包可能在后面追加版本细节。
+
+```text
+clang version 22.1.4
+```
+
+如果链接器找不到 libclang，检查 `llvm-config --libdir` 返回的目录是否包含 libclang，并用 `command -v llvm-config` 确认选中了预期的安装。用 `llgo build -x .` 查看编译和链接命令。如果链接成功但运行时加载失败，可以在 macOS 上用 `otool -L` 检查可执行文件记录的共享库路径。[排查原生链接问题](/zh-CN/docs/llgo/tutorials/bindings)
+
+## 使用 LLAR 构建原生库
+
+LLAR 提供独立的命令行工具，接受原生包的标识和版本。打包配方描述如何解析依赖与构建原生库。准备 Go 1.25 或更高版本、Git、CMake 和原生 C 工具链，然后在 macOS 或 Linux 的空目录中运行以下示例。
+
+```sh
+GOBIN="$PWD/bin" go install -ldflags="-checklinkname=0" github.com/goplus/llar/cmd/llar@v0.3.5
+./bin/llar make --json madler/zlib@v1.3.1
+./bin/llar make --output ./zlib-out madler/zlib@v1.3.1
+```
+
+JSON 结果包含原生包路径 `madler/zlib`、版本 `v1.3.1`、由 `dir` 给出的产物目录，以及包含 `-lz` 的链接元数据。输出目录中有 `include/zlib.h`，实测的 macOS amd64 环境中还有 `lib/libz.a`。将输出路径设为以 `.zip` 或 `.tar.gz` 结尾的文件可导出归档。
+
+`llar make` 解析配方，也可以复用缓存产物。`llar install` 从 LLAR Cloud 请求产物。要构建检出目录里的配方，给 `llar make` 传入本地路径与版本，例如从配方仓库执行时使用 `./madler/zlib@v1.3.1`。本地配方用 `versions.json` 确定模块所在位置。
+
+LLGo 的注册表提案描述了 `llar.io/project` 导入路径。索引仓库 `llarhub/.index` 的 `e4d710fb` 版本包含测试打包配方的工作流。编写使用本页绑定的 Go 代码时，导入已发布的 `github.com/llarhub/…` Go 模块，并将匹配的原生库放入链接器的搜索路径。
+
+没有现成绑定时，请参阅[生成 C 和 C++ 绑定](/zh-CN/docs/llgo/bindings-and-examples/ecosystem/llcppg)。

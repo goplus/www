@@ -1,0 +1,203 @@
+---
+title: Go interoperability
+description: Import a Go package and call functions across Go and XGo files.
+---
+
+XGo can use Go packages and mix Go and XGo files in one package.
+
+## Import a Go package
+
+```xgo title="package.xgo"
+import "fmt"
+
+fmt.Println("Hello from Go")
+```
+
+Run `xgo run package.xgo`.
+
+```text
+Hello from Go
+```
+
+XGo permits omitting `package main` and `func main` in this program.
+
+## Mix Go and XGo files
+
+Create a directory for the example and initialize a module.
+
+```bash
+mkdir mixgo
+cd mixgo
+xgo mod init example.com/mixgo
+```
+
+Create `a.go` with a Go function named `p`.
+
+```go title="a.go"
+package main
+
+import "fmt"
+
+func p(a interface{}) {
+    sayMix()
+    fmt.Println("Hello,", a)
+}
+```
+
+Create `b.xgo` in the same directory.
+
+```xgo title="b.xgo"
+func sayMix() {
+    println "Mix Go and XGo"
+}
+
+p "world"
+```
+
+The XGo code calls the Go function `p`. That function calls `sayMix`, which is defined in the XGo file.
+
+Run the whole directory.
+
+```bash
+xgo run .
+```
+
+```text
+Mix Go and XGo
+Hello, world
+```
+
+Use [the language reference](/docs/reference/language) to find the upstream specifications and focused syntax guides.
+
+## How to use an existing Go package in XGo
+
+Build a library in which an XGo function calls a Go helper. Start in an empty directory with the standard Go backend and the toolchain from the [installation guide](/docs/getting-started/installation).
+
+```sh
+mkdir greeting
+cd greeting
+xgo mod init example.com/greeting
+```
+
+Save `names.go`. The helper reuses the standard library's `strings.TrimSpace`.
+
+```go title="names.go" verify="xgo mod tidy && xgo test ."
+package greeting
+
+import "strings"
+
+func cleanName(name string) string {
+    return strings.TrimSpace(name)
+}
+```
+
+Save `greet.xgo` in the same directory. The two files declare the same package, so `Greet` can call the unexported Go helper directly. The uppercase name `Greet` makes it available to another package.
+
+```xgo title="greet.xgo" verify="xgo mod tidy && xgo test ."
+package greeting
+
+func Greet(name string) string {
+    name = cleanName(name)
+    return "Hello, ${name}"
+}
+```
+
+Resolve the dependencies introduced by the XGo code and check that the package compiles.
+
+```sh
+xgo mod tidy
+xgo test .
+```
+
+Go reports `[no test files]` until you add the test. Continue with [Test a mixed Go and XGo package](/docs/toolchain/test-package) to check that the greeting trims the spaces around the name. Return to the `greeting` directory after restoring the passing test.
+
+## Use the generated package from Go
+
+Regenerate the Go files and run the library tests with Go. Then create a separate Go module next to `greeting` and point its import at the local library.
+
+```sh
+xgo go .
+go mod tidy
+go test ./...
+cd ..
+mkdir app
+cd app
+go mod init example.com/app
+go mod edit -require=example.com/greeting@v0.0.0 -replace=example.com/greeting=../greeting
+```
+
+Save `main.go` in `app` and build and run it with Go.
+
+```go title="main.go" verify="go mod tidy && go build . && go run ."
+package main
+
+import (
+    "fmt"
+
+    "example.com/greeting"
+)
+
+func main() {
+    fmt.Println(greeting.Greet("  Ada  "))
+}
+```
+
+```sh
+go mod tidy
+go build .
+go run .
+```
+
+```text
+Hello, Ada
+```
+
+The application builds from `names.go` and `xgo_autogen.go` in the library. The generated interpolation in this example imports `github.com/qiniu/x/stringutil`, so the library's module files still matter. After editing `greet.xgo` or `greet_test.xgo`, run `xgo go .` again in `greeting` before testing with Go. See [Go documentation for XGo projects](/docs/interoperability/go-resources) for module management and library APIs.
+
+## Embed a text file
+
+To ship a command with its own help text, embed the file in a package variable. Start in a new, empty directory with XGo revision `c70869bd`.
+
+```sh
+xgo mod init example.com/embedded-help
+mkdir run
+printf '%s\n' 'Usage: readings FILE' > usage.txt
+```
+
+Save `help.xgo` beside `usage.txt`. The blank import enables the directive in this file. `fmt.print` writes the embedded string, including its final newline.
+
+```xgo title="help.xgo" verify="xgo run . && xgo go . && llgo build -o run/help . && (cd run && ./help)"
+import (
+    _ "embed"
+    "fmt"
+)
+
+//go:embed usage.txt
+var usage string
+
+fmt.print usage
+```
+
+Run the package from the module root.
+
+```sh
+xgo run .
+```
+
+```text
+Usage: readings FILE
+```
+
+To build the same source with LLGo `v1.0.10`, use its native toolchain and the linker settings for your installation. `xgo go .` preserves the directive on the variable in `xgo_autogen.go`. LLGo reads the asset when it compiles that package. [Set up native linking](/docs/llgo/build-test-debug/toolchain/embed-files#build-and-run-from-a-different-directory)
+
+```sh
+xgo go .
+llgo build -o run/help .
+(cd run && ./help)
+```
+
+```text
+Usage: readings FILE
+```
+
+`run/` contains only the executable. For a package with multiple assets, see [Embed files in an LLGo executable](/docs/llgo/build-test-debug/toolchain/embed-files).

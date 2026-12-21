@@ -1,0 +1,68 @@
+---
+title: "Numbers, booleans, and strings"
+description: "Compare integer bases, floating-point arithmetic, exact fractions, complex numbers, and string literals."
+---
+
+Compare the results of numeric operations and create a label for a shipment. Save each example in the file named above its code block. Run it with `xgo run filename.xgo`, substituting the actual filename.
+
+## Integers and booleans
+
+Write the same integer in decimal, binary, octal, and hexadecimal. Combine Boolean expressions to decide whether the count is within range. See [large integers and Boolean conversions](/docs/tutorials/exact-arithmetic) for the XGo extensions.
+
+```xgo title="integer-bases.xgo" playground
+count := 0b1010
+echo 10, count, 0o12, 0xA
+inRange := count >= 1 && count <= 12
+echo inRange, !inRange
+```
+
+```text
+10 10 10 10
+true false
+```
+
+## Floating-point numbers
+
+Add two floating-point variables and inspect the stored approximation. The typed operands are rounded to `float64` before the addition. The exact sum as a fraction appears in the final line.
+
+```xgo title="float-rounding.xgo" playground
+a, b := 0.1, 0.2
+printf "%.17g\n", a + b
+echo 1/10r + 1/5r
+```
+
+```text
+0.30000000000000004
+3/10
+```
+
+## Complex numbers
+
+Construct a complex number, add an imaginary literal, and inspect its components. The built-in functions `real` and `imag` return the real and imaginary parts.
+
+```xgo title="complex-components.xgo" playground
+value := complex(2.0, 3.0) + 4i
+echo real(value), imag(value)
+```
+
+```text
+2 7
+```
+
+## Strings and interpolation
+
+Build a label by interpolating a value and a calculation. Backticks delimit a raw string, so the second line prints the backslash and the letter `n` literally.
+
+```xgo title="label.xgo" playground
+item := "Box"
+count := 3
+echo "${item}: ${count * 2} units"
+echo `line\nnext`
+```
+
+```text
+Box: 6 units
+line\nnext
+```
+
+[Practice branches and loops](/docs/tutorials/by-example/control-flow).

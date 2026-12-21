@@ -1,0 +1,30 @@
+---
+title: Multiple Return Values
+description: "Return two integers from a function, then use both values or discard one."
+---
+
+Save the program as `multi-rets.xgo` and run `xgo run multi-rets.xgo`.
+
+Return two integers from one function call. XGo functions can return multiple values, a common way to provide both a result and an error.
+
+```xgo title="multi-rets.xgo"
+import "fmt"
+func vals() (int, int) {
+    return 3, 7
+}
+a, b := vals()
+println a
+println b
+_, c := vals()
+println c
+```
+
+```text
+3
+7
+7
+```
+
+In the declaration of `vals`, `(int, int)` specifies two integer results. `return 3, 7` supplies them in that order. The multiple assignment `a, b := vals()` gives `a` the value `3` and `b` the value `7`.
+
+Use the blank identifier `_` to discard any result you don't need. In `_, c := vals()`, `c` receives the second result, so the last line prints `7` again.

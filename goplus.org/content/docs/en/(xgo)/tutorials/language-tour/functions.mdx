@@ -1,0 +1,31 @@
+---
+title: Functions
+description: "Declare and call functions that add two or three integers."
+---
+
+Save the program as `funcs.xgo` and run `xgo run funcs.xgo`.
+
+Write two functions that add integers and print their results.
+
+```xgo title="funcs.xgo"
+func plus(a int, b int) int {
+    return a + b
+}
+func plusPlus(a, b, c int) int {
+    return a + b + c
+}
+res := plus(1, 2)
+println "1+2 =", res
+
+res = plusPlus(1, 2, 3)
+println "1+2+3 =", res
+```
+
+```text
+1+2 = 3
+1+2+3 = 6
+```
+
+`plus` takes two `int` parameters and returns their sum as an `int`. In a function body, use `return` to return the value of an expression. An expression on the last line does not return its value automatically.
+
+Consecutive parameters of the same type can share one type declaration. In `plusPlus(a, b, c int)`, the final `int` applies to all three names. Call each function with `name(args)`. Here `plus(1, 2)` gives `3` and `plusPlus(1, 2, 3)` gives `6`.

@@ -1,0 +1,10 @@
+{
+  "title": "编译目标",
+  "collapsible": true,
+  "defaultOpen": true,
+  "pages": [
+    "targets",
+    "webassembly",
+    "embedded"
+  ]
+}

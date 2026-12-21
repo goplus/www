@@ -1,0 +1,36 @@
+---
+title: XGo 演示程序
+description: 查找可运行的语言示例、原生和嵌入式开发示例及类框架指南。
+---
+
+按任务选择示例。各篇示例指南都列出源文件，以及文件在 XGo 源码目录中的路径。需要命令行参数或标准输入的示例会给出调用方法。要编写第一个 XGo 程序，请参阅 [Hello World](/zh-CN/docs/getting-started/hello-world)。
+
+要按语言特性选择一个短练习，请打开[按例学习 XGo](/zh-CN/docs/tutorials/by-example)。
+
+## 语言和工具链示例
+
+| 要尝试的操作 | 示例指南 |
+| --- | --- |
+| 使用关键字参数、lambda、字面量、元组或查看类型 | [核心语言示例](/zh-CN/docs/examples/core-language) |
+| 扫描表达式的词法单元、构建其语法树或进行求值 | [解析器和扫描器示例](/zh-CN/docs/examples/core-language#解析并求值表达式) |
+| 在同一个包中互相调用 Go 和 XGo，或使用重载的函数、方法或运算符 | [混合 Go、泛型与测试](/zh-CN/docs/examples/mixed-go-generics) |
+| 运行带具名子测试的测试类文件 | [运行测试类文件](/zh-CN/docs/examples/mixed-go-generics#运行测试类文件) |
+| 查询 JSON、YAML、HTML、文件系统路径或 XGo 语法 | [数据、查询与文本模板](/zh-CN/docs/examples/data-and-text) |
+| 用模板文法实现计算器或解释一种小型语言 | [运行伪代码程序](/zh-CN/docs/examples/data-and-text#运行伪代码程序) |
+| 调用 C、C++ 和 Python 库 | [LLGo 示例程序](/zh-CN/docs/llgo/bindings-and-examples/examples) |
+| 对值排序或查看开发板的 LED 程序 | [TinyGo 示例程序](/zh-CN/docs/examples/tinygo-demos) |
+| 用自定义环境变量运行子进程 | [GSH 和类文件示例](/zh-CN/docs/examples/gsh-and-classfiles) |
+
+## 类框架应用
+
+XGo 类框架定义其类文件如何映射到 Go 类型，以及如何进入框架的运行时。[类文件指南](/zh-CN/docs/toolchain/classfiles)介绍这些规则，[生态项目指南](/zh-CN/docs/ecosystem)介绍使用类框架的应用。
+
+## SPX 游戏
+
+- [跟踪 AircraftWar 的战斗消息](/zh-CN/docs/spx/examples/aircraft-war)
+- [跟踪 FlappyCalf 中滚动的障碍物](/zh-CN/docs/spx/examples/flappy-calf)
+- [跟踪 MazePlay 中的移动和碰撞](/zh-CN/docs/spx/examples/maze-play)
+
+想从空目录开始做一个项目，可以[编写汇总本地测量数据的命令行工具](/zh-CN/docs/tutorials/readings-cli)。
+
+生成完整的 Go 程序并编译输出文件。[生成 Go 代码](/zh-CN/docs/examples/generate-go)

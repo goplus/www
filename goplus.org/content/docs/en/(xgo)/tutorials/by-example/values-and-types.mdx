@@ -1,0 +1,40 @@
+---
+title: "Values, variables, and types"
+description: "Calculate with literals and constants, then declare, assign, and exchange values."
+---
+
+Calculate the size of a delivery and swap two labels. Save each example in the file named above its code block. Run it with `xgo run filename.xgo`, substituting the actual filename.
+
+If this is your first XGo program, run [Hello World](/docs/getting-started/hello-world) first.
+
+## Values, constants, and types
+
+Use a named constant to calculate the size of a delivery. The program multiplies two integer values to get the total. The type of a variable declared with `:=` comes from its initializer.
+
+```xgo title="values.xgo" playground
+const perBox = 6
+boxes := 4
+echo boxes * perBox
+printf "%T %T %T\n", boxes, "boxes", true
+```
+
+```text
+24
+int string bool
+```
+
+## Variables and assignment
+
+Declare two variables, then swap their values. Both right-hand values are evaluated before the assignments take effect.
+
+```xgo title="assignment.xgo" playground
+left, right := "east", "west"
+left, right = right, left
+echo left, right
+```
+
+```text
+west east
+```
+
+[Compare numbers and format strings](/docs/tutorials/by-example/numbers-and-strings).

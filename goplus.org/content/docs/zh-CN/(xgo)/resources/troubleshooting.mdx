@@ -1,0 +1,23 @@
+---
+title: 故障排查
+description: 排查函数未定义、Go 版本过低和类文件配置问题。
+---
+
+## 同目录文件里定义的函数报 undefined
+
+假设 `main.xgo` 调用 `greet("Ada")`，同目录的 `other.go` 在 `package main` 中定义了 `greet`。运行 `xgo run main.xgo` 只选中指定文件，编译器会在调用处报告 `undefined: greet`。在两个文件所在的目录改用 `xgo run .`，让工具加载整个包。如果仍报错，再核对包名和函数拼写。可以用 [Go 互操作](/zh-CN/docs/interoperability/go)中的两个文件练习这两种调用方式。
+
+## 构建 CLI 时提示 Go 版本过低
+
+先看命令正在构建哪个模块。在本文对应的修订中，根模块声明 Go 1.26.0，`cmd/go.mod` 声明 Go 1.27.0。从源码构建 CLI 时按后者选择 Go 版本，在 `cmd` 目录运行 `go version` 核对，再重试[源码安装步骤](/zh-CN/docs/getting-started/installation)。
+
+## 在类文件里找不到框架提供的方法
+
+对照框架 `gox.mod` 中的 `project` 和 `class` 规则，检查文件名。例如，YAP 用 `get.yap` 声明 `GET /` 的处理函数。接着检查项目依赖的框架及版本，再与可运行示例中的类框架配置对照。参见[类文件匹配规则](/zh-CN/docs/toolchain/gox-mod)和 [YAP 项目](/zh-CN/docs/yap)。
+
+## 进一步查阅
+
+- 想把 panic 定位到 XGo 源行，或找出最耗时的函数，可以[调试混合包并分析性能](/zh-CN/docs/toolchain/debug-and-profile)。
+- 子命令执行失败时，先在 [CLI 参考](/zh-CN/docs/toolchain/command-reference)中查它接受的参数。
+- 查语法可以从[精简规范](/zh-CN/docs/reference/mini-specification)开始。想跟随练习学习，可以使用[按例学习 XGo](/zh-CN/docs/tutorials/by-example)。
+- 报告编译器问题时，把最小复现文件、两个工具的版本、命令和输出一起附在 [XGo 问题跟踪器](https://github.com/goplus/xgo/issues)中。

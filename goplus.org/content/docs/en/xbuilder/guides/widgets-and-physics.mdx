@@ -1,0 +1,28 @@
+---
+title: Configure a monitor and sprite physics
+description: Show a stage variable in the viewport and choose which sprites can fall, collide, or stay fixed.
+---
+
+## Display a stage variable
+
+Use a game with an editable stage. Open its **Code** tab and declare a stage variable with `var score int` above the event handlers. Set `score = 3` inside the existing start handler. Giving it a known value makes it easy to check which property the monitor reads.
+
+1. With the stage selected in default mode, open **Widgets** and choose **Add widget Monitor**.
+2. Enter `Points` for **Label**, select **Stage** for **Target**, and choose `score` for **Value**. The value menu lists properties of the selected target. To display a sprite's own variable, select that sprite first and then choose its property.
+3. Set **Show** to visible. Adjust the position and run the preview. The monitor should show the label and the value 3. Change the assignment to 4 and run again to check the binding.
+
+A monitor sits over the game world. Its position is relative to the viewport, so zooming the camera changes the size of the sprite beneath it while the monitor stays in place.
+
+## Set up a falling sprite and a floor
+
+In **Map edit mode**, open **Global Config** and enable **Physics**. Select a sprite in the map to see its physics options. Here is one way to set up the two parts of a collision.
+
+| Sprite role | Setting | Effect |
+| --- | --- | --- |
+| Floor | **Immovable** | Turns on collision and fixes the floor in place. |
+| Falling sprite | **Gravity** | Turns on collision and lets gravity move the sprite. |
+| Script-controlled obstacle | **Collision** alone | Participates in collisions without gravity. |
+
+Place the floor below the falling sprite and line up their collision shapes. Run the game and observe where the sprite comes to rest. If it falls past the floor, check that global physics is on, both sprites have collision enabled, and their collision shapes overlap horizontally. Gravity and Immovable are mutually exclusive for a given sprite.
+
+For precise placement, see [SPX coordinate systems](/docs/spx/coordinate-systems).

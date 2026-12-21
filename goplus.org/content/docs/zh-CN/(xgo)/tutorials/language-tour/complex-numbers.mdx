@@ -1,0 +1,61 @@
+---
+title: 复数
+description: "创建复数，读取实部和虚部，并进行复数运算。"
+---
+
+每段程序单独保存。先运行 `xgo run complex-1.xgo`，再把命令中的文件名换成下一段的文件名。
+
+XGo 的两种复数类型是 `complex64` 和 `complex128`。可以用内置函数 `complex` 创建复数，也可以写成表达式 `10 + 11i`。其中 `11i` 是虚数字面量。
+
+## 初始化复数
+
+两种写法得到相同的值。
+
+```xgo title="complex-1.xgo"
+c1 := complex(10, 11) // constructor init
+c2 := 10 + 11i        // complex number init syntax
+println c1, c2
+```
+
+```text
+(10+11i) (10+11i)
+```
+
+## 读取两个部分
+
+复数由实部和虚部组成。使用 `real` 和 `imag` 读取这两个部分。
+
+```xgo title="complex-2.xgo"
+cc := complex(23, 31)
+realPart := real(cc) // gets real part
+imagPart := imag(cc) // gets imaginary part
+println realPart, imagPart
+```
+
+```text
+23 31
+```
+
+## 计算复数
+
+复数支持加法、减法、乘法和除法。示例先把两个复数相加，再读取结果的实部和虚部。
+
+```xgo title="complex-3.xgo"
+c11 := complex(10, 11) // constructor init
+c22 := 10 + 11i        // complex number init syntax
+
+ccc := complex(2, 3)
+cc2 := 4 + 5i            // complex initializer syntax a + ib
+cc3 := c11 + c22         // addition just like other variables
+println "Add: ", cc3     // prints "Add:  (20+22i)"
+re := real(cc3)          // get real part
+im := imag(cc3)          // get imaginary part
+println ccc, cc2, re, im // prints (2+3i) (4+5i) 20 22
+```
+
+```text
+Add:  (20+22i)
+(2+3i) (4+5i) 20 22
+```
+
+注意加法用的是 `c11` 和 `c22`，两个值都是 `10 + 11i`。`ccc` 和 `cc2` 只在最后一行输出，所以和的实部是 `20`，虚部是 `22`。

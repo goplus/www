@@ -1,0 +1,10 @@
+---
+title: 编译目标
+description: 为 LLGo 构建选择原生目标、WebAssembly 配置或嵌入式开发板。
+---
+
+先确定程序要在哪里运行。目标配置决定可执行文件或固件的格式，也决定可用的运行时服务。
+
+- 查询目标名称、操作系统、架构和可用的运行时设置。[目标参考](/zh-CN/docs/llgo/compilation-targets/targets)
+- 为浏览器或 Node.js 选择 Emscripten 配置，或为兼容的独立运行时选择 WASI 配置。[WebAssembly 开发](/zh-CN/docs/llgo/compilation-targets/webassembly)
+- 选择开发板，确认固件格式，再为设备或模拟器构建固件。[嵌入式开发](/zh-CN/docs/llgo/compilation-targets/embedded)

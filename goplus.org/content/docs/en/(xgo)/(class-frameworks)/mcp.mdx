@@ -1,0 +1,101 @@
+---
+title: MCP server and tests in XGo
+sidebarTitle: MCP
+description: Build a greeting tool using MCP classfiles and test it locally with mcptest.
+---
+
+Create a Model Context Protocol (MCP) server that handles a greeting request. The test uses a mocked server and sends an MCP tool call locally.
+
+## Create a module
+
+Install XGo and run these commands in an empty directory.
+
+```sh
+xgo mod init example.com/mcphello
+go get github.com/goplus/mcp@v0.9.8
+```
+
+In `go.mod`, set the comment on the MCP dependency to `//xgo:class` so XGo loads its class framework.
+
+Save this server declaration as `main_mcp.gox`.
+
+```xgo title="main_mcp.gox"
+server "Greeting Demo", "1.0.0"
+```
+
+Save this tool as `hello_tool.gox`. The tool schema declares a required string named `name`, and the body reads it through the class framework's environment expression.
+
+```xgo title="hello_tool.gox"
+tool "helloWorld", => {
+    description "Say hello to someone"
+    string "name", => {
+        required
+        description "Name of the person to greet"
+    }
+}
+
+name, ok := ${name}.(string)
+if !ok {
+    return newError("name must be a string")
+}
+
+return text("Hello, ${name}!")
+```
+
+## Test the tool
+
+Save this test as `hello_mtest.gox`.
+
+```xgo title="hello_mtest.gox"
+mock new(MCPApp)
+
+initialize nil
+ret {}
+
+call "helloWorld", {"name": "Ken"}
+ret {
+    "content": [{"type": "text", "text": "Hello, Ken!"}],
+}
+```
+
+Run the test.
+
+```sh
+xgo mod tidy
+xgo test -v .
+```
+
+The test runner reports `PASS`. The assertion checks that the tool response contains the text `Hello, Ken!`. To run the server for a client, use `xgo run .`. MCP also provides `_res.gox` classfiles for resources and resource templates, and `_prompt.gox` classfiles for prompts.
+
+See [Classfiles](/docs/toolchain/classfiles) for how suffixes select classes in a framework.
+
+Before upgrading a server dependency, check the [MCP release notes](/changelog?project=goplus/mcp).
+
+## Test tools, prompts, and resources
+
+Start in an empty directory with Git and the XGo CLI at revision `c70869bd`. These tests run from the framework checkout and exercise requests through its test client.
+
+```sh
+git clone https://github.com/goplus/mcp.git
+cd mcp
+git checkout --detach e0f03ac7350af7434cf4c5dbf119e9588ee346c5
+xgo test -count=1 ./demo/calc ./demo/compobj ./demo/hello ./demo/prompt ./demo/resource
+```
+
+| Package in `demo/` | Request and result |
+| --- | --- |
+| `calc` | Call `calculate` with 2 and 3. Multiplication returns the text `6` and addition returns `5`. Dividing by zero returns `isError: true`. |
+| `compobj` | List the tools and inspect the schema for `profile.works`, an array of employment records. Call `compositeObject` with a nested profile. The test checks the schema and prints the response. |
+| `hello` | List `helloWorld`, then call it with `Ken`. The returned content contains `Hello, Ken!`. |
+| `prompt` | Request `greeting` with a name or `codeReview` with a pull request number. The latter returns a text message and a resource containing a diff. |
+| `resource` | Read `docs://readme`, then `users://123/profile`. The second response has MIME type `application/json` and contains the user ID. |
+
+### Trace progress notifications
+
+In this checkout `demo/longruntool/longrun_mtest.gox` makes one call with a progress token and one without. With XGo `c70869bd`, running `xgo test -count=1 ./demo/longruntool` on the original source produces the Go compiler diagnostic `mcp.ProgressToken (type) is not an expression`. To run the test, edit `demo/longruntool/longrun_tool.gox`. Replace `progressToken := metaProgressToken` with `var token any = metaProgressToken`. In the handler, also change `if progressToken != nil` to `if token != nil` and the value of the `"progressToken"` entry to `token`. Keep the JSON field name.
+
+```sh
+xgo test -count=1 -v ./demo/longruntool
+```
+
+The first call logs three `notifications/progress` payloads with progress values 1, 2, and 3, all with token 1 and total 3. The second call finishes without emitting a progress notification.

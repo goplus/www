@@ -1,0 +1,71 @@
+---
+title: Coordinate Kiko and Jenny
+description: Run CodeKiko chapters 9 and 10 to switch the active sprite, exchange messages, and share farm functions.
+---
+
+Finish the two-character controls and check that the same key moves whichever sprite you last clicked. Use the existing assets and scripts in the linked [CodeKiko projects](/docs/xbuilder/code-kiko).
+
+## 9. Give each sprite a script
+
+Open [project 47](https://x.qiniu.com/editor/curator/Coding-Course-47/sprites/Kiko/code). In the stage script, `followRole` is a string. The stage's `onStart` sets it to `Kiko.name`.
+
+Copy Kiko's keyboard and click handlers into Jenny's script. Each sprite's `name` refers to that sprite. The click handler sets `followRole = name`. Each key handler checks `followRole == name` before changing the heading or stepping.
+
+1. Run and press the arrow keys. Kiko should move.
+2. Click Jenny and press the same keys. Jenny should move.
+3. Click Kiko and check that the controls switch back.
+
+To try the course's WASD version, replace `KeyUp`, `KeyLeft`, `KeyDown`, and `KeyRight` with `KeyW`, `KeyA`, `KeyS`, and `KeyD` in both scripts. Leave the headings and selection checks in place.
+
+In [project 48](https://x.qiniu.com/editor/curator/Coding-Course-48/sprites/Kiko/code), apply the same pattern to the farm controls and the separate energy variables on each sprite. Use the arrow keys for movement so Q, W, and R can retain their planting, watering, and resting roles. Set the stage's initial `followRole` to `Kiko.name` and add the click handler to each sprite.
+
+## 9. Send a greeting between sprites
+
+Open [project 49](https://x.qiniu.com/editor/curator/Coding-Course-49/sprites/Kiko/code). Kiko's `onStart` shows a greeting with `say "你好 Jenny"` and sends `broadcast "hello"`. Complete Jenny's existing listener.
+
+```xgo title="Jenny.spx"
+onMsg "hello", => {
+    wait 1
+    say "你好 Kiko"
+}
+```
+
+Run the preview. Kiko should speak first. Jenny's handler waits one second before replying. `broadcast` starts the matching `onMsg` handlers without waiting for them to finish. `wait` delays the rest of the current handler. Use `say message, seconds` when a bubble should disappear after a set duration.
+
+In [project 51](https://x.qiniu.com/editor/curator/Coding-Course-51/sprites/Kiko/code), combine sprite selection with messages. The stage broadcasts `"Win"` when the collection target is reached and `"Lost"` when the timer expires. Inspect the matching handlers in the stage and sprite scripts. Check both outcomes in the preview.
+
+## 10. Split farm actions into functions
+
+Open [project 52](https://x.qiniu.com/editor/curator/Coding-Course-52/sprites/Kiko/code). Keep the movement handlers and fill in the three functions in Kiko's script. The Q, W, and E handlers already call `plant`, `water`, and `harvest`.
+
+Start each function with `f, ok := findFarm(xpos, ypos)` and act only when `ok` is true. Use the farm methods supplied by the project.
+
+| Function | Work to put in the function |
+| --- | --- |
+| `plant()` | Call `f.planting(xpos, ypos)`. On success, turn toward the returned radish, move with `step distanceTo(rad)-20`, and show it with `rad.show`. |
+| `water()` | Call `f.findPlant(xpos, ypos)`. On success with an immature radish, approach it, call `rad.Water()`, play `animateAndWait "浇水"`, and restore the `"默认"` animation with `animate "默认", true`. |
+| `harvest()` | Call `f.findPlant(xpos, ypos)`. On success with a mature radish, turn toward it and use `stepTo rad` so the project's touch handler collects it. |
+
+Move onto a farm before testing. Press Q on an empty plot, W near an immature plant, and E after it matures. Each operation uses the farm lookup and maturity checks in its own function.
+
+## 10. Share functions through the stage
+
+Use [project 54](https://x.qiniu.com/editor/curator/Coding-Course-54/sprites/Kiko/code) to apply the chapter's shared-function pattern. Its stage has starters for `moveDir(s Sprite, dir Direction, n float64)`, `plant(s Sprite)`, `water(s Sprite)`, and `harvest(s Sprite)`. Each returns early if `s.name != followRole`. Inside the shared functions, use `s.heading`, `s.xpos`, `s.ypos`, and `s.step` so the actions affect the sprite that the caller passed in.
+
+Complete `moveDir` by changing `s` to the requested heading with `s.setHeading dir` when its heading differs, then using `s.step n`. Complete the farming functions with the same steps as in project 52, using `s` for the actor. The project supplies `findFarm` and the `planting` and `findPlant` farm methods.
+
+In each sprite, add handlers that pass `this`, the current sprite. Use the corresponding key and direction for the other three arrow keys, and add `water this` on W and `harvest this` on E.
+
+```xgo title="Kiko.spx"
+onKey KeyRight, => {
+    moveDir this, Right, 20
+}
+
+onKey KeyQ, => {
+    plant this
+}
+```
+
+The stage starts with Kiko selected. In the preview, switch to Jenny and test an arrow key and a farm action on the selected sprite. Keep each sprite's click handler so you can switch back.
+
+Continue with [practice set 3](/docs/xbuilder/code-kiko/practice#practice-set-3-build-a-game).

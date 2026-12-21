@@ -1,0 +1,27 @@
+{
+  "title": "工具与工程实践",
+  "pages": [
+    "---CLI 与编辑器---",
+    "command-reference",
+    "environment",
+    "playground",
+    "repl",
+    "vscode",
+    "xgolsw",
+    "xgols",
+    "gsh",
+    "---构建与测试---",
+    "modules",
+    "pack-project-configuration",
+    "test-package",
+    "code-coverage",
+    "debug-and-profile",
+    "---代码风格与源码工具---",
+    "code-style",
+    "tooling-conventions",
+    "inspect-source",
+    "load-and-check-packages",
+    "embed-tpl",
+    "html-query-cli"
+  ]
+}

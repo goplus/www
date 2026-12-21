@@ -1,0 +1,165 @@
+---
+title: Methods and packages by example
+description: Compare method receivers, compose structs with embedded fields, and call an exported method from another package.
+---
+
+Save each example in its own `.xgo` file and run it with `xgo run <filename>`. The package example has its own file layout and commands.
+
+## Value and pointer receivers
+
+Read a tally through a value receiver and update it through a pointer receiver.
+
+```xgo title="receivers.xgo" playground
+type Tally struct {
+    count int
+}
+
+func (t Tally) Total() int {
+    return t.count
+}
+
+func (t *Tally) Add(n int) {
+    t.count += n
+}
+
+tally := Tally{count: 2}
+echo tally.Total()
+tally.Add(3)
+echo tally.Total()
+```
+
+```text
+2
+5
+```
+
+Total receives a copy of the tally. Add receives a pointer to the original tally. The variable is addressable, so tally.Add(3) can use its address automatically. Increase the argument to see the new total.
+
+## Method values and expressions
+
+Save the same method in two forms and call each form.
+
+```xgo title="method-forms.xgo" playground
+type Offset int
+
+func (o Offset) Shift(n int) int {
+    return int(o) + n
+}
+
+base := Offset(10)
+var shift func(int) int = base.Shift
+var apply func(Offset, int) int = Offset.Shift
+echo shift(2)
+echo apply(Offset(20), 2)
+```
+
+```text
+12
+22
+```
+
+The method value binds the receiver when it is created. A method expression leaves the receiver as the first argument. Try a different receiver in the second call.
+
+Place a zero-argument method on a line by itself to call it using XGo command syntax. In an assignment to a function variable, the same selector produces a method value that you can call later.
+
+```xgo title="method-statement.xgo"
+type Signal string
+
+func (s Signal) Report() {
+    echo "Signal:", string(s)
+}
+
+signal := Signal("ready")
+signal.Report
+var report func() = signal.Report
+echo "Saved the method"
+report()
+```
+
+```text
+Signal: ready
+Saved the method
+Signal: ready
+```
+
+## Embedded fields
+
+Give a reading an embedded label, then declare a second method with the same name on the outer type.
+
+```xgo title="embedded.xgo" playground
+type Label string
+
+func (l Label) Text() string {
+    return string(l)
+}
+
+type PlainReading struct {
+    Label
+}
+
+type Reading struct {
+    Label
+}
+
+func (r Reading) Text() string {
+    return "Reading: " + r.Label.Text()
+}
+
+plain := PlainReading{Label: "wind"}
+reading := Reading{Label: "rain"}
+echo plain.Text()
+echo reading.Text()
+echo reading.Label.Text()
+```
+
+```text
+wind
+Reading: rain
+rain
+```
+
+PlainReading promotes Label.Text, so callers can use plain.Text(). Reading declares its own Text method. Use reading.Label.Text() to select the embedded method explicitly.
+
+## Package visibility
+
+Create a small Go package and use it from an XGo program. Save both files under the same directory, with the Go file inside a `meter` subdirectory.
+
+```go title="meter/meter.go" localOnly
+package meter
+
+type Meter struct {
+    count int
+}
+
+func New(count int) Meter {
+    return Meter{count: count}
+}
+
+func (m Meter) Count() int {
+    return m.count
+}
+```
+
+```xgo title="main.xgo" localOnly
+import "example.com/mixgo/meter"
+
+reading := meter.New(6)
+echo reading.Count()
+```
+
+From the directory containing `main.xgo`, run these commands.
+
+```sh
+xgo mod init example.com/mixgo
+xgo run .
+```
+
+```text
+6
+```
+
+In the Go package, the capitalized names `New` and `Count` are exported. The field `count` is package-private, so callers go through the method. In this example, construction and access are visible to the main program, while the field remains owned by the package.
+
+Further reading
+
+- [Go specification on method sets](https://go.dev/ref/spec#Method_sets) and [exported identifiers](https://go.dev/ref/spec#Exported_identifiers)

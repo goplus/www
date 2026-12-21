@@ -1,0 +1,33 @@
+---
+title: 常量
+description: "声明常量，再把数值常量用于运算、类型转换和函数调用。"
+---
+
+保存为 `constants.xgo`，运行 `xgo run constants.xgo`。
+
+用 `const` 为一个值命名，再用这个名字参与计算。常量可以是字符、字符串、布尔值或数值。可以写 `var` 声明的地方，也可以写 `const` 声明。
+
+```xgo title="constants.xgo"
+import (
+    "math"
+)
+const s string = "constant"
+
+println s
+const n = 500000000
+const d = 3e20 / n
+println d
+println int64(d)
+println math.sin(n)
+```
+
+```text
+constant
+6e+11
+600000000000
+-0.28470407323754404
+```
+
+`s` 的声明明确指定了 `string` 类型。`n` 和 `d` 的声明都没有指定数值类型。XGo 在编译时以任意精度计算数值常量表达式，这里的 `3e20 / n` 恰好等于 600,000,000,000。
+
+无类型数值常量用在需要具体类型的地方时，就会取得相应的类型。`int64(d)` 显式地把值转换为 `int64`。给已有类型的变量赋值、把常量作为实参传给函数，也可以确定它的类型。这里 `math.sin` 接收一个 `float64` 参数，所以 `n` 会以 `float64` 类型传入。

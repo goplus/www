@@ -1,0 +1,93 @@
+---
+title: Exceptions
+description: "Follow a panic through deferred calls and recover its value as an error."
+---
+
+Save each program separately. Run `xgo run exceptions-1.xgo` for the first one, then substitute the filename shown above each subsequent program.
+
+Trigger a panic and follow the order of the deferred calls. Then recover from a second panic and return its value as an error.
+
+## Panic
+
+The built-in `panic` function stops normal execution in the current goroutine. Reserve it for rare situations where the function and its callers cannot safely continue. The first program deliberately terminates with a nonzero exit status.
+
+```xgo title="exceptions-1.xgo" verify="xgo run exceptions-1.xgo"
+import (
+    "errors"
+)
+
+func A() {
+    defer println("Then we can't save the earth!")
+    B()
+}
+
+func B() {
+    defer println("And if it keeps getting hotter...")
+    C()
+}
+
+func C() {
+    defer println("Turn on the air conditioner...")
+    Break()
+}
+
+func Break() {
+    defer println("If it's more than 30 degrees...")
+    panic(errors.New("Global Warming!!!"))
+    println("Goodbye!")
+}
+
+A()
+```
+
+Expect a panic. The output below stops at the first line of the diagnostic.
+
+```text
+If it's more than 30 degrees...
+Turn on the air conditioner...
+And if it keeps getting hotter...
+Then we can't save the earth!
+panic: Global Warming!!!
+```
+
+`Break` panics with `Global Warming!!!`, so it never reaches the `Goodbye!` line. The deferred calls in `Break`, `C`, `B`, and `A` run in that order as the panic travels back through the calls. The unhandled panic terminates the program and prints a stack trace. File paths, line numbers, and addresses in that trace may vary.
+
+## Recover
+
+To turn a panic into a returned error, call `recover()` directly inside a deferred function in the same goroutine. It returns the value passed to `panic`. Here `TooLate` panics with an `error`, so `r.(error)` retrieves the error for the named result `err`.
+
+```xgo title="exceptions-2.xgo"
+import (
+    "errors"
+)
+
+func saveEarth() (err error) {
+
+    defer func() {
+        if r := recover(); r != nil {
+            err = r.(error)
+        }
+    }()
+    TooLate()
+    return
+}
+
+func TooLate() {
+    A()
+    panic(errors.New("Then there's nothing we can do"))
+}
+
+func A() {
+    defer println("If it's more than 100 degrees...")
+}
+
+err := saveEarth()
+println(err)
+```
+
+```text
+If it's more than 100 degrees...
+Then there's nothing we can do
+```
+
+`A` returns normally and its deferred call prints the first line. When `TooLate` panics, the deferred function in `saveEarth` runs before `saveEarth` returns to its caller. It recovers and sets `err`, so the caller can print `Then there's nothing we can do`.

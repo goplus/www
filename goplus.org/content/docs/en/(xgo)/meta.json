@@ -1,0 +1,28 @@
+{
+  "title": "XGo",
+  "description": "Learn the XGo language and its toolchain.",
+  "root": true,
+  "icon": "XGoMark",
+  "pages": [
+    "index",
+    "concepts/why-xgo",
+    "xgo-from-scratch",
+    "xgo-for-go-developers",
+    "---Applications---",
+    "applications/engineering",
+    "applications/stem-education",
+    "applications/data-science",
+    "---Learn XGo---",
+    "getting-started",
+    "tutorials",
+    "interoperability",
+    "reference",
+    "(class-frameworks)",
+    "toolchain",
+    "examples",
+    "ecosystem/index",
+    "resources",
+    "ai",
+    "contributing"
+  ]
+}

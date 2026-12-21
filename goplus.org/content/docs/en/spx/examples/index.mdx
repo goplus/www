@@ -1,0 +1,52 @@
+---
+title: SPX game examples
+description: Run the seven demos shipped with SPX v4.0.2 and trace features in complete games from earlier releases.
+---
+
+Run a demo from the SPX `v4.0.2` checkout to see how stage code, sprite scripts, and assets fit together. Follow the [first-game setup](/docs/spx) and run the commands below from the root of that checkout.
+
+## Demos shipped with SPX v4.0.2
+
+`make list-demos` lists the seven demo directories and their indices. To start a specific demo, use the command in its row. Close the game window before starting another one.
+
+| Command | What to observe | Where to look |
+| --- | --- | --- |
+| `spx run --path tutorial/00-Blank` | An empty 480 by 360 stage opens. | `main.spx` starts empty. `assets/index.json` sets the stage size. [Add a stage event](#add-a-stage-event) |
+| `spx run --path tutorial/00-Hello` | Calf displays a greeting as the game starts. | `Calf.spx` registers `onStart`. [Edit the greeting](/docs/spx#run-hello-and-edit-its-script) |
+| `spx run --path tutorial/01-Weather` | Kai asks a question, Jaime answers, and Kai continues. | The first `broadcast` in `Kai.spx` triggers an `onMsg` handler in `Jaime.spx`. [Pass a message](/docs/spx/tutorials/messages-and-state#hand-the-conversation-to-another-sprite) |
+| `spx run --path tutorial/02-Dragon` | Dragon wanders until it touches Shark. The score monitor increases after contact. | `Dragon.spx` increments `score` and `assets/index.json` binds the monitor to it. [Change the score increment](/docs/spx/tutorials/messages-and-state#change-the-value-a-monitor-displays) |
+| `spx run --path tutorial/03-Clone` | Click Calf to create a clone with an ID. While a clone remains, click the arrow to undo the last clone. | `Calf.spx` keeps its own `id` and `main.spx` holds the shared `gid` counter. `Arrow.spx` broadcasts the undo. [Follow the clone's ID](/docs/spx/tutorials/clones-and-animation#identify-the-most-recent-clone) |
+| `spx run --path tutorial/04-Bullet` | Move the pointer to steer the plane while it fires. Bullets disappear at the stage boundary. | `MyAircraft.spx` creates bullet clones. `Bullet.spx` moves them and destroys them at the edge. [Change the firing interval](/docs/spx/tutorials/clones-and-animation#change-the-firing-interval) |
+| `spx run --path tutorial/05-Animation` | Aim below a falling enemy. Hit a single enemy three times to trigger its death animation. | `SmallEnemy.spx` counts the hits and calls `die`. The enemy asset configuration defines the frames. [Change the animation speed](/docs/spx/tutorials/clones-and-animation#slow-down-the-hit-animation) |
+
+## Add a stage event
+
+Use Blank to check a stage event before adding any sprites. Save the following in `tutorial/00-Blank/main.spx`.
+
+```xgo title="main.spx" verify="spx run --path tutorial/00-Blank --headless"
+onStart => {
+    println "Stage started"
+}
+```
+
+From the checkout root, run the game without opening a window.
+
+```sh
+spx run --path tutorial/00-Blank --headless
+```
+
+```text
+Stage started
+```
+
+Press Ctrl+C to end the run. Continue with the [SPX tutorial path](/docs/spx/tutorials) to add sprites, messages, and collisions.
+
+## Complete games from earlier releases
+
+Choose a game to trace a feature from the stage script into its sprites. Each walkthrough links to the exact source revision and identifies the launch command for that release.
+
+| Game | SPX in its `go.mod` | What to trace |
+| --- | --- | --- |
+| [AircraftWar](/docs/spx/examples/aircraft-war) | v1.0.0 | Follow the battle messages to the shared score and the win condition. |
+| [FlappyCalf](/docs/spx/examples/flappy-calf) | v1.1.0 | Follow an input event through the calf’s movement and the pipe clones. |
+| [MazePlay](/docs/spx/examples/maze-play) | v1.1.0 | Follow arrow-key input and collision checks through the maze. |

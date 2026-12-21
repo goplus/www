@@ -1,0 +1,94 @@
+---
+title: 指针
+description: "获取地址，通过指针修改值，再跟踪多级指针。"
+---
+
+每段程序单独保存。先运行 `xgo run pointer-1.xgo`，再把命令中的文件名换成下一段的文件名。
+
+## 获取地址
+
+指针保存内存地址。在变量名前加 `&` 就能创建指针。指针类型以 `*` 开头，后面写地址中保存的值的类型。指向 `int` 的指针类型是 `*int`。
+
+```xgo title="pointer-1.xgo" verify="xgo run pointer-1.xgo"
+first := 100
+var second *int = &first
+first++
+println("First:", first)
+println("Second:", second)
+```
+
+以下是一次运行的结果。
+
+```text
+First: 101
+Second: 0x28f41b91e020
+```
+
+指针类型固定。这里的指针可以指向 `int`，不能指向 `float64`。
+
+## 跟随指针
+
+解引用就是读取地址处的值。在指针表达式前加 `*`。语句 `*second++` 会把 `second` 指向的整数加一。
+
+```xgo title="pointer-2.xgo"
+first := 100
+second := &first
+first++
+*second++
+var myNewPointer *int
+myNewPointer = second
+*myNewPointer++
+println("First:", first)
+println("Second:", *second)
+```
+
+```text
+First: 103
+Second: 103
+```
+
+`second` 和 `myNewPointer` 保存同一个地址。通过任一指针都能访问 `first`，所以通过其中一个指针递增后，另一个指针读到的值也会变化。
+
+这里有两个值。`first` 是整数，`second` 是保存它的地址的指针值。指针值可以赋给另一个变量，也可以传给函数。
+
+## 理解 nil 值
+
+声明指针但不给它初始值时，零值是 `nil`。打印它是安全的。跟随未初始化的指针会触发运行时错误。
+
+```xgo title="pointer-3.xgo" verify="xgo run pointer-3.xgo"
+first := 100
+var second *int
+println(second)
+second = &first
+println(second)
+```
+
+以下是一次运行的结果。
+
+```text
+<nil>
+0x3e6522cd4160
+```
+
+第一次打印得到 nil 指针。执行 `second = &first` 后，第二次打印会得到运行时地址。这个地址每次运行都可能不同。
+
+## 指向另一个指针
+
+指针可以保存另一个指针的地址。跟随指针链时，每一层都要写一个 `*`。
+
+```xgo title="pointer-4.xgo"
+first := 100
+second := &first
+third := &second
+println(first)
+println(*second)
+println(**third)
+```
+
+```text
+100
+100
+100
+```
+
+`*second` 通过第一层指针读出整数。`**third` 先读出 `second` 中保存的指针，再读出 `first` 中保存的整数。

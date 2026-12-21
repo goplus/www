@@ -1,0 +1,114 @@
+---
+title: 使用 llcppg 生成 C 和 C++ 绑定
+description: 从 C 头文件生成 Go 声明，再用 LLGo 调用原生函数。
+---
+
+用 `llcppg` 为一个 C 函数生成 Go 绑定，再用 LLGo 编译函数并从 Go 程序调用它。示例环境为 macOS amd64，使用 llcppg `v0.13.7`、LLGo `v1.0.10`、Go `1.27.4` 和 LLVM `22.1.4`。同一生成器也能读取 C++ 头文件。
+
+## 构建生成器
+
+准备 LLGo 原生工具链，并安装同时提供 `llvm-config` 和 libclang 的 LLVM。将对应的 LLVM `bin` 目录加入 `PATH`。LLGo 的 macOS 发行包附带的 Clang 工具链包含两者。macOS 原生构建还需要 Xcode Command Line Tools、Boehm GC 以及它的 `pkg-config` 元数据。 [安装 LLGo](/zh-CN/docs/llgo/getting-started/installation)
+
+在可以新建两个子目录的位置检查工具版本，再从发行标签构建生成器。
+
+```sh
+go version
+llgo version
+llvm-config --version
+pkg-config --libs bdw-gc
+git clone --branch v0.13.7 --depth 1 https://github.com/goplus/llcppg.git
+cd llcppg
+llgo build -ldflags="-extldflags=$(pkg-config --libs-only-L bdw-gc)" -o llcppg ./cmd/llcppg
+LLCPPG="$PWD/llcppg"
+cd ..
+```
+
+生成器本身也需要链接 libclang。其 Clang 绑定先在 `llvm-config --libdir` 输出的目录中查找 `-lclang`，再尝试链接器默认的搜索路径。
+
+## 从头文件生成包
+
+新建模块，为输入头文件和生成的包分别准备目录。运行生成器前先添加 C 类型包。生成器会根据当前模块的依赖找到并读取这个包的 `llcppg.pub` 元数据。
+
+```sh
+mkdir -p llcppg-demo/headers llcppg-demo/nativeadd/_wrap
+cd llcppg-demo
+go mod init example.com/llcppg-demo
+go get github.com/goplus/lib/c@v0.7.1
+```
+
+将函数声明保存为 `headers/add.h`。
+
+```c title="headers/add.h"
+int add(int a, int b);
+```
+
+将配置保存为 `headers/llcppg.cfg`。`Name` 指定 Go 包名，`Dir` 指定头文件目录，路径相对于配置文件所在目录。
+
+```json title="headers/llcppg.cfg"
+{
+  "Name": "nativeadd",
+  "Language": "c",
+  "Dir": "."
+}
+```
+
+命令的第一个参数是输出目录，第二个是输入目录。
+
+```sh
+"$LLCPPG" ./nativeadd ./headers
+ls nativeadd
+```
+
+生成器会写出 `add.go` 和 `llcppg.pub`。打开 `add.go`，找到 `func Add(a c.Int, b c.Int) c.Int` 及其与 C 符号 `add` 的绑定。头文件声明了函数签名，下面再提供实现。
+
+## 链接实现并调用函数
+
+将函数保存为 `nativeadd/_wrap/add.c`。
+
+```c title="nativeadd/_wrap/add.c"
+#include "../../headers/add.h"
+
+int add(int a, int b) {
+    return a + b;
+}
+```
+
+将构建配置保存为 `nativeadd/native.go`，与生成的 Go 文件放在同一目录。LLGo 构建这个包时会编译 C 文件。
+
+```go title="nativeadd/native.go" verify='llgo run -ldflags="-extldflags=$(pkg-config --libs-only-L bdw-gc)" .'
+package nativeadd
+
+const LLGoFiles = "_wrap/add.c"
+```
+
+将调用代码保存为 `main.go`。
+
+```go title="main.go" verify='llgo run -ldflags="-extldflags=$(pkg-config --libs-only-L bdw-gc)" .'
+package main
+
+import (
+    "fmt"
+
+    "example.com/llcppg-demo/nativeadd"
+)
+
+func main() {
+    fmt.Println(nativeadd.Add(19, 23))
+}
+```
+
+运行模块。
+
+```sh
+llgo run -ldflags="-extldflags=$(pkg-config --libs-only-L bdw-gc)" .
+```
+
+```text
+42
+```
+
+## 为现有库编写配置
+
+为外部库生成绑定时，将 `Language` 设为 `c` 或 `c++`，在 `Dir` 中指定公开头文件的目录。需要只处理部分头文件时，使用 `Files` 选出具体文件。可在配置的 `LLGoPackage` 字段中填写库的链接参数。设置 `CFlags` 后，生成器还可以为部分内联函数或方法生成原生包装代码。对照原始头文件审阅生成的声明与包装代码。
+
+如果遗漏声明，检查配置选中了哪些头文件和功能宏。如果 LLGo 报告符号无法解析，运行 `llgo build -x .` 并检查库的搜索路径和目标架构。使用计划发布时所采用的库和编译器版本测试指针所有权、原生布局和回调。 [C 类型映射](/zh-CN/docs/llgo/reference-and-internals/reference/c-types) · [调用约定](/zh-CN/docs/llgo/reference-and-internals/reference/calling-conventions)

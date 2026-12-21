@@ -1,0 +1,86 @@
+---
+title: Build a class framework
+description: Define a project class and a work class in Go, register them in gox.mod, and run an XGo application.
+---
+
+Build a small workflow framework in Go and run it from an XGo application. The application prints a heading and runs an inventory step. The filename suffixes tell XGo which base type to use for each file.
+
+## Set up two local modules
+
+With [Go and XGo installed](/docs/getting-started/installation), run these commands in a new, empty directory outside any existing Go workspace.
+
+```sh
+mkdir framework app
+(cd framework && go mod init example.com/workflow)
+(cd app && go mod init example.com/daily)
+go work init ./framework ./app
+```
+
+Add the following line to `app/go.mod`, keeping the module and Go version that `go mod init` wrote. The class marker tells XGo to load the dependency's `gox.mod`. The Go workspace lets the tools find the dependency locally.
+
+```text title="app/go.mod (addition)"
+require example.com/workflow v0.0.0 //xgo:class
+```
+
+## Define the framework
+
+```text title="framework/gox.mod"
+xgo 1.7
+
+project *_workflow.gox Flow example.com/workflow
+class *_step.gox Step
+```
+
+XGo recognizes `*_workflow.gox` as the project classfile and `*_step.gox` as a work classfile. Both patterns use dedicated suffixes so XGo can distinguish them from ordinary `.gox` files.
+
+```go title="framework/workflow.go" verify="cd app && xgo run ."
+package workflow
+
+const XGoPackage = true
+
+type Flow struct{}
+type Step struct{}
+
+type Project interface {
+	MainEntry()
+}
+
+type Work interface {
+	Main()
+}
+
+func XGot_Flow_Main(project Project, steps ...Work) {
+	project.MainEntry()
+	for _, step := range steps {
+		step.Main()
+	}
+}
+```
+
+`XGoPackage` enables XGo to recognize the `XGot_Flow_Main` naming convention. This [template receiver method](/docs/reference/template-receiver-method) receives the generated project and work class instances. The Go framework decides when to call each entry method.
+
+## Write and run the application
+
+```xgo title="app/daily_workflow.gox" verify="cd app && xgo run ."
+echo "Daily workflow"
+```
+
+```xgo title="app/inventory_step.gox" verify="cd app && xgo run ."
+echo "Check inventory"
+```
+
+From the workspace root, switch to the application module and run it.
+
+```sh
+cd app
+xgo run .
+```
+
+```text
+Daily workflow
+Check inventory
+```
+
+While in `app`, run `xgo go .` and open `xgo_autogen.go`. Find `(*daily).MainEntry`, `(*inventory).Main`, and the call to `workflow.XGot_Flow_Main`. XGo turns the top-level code in the two files into those entry methods and passes their instances to the framework.
+
+Read the [class framework guide](/docs/toolchain/classfiles) for more framework examples and the [gox.mod reference](/docs/toolchain/gox-mod) for file patterns and class options.

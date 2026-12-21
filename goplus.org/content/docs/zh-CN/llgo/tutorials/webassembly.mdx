@@ -1,0 +1,201 @@
+---
+title: 构建并运行 WebAssembly 程序
+description: 为 WASI 或 Emscripten 选择目标配置，在对应宿主环境中运行 LLGo 生成的程序。
+---
+
+用 LLGo `v1.0.10` 为两种 WebAssembly 目标编译同一个 Go 程序。WASI 版本用 LLGo 维护的 Wasmer 分支运行，Emscripten 版本分别在 Node.js 和 Chrome 或 Chromium 中运行。每次都会输出 `Hello, LLGo`。下文使用 Unix shell 语法。[安装 LLGo](/zh-CN/docs/llgo/getting-started/installation)
+
+## 准备 Go 包
+
+可以复用入门教程中的 Go 包，也可以用以下命令创建新模块，并将示例代码保存为 `main.go`。[编译第一个 Go 程序](/zh-CN/docs/llgo/getting-started/first-program)
+
+```sh
+mkdir llgo-wasm-hello
+cd llgo-wasm-hello
+go mod init example.com/llgohello
+```
+
+```go title="main.go" verify="llgo build -target=wasi -o hello-wasi.wasm ."
+package main
+
+import "fmt"
+
+func main() {
+	fmt.Println("Hello, LLGo")
+}
+```
+
+后续命令都在这个目录中执行。先查看每个目标的 WebAssembly 配置类型（profile）和实现（provider）。
+
+```sh
+llgo env -target=wasi LLGO_TARGET_WASM_PROFILE LLGO_TARGET_WASM_PROVIDER
+llgo env -target=emscripten LLGO_TARGET_WASM_PROFILE LLGO_TARGET_WASM_PROVIDER
+```
+
+第一条命令输出 `w32` 和 `wasi`，第二条输出 `j32` 和 `emscripten`。用 `llgo env -json -target=wasi` 或 `llgo env -json -target=emscripten` 查看完整配置。关注 `LLGO_TARGET_LLVM_TARGET`、`LLGO_TARGET_GOOS`、`LLGO_TARGET_GOARCH` 和 `LLGO_TARGET_EMULATOR`。没有前缀的 `GOOS` 和 `GOARCH` 描述的是当前 Go 环境。[WebAssembly 目标配置](/zh-CN/docs/llgo/reference-and-internals/reference/webassembly)
+
+## 在 WASI 宿主中运行
+
+LLGo 的 WASI 目标使用支持线程的 WASI Preview 1 接口。配套运行器是 LLGo 维护的 Wasmer 分支，版本为 `llgo-v7.5.0.2`。以下命令适用于 Apple 芯片的 Mac，以及 x86-64、Arm64、RISC-V 64 架构的 Linux。使用 Intel Mac 时，可以在本机编译 WASI 产物并交给上述宿主执行，也可以直接尝试下文的 Emscripten 示例。
+
+```sh
+mkdir -p ../llgo-wasm-tools
+wasm_tools="$(cd ../llgo-wasm-tools && pwd)"
+(
+  set -e
+  cd "$wasm_tools"
+  case "$(uname -s)-$(uname -m)" in
+    Darwin-arm64) asset=wasmer-darwin-arm64.tar.gz ;;
+    Linux-x86_64) asset=wasmer-linux-amd64.tar.gz ;;
+    Linux-aarch64|Linux-arm64) asset=wasmer-linux-aarch64.tar.gz ;;
+    Linux-riscv64) asset=wasmer-linux-riscv64.tar.gz ;;
+    *) echo "No prebuilt Wasmer for this host" >&2; exit 1 ;;
+  esac
+  url="https://github.com/xgo-dev/wasmer/releases/download/llgo-v7.5.0.2"
+  curl -fL -O "$url/$asset" -O "$url/$asset.sha256"
+  if command -v sha256sum >/dev/null; then
+    sha256sum -c "$asset.sha256"
+  else
+    shasum -a 256 -c "$asset.sha256"
+  fi
+  tar -xzf "$asset" bin/wasmer
+)
+export PATH="$wasm_tools/bin:$PATH"
+wasmer --version
+```
+
+构建二进制文件，然后启用 WebAssembly 异常处理和 SIMD 来运行它。首次构建可能会下载 WASI SDK。
+
+```sh
+llgo build -target=wasi -o hello-wasi.wasm .
+wasmer run --enable-exceptions --enable-simd --stack-size=1048576 hello-wasi.wasm
+```
+
+```text
+Hello, LLGo
+```
+
+宿主上已经装好运行器时，可以用 `llgo run -target=wasi -emulator .` 一次完成编译和运行。
+
+## 使用 Emscripten 构建并在 Node.js 中运行
+
+在 macOS 或 Linux 上安装 Emscripten SDK 6.0.8，并使用 SDK 自带的 Node.js 24。下面的命令将工具放在项目的同级目录中，这样 Go 在项目中只会找到示例包。
+
+```sh
+mkdir -p ../llgo-wasm-tools
+wasm_tools="$(cd ../llgo-wasm-tools && pwd)"
+curl -fL https://codeload.github.com/emscripten-core/emsdk/tar.gz/refs/tags/6.0.8 \
+  -o "$wasm_tools/emsdk.tar.gz"
+tar -xzf "$wasm_tools/emsdk.tar.gz" -C "$wasm_tools"
+"$wasm_tools/emsdk-6.0.8/emsdk" install 6.0.8
+"$wasm_tools/emsdk-6.0.8/emsdk" activate 6.0.8
+. "$wasm_tools/emsdk-6.0.8/emsdk_env.sh"
+export PATH="$(dirname "$EMSDK_NODE"):$PATH"
+emcc --version
+node --version
+```
+
+安装带有 LLGo 补丁的 Binaryen 工具，用于最终链接。Emscripten 通过 `EM_BINARYEN_ROOT` 定位工具套件，LLGo 通过 `WASMOPT` 定位优化器。
+
+```sh
+(
+  set -e
+  cd "$wasm_tools"
+  case "$(uname -s)-$(uname -m)" in
+    Darwin-arm64) platform=arm64-macos ;;
+    Darwin-x86_64) platform=x86_64-macos ;;
+    Linux-aarch64|Linux-arm64) platform=aarch64-linux ;;
+    Linux-x86_64) platform=x86_64-linux ;;
+    *) echo "No prebuilt Binaryen for this host" >&2; exit 1 ;;
+  esac
+  asset="binaryen-llgo-v132.3-$platform.tar.gz"
+  url="https://github.com/xgo-dev/binaryen/releases/download/llgo-v132.3"
+  curl -fL -O "$url/$asset" -O "$url/$asset.sha256"
+  if command -v sha256sum >/dev/null; then
+    sha256sum -c "$asset.sha256"
+  else
+    shasum -a 256 -c "$asset.sha256"
+  fi
+  tar -xzf "$asset"
+)
+export EM_BINARYEN_ROOT="$wasm_tools/binaryen-llgo-v132.3"
+export WASMOPT="$EM_BINARYEN_ROOT/bin/wasm-opt"
+"$WASMOPT" --version
+```
+
+链接器需要 LLGo 的浏览器文件系统库。部分 v1.0.10 二进制发行包缺少该文件。以下命令会检查当前安装的运行时，缺少文件时会将配套版本的运行时和目标文件解压到工具目录。最后一条命令用 LLGo 的 Node.js 运行器加载生成的 JavaScript 模块。传给 Go 程序的参数放在 `./hello.mjs` 后面。
+
+```sh
+if ! test -f "$(llgo env LLGO_ROOT)/internal/wasmworkers/browser_fs.js"; then
+  curl -fL https://codeload.github.com/xgo-dev/llgo/tar.gz/refs/tags/v1.0.10 \
+    -o "$wasm_tools/llgo.tar.gz"
+  tar -xzf "$wasm_tools/llgo.tar.gz" -C "$wasm_tools"
+  export LLGO_ROOT="$wasm_tools/llgo-1.0.10"
+fi
+llgo build -target=emscripten -o hello.mjs .
+node "$(llgo env LLGO_ROOT)/targets/emscripten-runner.mjs" ./hello.mjs
+```
+
+```text
+Hello, LLGo
+```
+
+复制程序时，请将 `hello.mjs`（模块工厂函数）、`hello.wasm`（编译后的 Go 代码）和 `wasm_fs.js`（文件系统支持）放在同一目录中。
+
+## 在浏览器中运行同一份程序
+
+将以下页面保存为 `index.html`，与三个构建产物放在同一目录。页面显示程序输出，如果 25 秒后仍未收到问候语，就会显示超时提示。
+
+```html title="index.html"
+<!doctype html>
+<meta charset="utf-8">
+<title>LLGo on WebAssembly</title>
+<pre id="output"></pre>
+<script type="module">
+  const output = document.querySelector("#output");
+  const timer = setTimeout(() => {
+    output.textContent += "Timed out waiting for Hello, LLGo\n";
+  }, 25000);
+  function write(line) {
+    if (line === "Hello, LLGo") clearTimeout(timer);
+    output.textContent += line + "\n";
+  }
+  const { default: createModule } = await import("./hello.mjs");
+  await createModule({ print: write, printErr: write });
+</script>
+```
+
+在同一目录将下列 Python 3 服务程序保存为 `serve.py`。它以 `application/wasm` 类型提供 WebAssembly 文件，并启用跨源隔离，供使用线程的构建访问共享内存。
+
+```python title="serve.py"
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+
+class Handler(SimpleHTTPRequestHandler):
+    extensions_map = {
+        **SimpleHTTPRequestHandler.extensions_map,
+        ".mjs": "text/javascript",
+        ".wasm": "application/wasm",
+    }
+
+    def end_headers(self):
+        self.send_header("Cross-Origin-Opener-Policy", "same-origin")
+        self.send_header("Cross-Origin-Embedder-Policy", "require-corp")
+        super().end_headers()
+
+
+with ThreadingHTTPServer(("127.0.0.1", 8765), Handler) as server:
+    server.serve_forever()
+```
+
+```sh
+python3 serve.py
+```
+
+在 Chrome 或 Chromium 中打开 `http://127.0.0.1:8765/`，页面应显示 `Hello, LLGo`。若页面始终空白，在浏览器开发者工具的网络面板检查 `hello.mjs` 和 `hello.wasm` 是否都加载成功。在终端按 Ctrl+C 关闭服务。
+
+## 选择适合的 JavaScript 接口
+
+设置 `GOOS=js GOARCH=wasm` 会选用与 Go 兼容的 JavaScript 接口，并生成 LLGo 自带的 `wasm_exec.js` 加载器。运行时要使用与二进制文件配套的加载器。若需使用 Memory64，请选择 `-target=emscripten-memory64` 和对应的 Memory64 运行器。宿主导入项与栈设置见 [WebAssembly 目标配置](/zh-CN/docs/llgo/reference-and-internals/reference/webassembly)。
+
+首次构建成功后，可继续查阅[目标平台参考](/zh-CN/docs/llgo/compilation-targets/targets)、[WebAssembly 目标配置](/zh-CN/docs/llgo/reference-and-internals/reference/webassembly)和 [LLGo 命令兼容性](/zh-CN/docs/llgo/build-test-debug/toolchain/go-compatibility)。

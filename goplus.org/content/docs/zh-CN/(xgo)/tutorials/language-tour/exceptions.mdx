@@ -1,0 +1,93 @@
+---
+title: 异常与恢复
+description: "跟踪 panic 发生后的延迟调用顺序，并用 recover 取回错误值。"
+---
+
+每段程序单独保存。先运行 `xgo run exceptions-1.xgo`，再把命令中的文件名换成下一段的文件名。
+
+触发一次 `panic`，观察延迟调用的执行顺序。再运行第二个示例，使函数从 `panic` 恢复，并把错误返回给调用方。
+
+## 触发 panic
+
+内置函数 `panic` 会中断当前 goroutine（协程）的正常执行。只在当前函数及其调用方都无法安全继续运行的少数情况下使用它。第一个程序会有意以非零状态退出。
+
+```xgo title="exceptions-1.xgo" verify="xgo run exceptions-1.xgo"
+import (
+    "errors"
+)
+
+func A() {
+    defer println("Then we can't save the earth!")
+    B()
+}
+
+func B() {
+    defer println("And if it keeps getting hotter...")
+    C()
+}
+
+func C() {
+    defer println("Turn on the air conditioner...")
+    Break()
+}
+
+func Break() {
+    defer println("If it's more than 30 degrees...")
+    panic(errors.New("Global Warming!!!"))
+    println("Goodbye!")
+}
+
+A()
+```
+
+预期会触发 panic，以下只列出输出和报错的首行。
+
+```text
+If it's more than 30 degrees...
+Turn on the air conditioner...
+And if it keeps getting hotter...
+Then we can't save the earth!
+panic: Global Warming!!!
+```
+
+`Break` 以 `Global Warming!!!` 错误触发 `panic`，因此不会执行打印 `Goodbye!` 的那一行。随着调用栈逐层退出，`Break`、`C`、`B`、`A` 中的延迟调用依次执行。这个 `panic` 没有被恢复，程序随即终止并打印调用栈信息。栈中的文件路径、行号和地址可能随运行环境而变化。
+
+## 使用 recover 恢复
+
+要把 `panic` 转换成返回给调用方的错误，在同一个 goroutine 的延迟函数内直接调用 `recover()`。它会返回传给 `panic` 的值。这里 `TooLate` 传入了一个 `error`，所以可以用 `r.(error)` 取出该错误，赋给具名返回值 `err`。
+
+```xgo title="exceptions-2.xgo"
+import (
+    "errors"
+)
+
+func saveEarth() (err error) {
+
+    defer func() {
+        if r := recover(); r != nil {
+            err = r.(error)
+        }
+    }()
+    TooLate()
+    return
+}
+
+func TooLate() {
+    A()
+    panic(errors.New("Then there's nothing we can do"))
+}
+
+func A() {
+    defer println("If it's more than 100 degrees...")
+}
+
+err := saveEarth()
+println(err)
+```
+
+```text
+If it's more than 100 degrees...
+Then there's nothing we can do
+```
+
+`A` 正常返回时，它的延迟调用打印第一行。随后 `TooLate` 触发 `panic`，`saveEarth` 中的延迟函数在 `saveEarth` 返回给调用方之前执行。它恢复执行并设置 `err`，调用方因此可以打印 `Then there's nothing we can do`。

@@ -1,0 +1,86 @@
+---
+title: 编写一个类框架
+description: 用 Go 定义项目类和工作类，在 gox.mod 中登记文件模式，并运行 XGo 应用。
+---
+
+用 Go 编写一个小型工作流框架，再用 XGo 编写应用。运行后，应用会打印标题并执行库存检查步骤。XGo 根据文件后缀为每个文件选择基类。
+
+## 创建两个本地模块
+
+[安装 Go 和 XGo](/zh-CN/docs/getting-started/installation) 后，在已有 Go 工作区以外新建一个空目录，并在其中运行以下命令。
+
+```sh
+mkdir framework app
+(cd framework && go mod init example.com/workflow)
+(cd app && go mod init example.com/daily)
+go work init ./framework ./app
+```
+
+在 `app/go.mod` 中追加以下一行，保留 `go mod init` 写入的模块名和 Go 版本。类依赖标记让 XGo 加载依赖的 `gox.mod`，Go 工作区让工具链找到本地模块。
+
+```text title="app/go.mod (addition)"
+require example.com/workflow v0.0.0 //xgo:class
+```
+
+## 定义框架
+
+```text title="framework/gox.mod"
+xgo 1.7
+
+project *_workflow.gox Flow example.com/workflow
+class *_step.gox Step
+```
+
+XGo 将匹配 `*_workflow.gox` 的文件识别为项目类文件，将匹配 `*_step.gox` 的文件识别为工作类文件。两种模式各用一个专用后缀，与普通 `.gox` 文件区分开。
+
+```go title="framework/workflow.go" verify="cd app && xgo run ."
+package workflow
+
+const XGoPackage = true
+
+type Flow struct{}
+type Step struct{}
+
+type Project interface {
+	MainEntry()
+}
+
+type Work interface {
+	Main()
+}
+
+func XGot_Flow_Main(project Project, steps ...Work) {
+	project.MainEntry()
+	for _, step := range steps {
+		step.Main()
+	}
+}
+```
+
+`XGoPackage` 让 XGo 识别 `XGot_Flow_Main` 的命名约定。这个[模板接收者方法](/zh-CN/docs/reference/template-receiver-method)接收生成的项目类实例和工作类实例，由 Go 框架决定何时调用每个入口方法。
+
+## 编写并运行应用
+
+```xgo title="app/daily_workflow.gox" verify="cd app && xgo run ."
+echo "Daily workflow"
+```
+
+```xgo title="app/inventory_step.gox" verify="cd app && xgo run ."
+echo "Check inventory"
+```
+
+从工作区根目录切换到应用模块并运行。
+
+```sh
+cd app
+xgo run .
+```
+
+```text
+Daily workflow
+Check inventory
+```
+
+在 `app` 中运行 `xgo go .`，打开 `xgo_autogen.go`，找到 `(*daily).MainEntry`、`(*inventory).Main` 和对 `workflow.XGot_Flow_Main` 的调用。XGo 将两个文件的顶层代码放入对应的入口方法，再把类实例传给框架。
+
+其他框架的示例见[类框架指南](/zh-CN/docs/toolchain/classfiles)，文件模式和类选项见 [gox.mod 参考](/zh-CN/docs/toolchain/gox-mod)。

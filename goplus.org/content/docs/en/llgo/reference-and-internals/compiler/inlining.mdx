@@ -1,0 +1,102 @@
+---
+title: Cross-package inlining in LLGo
+description: Understand when LLGo imports Go function bodies into callers and how LLVM chooses which calls to inline.
+---
+
+LLVM needs a function body to inline a call. When a direct call crosses a Go package boundary, LLGo can lower an eligible callee's Go SSA body into the caller's LLVM module. The copy uses LLVM's `available_externally` linkage, which makes the body available for optimization without emitting an extra real definition. Calls and function values still refer to the symbol owned by the defining package.
+
+## How LTO changes body visibility
+
+| Build mode | Where LLVM sees dependency bodies |
+| --- | --- |
+| `-lto=off` | LLGo supplies eligible bodies to the caller's module before package optimization. |
+| `-lto=thin` | The same frontend import policy applies. The linker also has access to ThinLTO bitcode. |
+| `-lto=full` | LLGo skips frontend body imports. LLVM sees the defining packages' bodies during the final link. |
+
+An import makes a body available. LLVM still applies its own optimization level, target, and call-site cost rules when deciding whether to inline. A cache hit on a dependency archive can still supply imported bodies. When frontend caching is enabled and supported, LLGo validates dependency facts and materializes eligible bodies as needed.
+
+## What the frontend can import
+
+LLGo v1.0.10 limits each candidate to 80 SSA cost units, each importing module to 1,024 units, and the discovery depth to five. These are frontend estimates. In particular, a call to an importable candidate contributes that body's cost, while a non-importable call adds a separate cost. Ordinary functions and value or pointer receiver methods use the same import policy.
+
+The policy excludes bodies with loops, recursion, closures that carry an environment, goroutines, defer or recover, and generic declarations and instances. It also excludes bodies that need a real runtime caller frame and bodies from declaration-only packages. An LLGo source patch can supply a replacement body when the symbol and mapped signature match, including the receiver type for methods. At `-O0` and in shadow-stack or debugger-frame instrumented builds, LLGo disables frontend body imports.
+
+Use `//go:noinline` on the defining function when it must retain its call boundary. LLGo suppresses the import and marks the LLVM definition and importing declarations `noinline`, so the directive also applies when the final link sees the body.
+
+## Reproduce the output comparison
+
+In an empty directory, run `go mod init example.com/json-roundtrip`. Save this program as `main.go`. It calls into `encoding/json` to encode 64 records, update each one, and encode the result again.
+
+```go title="main.go" verify="llgo run -Os ."
+package main
+
+import "encoding/json"
+
+type record struct {
+	ID     int      `json:"id"`
+	Name   string   `json:"name"`
+	Active bool     `json:"active"`
+	Amount int      `json:"amount"`
+	Tags   []string `json:"tags"`
+}
+
+func makeInput() []byte {
+	records := make([]record, 64)
+	for i := range records {
+		records[i] = record{
+			ID: i + 1, Name: "customer", Active: i%2 == 0, Amount: i * 100,
+			Tags: []string{"standard", "delivery"},
+		}
+	}
+	data, err := json.Marshal(records)
+	if err != nil {
+		panic(err)
+	}
+	return data
+}
+
+func roundTrip(input []byte) ([]byte, error) {
+	var records []record
+	if err := json.Unmarshal(input, &records); err != nil {
+		return nil, err
+	}
+	for i := range records {
+		records[i].Amount += records[i].ID
+		records[i].Active = !records[i].Active
+	}
+	return json.Marshal(records)
+}
+
+func main() {
+	output, err := roundTrip(makeInput())
+	if err != nil {
+		panic(err)
+	}
+	// Emit the complete result so compiler revisions can be compared exactly.
+	println(string(output))
+}
+```
+
+Capture both output streams because Go’s built-in `println` can write to standard error.
+
+```sh
+go run . > go.out 2>&1 &&
+  llgo run -Os . > llgo.out 2>&1 &&
+  test -s go.out &&
+  cmp go.out llgo.out
+```
+
+`cmp` exits silently when both compilers produce the same bytes. The first record in both files has `"id":1`, `"active":false`, and `"amount":1`. To determine whether LLVM actually inlined a call, inspect the optimized IR.
+
+## Use the optional LLVM plugin
+
+The plugin supports only full LTO builds (`-lto=full`) targeting Linux (ELF) or macOS (Mach-O).
+
+From the root of the [LLGo development checkout](/docs/llgo/reference-and-internals/contributing/development), build the plugin with CMake 3.20 or later and the LLVM 22 development installation used by your linker.
+
+```sh
+cmake -S ltoplugin -B ltoplugin/build -DLLVM_DIR="$(llvm-config --cmakedir)" -DCMAKE_BUILD_TYPE=Release
+cmake --build ltoplugin/build
+```
+
+From your application module, pass the absolute path of the built library to `llgo build -lto=full -lto-pass-plugin=/absolute/path/to/LLGOLTOPlugin.so .`. Use the `.so` on Linux and `LLGOLTOPlugin.dylib` on macOS. macOS also needs LLVM 22’s `ld64.lld` on the linker search path. The plugin must match the host architecture.

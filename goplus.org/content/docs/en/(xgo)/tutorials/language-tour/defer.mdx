@@ -1,0 +1,62 @@
+---
+title: Defer
+description: "Schedule file cleanup and observe the order of deferred function calls."
+---
+
+Save each program separately. Run `xgo run defer-1.xgo` for the first one, then substitute the filename shown above each subsequent program.
+
+Use `defer` to close the files that a copy operation opens. A `defer` statement evaluates the arguments of a call immediately and schedules the call to run when the surrounding function returns. This lets you put cleanup next to the operation that needs it.
+
+## Close the files used by a copy
+
+```xgo title="defer-1.xgo" verify="xgo run defer-1.xgo"
+import (
+    "io"
+    "os"
+)
+
+func CopyFile(dstName, srcName string) (written int64, err error) {
+    src, err := os.open(srcName)
+    if err != nil {
+        return
+    }
+    defer src.close()
+
+    dst, err := os.create(dstName)
+    if err != nil {
+        return
+    }
+    defer dst.close()
+
+    return io.copy(dst, src)
+}
+```
+
+`CopyFile` schedules a close immediately after each successful open or create. If creating the destination fails, the source still closes on the early return. After `io.copy` returns, both files close. This example defines `CopyFile` without calling it, so running it prints nothing and copies no files.
+
+## Stack deferred calls
+
+Deferred calls run in last-in, first-out order. The loop saves the current value of `i` as an argument on each iteration. It prints `done` before the deferred calls print the numbers from `9` down to `0`.
+
+```xgo title="defer-2.xgo"
+println("counting")
+for i := 0; i < 10; i++ {
+    defer println(i)
+}
+println("done")
+```
+
+```text
+counting
+done
+9
+8
+7
+6
+5
+4
+3
+2
+1
+0
+```

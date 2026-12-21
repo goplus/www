@@ -1,0 +1,11 @@
+{
+  "title": "演示程序",
+  "pages": [
+    "core-language",
+    "mixed-go-generics",
+    "data-and-text",
+    "tinygo-demos",
+    "gsh-and-classfiles",
+    "generate-go"
+  ]
+}

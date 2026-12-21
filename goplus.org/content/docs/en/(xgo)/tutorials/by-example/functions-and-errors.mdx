@@ -1,0 +1,234 @@
+---
+title: Functions and errors by example
+description: Use function values, closures, variadic arguments, deferred calls, and panic recovery.
+---
+
+Save each example in its own `.xgo` file and run it with `xgo run <filename>`. Start with the [functions tutorial](/docs/tutorials/functions) if you are new to function declarations.
+
+## Parameters and results
+
+Write two functions that take measurements. The first returns a single total. The second returns the lower and higher readings in that order.
+
+```xgo title="readings.xgo" playground
+func total(a, b int) int {
+    return a + b
+}
+
+func bounds(a, b int) (int, int) {
+    if a > b {
+        return b, a
+    }
+    return a, b
+}
+
+echo total(12, 7)
+low, high := bounds(12, 7)
+echo low, high
+_, high = bounds(12, 20)
+echo high
+```
+
+```text
+19
+7 12
+20
+```
+
+A function call supplies one argument per parameter. Assign each returned result to a name or use `_` to discard it. Swap the inputs to `bounds` and compare the output.
+
+## Return an error
+
+Use `strconv.Atoi` to read a quantity. Check the returned `error` before using the quantity.
+
+```xgo title="read-quantity.xgo" playground
+import "strconv"
+
+func readQuantity(input string) (int, error) {
+    amount, err := strconv.Atoi(input)
+    if err != nil {
+        return 0, err
+    }
+    return amount, nil
+}
+
+for input in ["14", "many"] {
+    amount, err := readQuantity(input)
+    if err != nil {
+        echo "Invalid quantity:", input
+        continue
+    }
+    echo "Quantity:", amount
+}
+```
+
+```text
+Quantity: 14
+Invalid quantity: many
+```
+
+Change `"many"` to `"9"` to exercise the success path twice. For XGo's error-wrapping expressions, see [Handle errors](/docs/tutorials/error-handling).
+
+## Function values and lambdas
+
+Pass an operation to another function. `transform` accepts any `func(int) int`, including a named function or an inline XGo lambda.
+
+```xgo title="transform.xgo" playground
+func double(value int) int {
+    return value * 2
+}
+
+func transform(values []int, apply func(int) int) []int {
+    return [apply(value) for value in values]
+}
+
+readings := [2, 4, 6]
+var operation func(int) int = double
+echo transform(readings, operation)
+echo transform(readings, value => value + 10)
+echo transform(readings, value => {
+    if value > 4 {
+        return 4
+    }
+    return value
+})
+```
+
+```text
+[4 8 12]
+[12 14 16]
+[2 4 4]
+```
+
+The type of `apply` gives each lambda its parameter and result types. An expression after `=>` provides the result directly. A block uses `return`. Try changing the threshold to `3`.
+
+## Closure state
+
+Call `makeCounter` twice to make two functions with independent state.
+
+```xgo title="counter.xgo" playground
+func makeCounter(start int) func() int {
+    current := start
+    return func() int {
+        current++
+        return current
+    }
+}
+
+left := makeCounter(0)
+right := makeCounter(10)
+
+echo left()
+echo right()
+echo left()
+```
+
+```text
+1
+11
+2
+```
+
+Each call to `makeCounter` creates a separate `current` variable. Its returned function captures that variable and updates it on each call. Predict what a second call to `right` would print.
+
+## Recursion
+
+Sum the integers from `1` to `n` by calling the same function with a smaller argument.
+
+```xgo title="sum-to.xgo" playground
+func sumTo(n int) int {
+    if n <= 0 {
+        return 0
+    }
+    return n + sumTo(n-1)
+}
+
+echo sumTo(0)
+echo sumTo(4)
+```
+
+```text
+0
+10
+```
+
+The first branch stops the recursion. Change the second argument to `5` and trace the calls until `n` reaches zero.
+
+## Variadic arguments
+
+Use one function to combine zero or more readings. Its final parameter receives the arguments as a slice.
+
+```xgo title="variadic.xgo" playground
+func sum(values ...int) int {
+    total := 0
+    for value in values {
+        total += value
+    }
+    return total
+}
+
+readings := [3, 5, 8]
+echo sum()
+echo sum(2, 9)
+echo sum(readings...)
+```
+
+```text
+0
+11
+16
+```
+
+The `...` after `readings` passes its elements as the variadic arguments. Add another element and compare the total.
+
+## Deferred calls
+
+Schedule two calls while changing the current label.
+
+```xgo title="defer-order.xgo" playground
+func report() {
+    label := "open"
+    defer echo(label)
+    label = "closed"
+    defer echo(label)
+    echo "body"
+}
+
+report()
+```
+
+```text
+body
+closed
+open
+```
+
+Deferred arguments are evaluated when the call is scheduled. The calls run in reverse order when the function returns. Add another deferred call and predict where it appears.
+
+## Recover from a panic
+
+Call a function that panics, then observe where execution resumes.
+
+```xgo title="recover.xgo" playground
+func runJob() {
+    defer func() {
+        if reason := recover(); reason != nil {
+            echo "Recovered:", reason
+        }
+    }()
+    panic("job stopped")
+}
+
+runJob()
+echo "caller continues"
+```
+
+```text
+Recovered: job stopped
+caller continues
+```
+
+The deferred function calls recover directly. The panicking function returns to its caller, which prints the final line. Keep ordinary input and I/O failures on the error return path.
+
+See [Functions and closures](/docs/reference/functions-and-closures) for optional parameters and lambda syntax.
+
+For how deferred calls and recovery work, see the [Go specification on handling panics](https://go.dev/ref/spec#Handling_panics).

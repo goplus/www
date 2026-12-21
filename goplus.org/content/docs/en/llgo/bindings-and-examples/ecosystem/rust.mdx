@@ -1,0 +1,95 @@
+---
+title: Call a Rust CSV reader from LLGo
+description: Build a Rust shared library locally, bind its C interface in Go, and release each record after reading it.
+---
+
+Build a CSV reader that prints two rows from a local file. Use Cargo, Go, Git, and LLGo v1.0.10 on macOS or Linux with the native LLGo dependencies, including `pkg-config` and `bdw-gc`. Start in an empty directory whose path has no spaces. Keep the same shell open through the build so it retains `csv_lib`.
+
+## Build the Rust library
+
+The Rust crate produces a shared library with a C application binary interface (ABI). Its repository includes the matching `csv_wrapper.h`. Cargo uses the versions in the crate’s lockfile.
+
+```sh
+git clone https://github.com/xgo-dev/llgoexamples.git
+git -C llgoexamples checkout --detach 5a409f9516dfc087ffe288edb6ad7bf66ee40597
+cargo build --locked --release --manifest-path llgoexamples/lib/rust/csv-wrapper/Cargo.toml
+csv_lib="$(pwd)/llgoexamples/lib/rust/csv-wrapper/target/release"
+mkdir reader
+cd reader
+go mod init example.com/csv-reader
+printf '%s\n' 'city,count' 'Lima,3' 'Oslo,2' > cities.csv
+```
+
+## Bind the four C functions
+
+Save `main.go` inside `reader`. Pass the reader handle back to the library unchanged. Rust allocates both the reader and each record string. Read the string while it is valid, free it with `free_string`, then ask for the next record. Close the reader once.
+
+```go title="main.go" verify="llgo build -o readcsv . && ./readcsv"
+package main
+
+import (
+	"fmt"
+	"unsafe"
+
+	"github.com/goplus/lib/c"
+)
+
+const LLGoPackage = "link: -lcsv_wrapper"
+
+//go:linkname openReader C.csv_reader_new
+func openReader(path *c.Char) unsafe.Pointer
+
+//go:linkname readRecord C.csv_reader_read_record
+func readRecord(reader unsafe.Pointer) *c.Char
+
+//go:linkname freeRecord C.free_string
+func freeRecord(record *c.Char)
+
+//go:linkname closeReader C.csv_reader_free
+func closeReader(reader unsafe.Pointer)
+
+func main() {
+	reader := openReader(c.Str("cities.csv"))
+	if reader == nil {
+		panic("cannot open cities.csv")
+	}
+	defer closeReader(reader)
+	for {
+		record := readRecord(reader)
+		if record == nil {
+			return
+		}
+		fmt.Print(c.GoString(record))
+		freeRecord(record)
+	}
+}
+```
+
+## Link and read two records
+
+The linker needs the Rust library directory at build time. The executable also records this directory as a runtime search path. Keep the library there when running the example.
+
+```sh
+go get github.com/goplus/lib@v0.5.1
+go mod tidy
+export LDFLAGS="-L$csv_lib -Wl,-rpath,$csv_lib $(pkg-config --libs-only-L bdw-gc) ${LDFLAGS:-}"
+llgo build -o readcsv .
+./readcsv
+```
+
+```text
+StringRecord(["Lima", "3"])
+StringRecord(["Oslo", "2"])
+```
+
+The first input row supplies column names. The Rust wrapper formats each subsequent row with its debug representation and a newline. A null reader means the file could not be opened. A null record can mean end of input or a read error because this wrapper returns the same value for both.
+
+## Historical Rust examples in the same checkout
+
+The pinned `xgo-dev/llgoexamples` revision is a historical example repository. The original Go demos import the older `github.com/goplus/llgo/c` package. The CSV program above uses the maintained binding package `github.com/goplus/lib/c` with the original Rust ABI. Treat the other demos below as source walkthroughs that may require porting before use with current LLGo releases.
+
+| Example | What to look for in the source |
+| --- | --- |
+| sled (`rust/sled/_demo/sleddemo/sled.go`) | Opens a database at `./db`, stores `key`, retrieves `value`, and releases the returned buffer. The wrapper crate builds a C library named `sled`. |
+| Hyper (`rust/hyper/_demo/hyper_client/hyper.go`) | Sends an HTTP GET over a socket. The program polls handshake, send, and body tasks. Its native build instructions target the unstable C interface in Hyper v1.4.1. The response depends on the remote host. |
+| OpenDAL memory storage (`rust/opendal/_demo/memory_demo/opendal.go`) and error handling (`rust/opendal/_demo/memory_demo/error_handle.go`) | One file illustrates writing and reading 24 bytes. A second opens a fresh memory backend and checks the error code for a missing path. Each file has its own `main`. The first uses method names such as `OperatorWrite`, while the checked-in binding declares `Write`. |

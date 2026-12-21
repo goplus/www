@@ -1,0 +1,38 @@
+---
+title: Create clones and animate a hit
+description: Give each clone an ID, vary the rate at which a plane creates bullets, and slow down the animation played when an enemy is hit.
+---
+
+Make a new copy of a sprite on each click. Then reuse the same technique to launch projectiles and play an animation when a target is hit. Start in the root of the [SPX v4.0.2 checkout](/docs/spx). Close each game before running the next command.
+
+## Identify the most recent clone
+
+```sh
+spx run --path tutorial/03-Clone
+```
+
+Click Calf. Its clone moves 50 units and briefly says its ID. Click a calf again and the stage monitor increments. Click the arrow once to remove the most recent clone.
+
+Read the three scripts together. `main.spx` declares the shared counter `gid`. In `Calf.spx`, each clone increments that counter and keeps its own copy in `id`. In `Arrow.spx`, `broadcastAndWait "undo"` gives the calf with `id == gid` time to destroy itself before the arrow decrements the counter. In `Calf.spx`, change `step 50` to `step 25` and rerun. A new clone now appears closer to the calf you clicked. Its ID still increases by one.
+
+## Change the firing interval
+
+```sh
+spx run --path tutorial/04-Bullet
+```
+
+Move the pointer across the stage. The plane tracks it and fires automatically. Open `MyAircraft.spx` in this project. The loop waits 0.1 seconds, clones Bullet, and then moves the plane to the pointer. Change `wait 0.1` to `wait 0.3`. With the pointer held still, rerun the game and compare the spacing between successive bullets.
+
+In `Bullet.spx`, each clone starts at the plane’s x coordinate and five units above its y coordinate, calls `show`, and moves until `touching(Edge)` causes it to call `destroy`. That cleanup gives each projectile a lifetime independent of the firing loop.
+
+## Slow down the hit animation
+
+```sh
+spx run --path tutorial/05-Animation
+```
+
+Aim below a falling enemy. In `SmallEnemy.spx`, the clone starts with `life = 3`. Each `onTouchStart "Bullet"` event subtracts one. When its life reaches zero the enemy calls `die`, plays its death animation, and disappears.
+
+For an easier comparison, change the clone’s starting life to `1`. Edit `sprites.SmallEnemy.fAnimations.die` in `assets/index_pack.json` and the matching `fAnimations.die` in `assets/sprites/SmallEnemy/index.json`. The runtime prefers the combined index when both are present. In each entry, change `frameFps` from `20` to `5`, keeping `frameFrom` at `"die-0"` and `frameTo` at `"die-3"`. Restart and hit an enemy once. The same four costumes now play at a quarter of the original frame rate. The sound named by `onStart.play` still starts when the animation begins.
+
+To compare sounds that repeat with an animation against sounds that play once, continue with [animation audio](/docs/spx/animation-audio).

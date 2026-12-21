@@ -1,0 +1,42 @@
+---
+title: if 和 else 条件分支
+description: "判断一个数能否被整除，再用 if 语句区分负数、一位数和多位数。"
+---
+
+保存为 `if-else.xgo`，运行 `xgo run if-else.xgo`。
+
+## 根据条件选择分支
+
+先判断 7 是奇数还是偶数。`%` 用来求余数，`7%2 == 0` 不成立，所以程序执行 `else` 分支，输出 `7 is odd`。第二个判断只在 8 能被 4 整除时输出消息。条件不成立时如果无事可做，就可以省略 `else`。
+
+条件两边的圆括号可以省略，每个分支的花括号都要保留。
+
+```xgo title="if-else.xgo"
+if 7%2 == 0 {
+    println "7 is even"
+} else {
+    println "7 is odd"
+}
+if 8%4 == 0 {
+    println "8 is divisible by 4"
+}
+if num := 9; num < 0 {
+    println num, "is negative"
+} else if num < 10 {
+    println num, "has 1 digit"
+} else {
+    println num, "has multiple digits"
+}
+```
+
+```text
+7 is odd
+8 is divisible by 4
+9 has 1 digit
+```
+
+## 在判断前声明变量
+
+最后一条 `if` 语句先用 `num := 9` 声明变量，再用分号隔开这条语句和判断条件。条件表达式以及 `if`、`else if` 和 `else` 各个分支都能使用 `num`。出了最后一个右花括号，`num` 的作用域就结束了。
+
+试着把 `num` 先改成 `-1`，再改成 `10`。第一个条件筛出负数。对于剩下的非负数，`num < 10` 可以区分一位数和多位数。

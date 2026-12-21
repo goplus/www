@@ -1,8 +1,0 @@
-languages := [
-	"C",
-	"Go", 
-	"Python",
-	"JavaScript",
-]
-
-echo "XGo :=", languages.join(" * "), "+ Scratch"

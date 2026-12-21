@@ -1,0 +1,30 @@
+---
+title: Go documentation for XGo projects
+description: Find the Go references and tools to use alongside the XGo documentation.
+---
+
+Use the XGo language reference for XGo syntax and extensions. When you need a Go language rule, the API of an imported package, or the behavior of the Go toolchain, start with the corresponding Go documentation below.
+
+| What you need | Go documentation | XGo documentation |
+| --- | --- | --- |
+| Go fundamentals, including interfaces and method sets | [A Tour of Go](https://go.dev/tour/) and the [Go language specification](https://go.dev/ref/spec) | [XGo language reference](/docs/reference/language) and [Go interoperability](/docs/interoperability/go) |
+| Standard library or third-party API | [Standard library](https://pkg.go.dev/std) and [Go package search](https://pkg.go.dev/) | [Call Go functions and methods](/docs/reference/function-calls) |
+| Module dependencies, versioning, or workspaces | [Go Modules Reference](https://go.dev/ref/mod) and the [Go workspace tutorial](https://go.dev/doc/tutorial/workspaces) | [XGo extensions to go.mod](/docs/toolchain/modules) and [Generate Go source](/docs/toolchain/command-reference#format-source-and-generate-go) |
+| Testing and diagnostics | [Package testing](https://pkg.go.dev/testing), [Go command reference](https://go.dev/cmd/go/), and [Go diagnostics](https://go.dev/doc/diagnostics) | [Test an XGo package](/docs/toolchain/test-package) and [Measure test coverage](/docs/toolchain/code-coverage) |
+| Concurrency and synchronization | [The Go Memory Model](https://go.dev/ref/mem) and [Package sync](https://pkg.go.dev/sync) | [Pass values between goroutines](/docs/tutorials/concurrency) |
+
+Find tutorials for HTTP servers, databases, and other standard Go workflows in the [Go documentation index](https://go.dev/doc/). Check the [XGo installation guide](/docs/getting-started/installation) for the Go version required by this edition. Use the relevant compiler's own reference when your project selects another backend, such as [LLGo](/docs/llgo).
+
+## Methods and interfaces
+
+Start with the Go rules these XGo lessons build on.
+
+| Topic | Go rule | Practice in XGo |
+| --- | --- | --- |
+| Method values and method expressions | In [method values](https://go.dev/ref/spec#Method_values), the method has a bound receiver. In [method expressions](https://go.dev/ref/spec#Method_expressions), pass the receiver as the first argument. | [Method Values and Expressions](/docs/tutorials/by-example/methods-and-packages#method-values-and-expressions) |
+| Interface satisfaction | Compare the type’s [method set](https://go.dev/ref/spec#Method_sets) with the required methods for [implementing an interface](https://go.dev/ref/spec#Implementing_an_interface). | [Interface Satisfaction](/docs/tutorials/by-example/interfaces#interface-satisfaction) |
+| Interface values | Distinguish an [interface variable](https://go.dev/ref/spec#Variables) with a dynamic type from a nil interface. | [Interface Values](/docs/tutorials/by-example/interfaces#nil-interface-values) |
+| Type assertions | Use [a type assertion](https://go.dev/ref/spec#Type_assertions) to check a dynamic type. The two-result form reports whether it succeeded. | [Type Assertions](/docs/tutorials/by-example/interfaces#type-assertions) |
+| Type switches | Use [a type switch](https://go.dev/ref/spec#Type_switches) to branch on the dynamic type. | [Type Switches](/docs/tutorials/by-example/interfaces#type-switches) |
+
+For XGo examples that use methods in a program, see [Structs and methods](/docs/tutorials/structs-and-methods). For XGo-specific method syntax, see [implicit receivers in classfiles](/docs/toolchain/classfile-specification#implicit-receiver-rewriting) and [overload methods](/docs/reference/overloads#overload-methods).

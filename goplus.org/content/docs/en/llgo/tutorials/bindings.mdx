@@ -1,0 +1,66 @@
+---
+title: Use LLGo bindings
+description: Call a C library from Go through an existing binding and check its native dependencies.
+---
+
+Call the C math library's `sqrt` function from a Go module and print the square root of 2. You will import a binding, a Go package that declares how LLGo calls functions in a native library. Use LLGo `v1.0.10` with a working native toolchain. [Install LLGo](/docs/llgo/getting-started/installation)
+
+## Call the C math library
+
+Create an empty directory for the program. Save the following as `go.mod` to select the binding version.
+
+```text title="go.mod"
+module example.com/native-math
+
+go 1.20
+
+require github.com/goplus/lib v0.5.1
+```
+
+Save the program as `main.go`.
+
+```go title="main.go" verify="go mod tidy && llgo run ."
+package main
+
+import "github.com/goplus/lib/c/math"
+
+func main() {
+	println("sqrt(2) =", math.Sqrt(2))
+}
+```
+
+Download the declared dependency and run the program.
+
+```sh
+go mod tidy
+llgo run .
+```
+
+```text
+sqrt(2) = 1.41421
+```
+
+The Go package exposes `math.Sqrt`. LLGo resolves that call to the C symbol `sqrt` and links the native implementation. To keep the executable, run `llgo build -o native-math .` and `./native-math`.
+
+## Look up a binding for another library
+
+The LLAR Hub guide lists native linker inputs for `clang-c`, `llvm-c`, and `py` and shows how to call libclang from Go. [Find and use LLAR Hub bindings](/docs/llgo/bindings-and-examples/ecosystem/llarhub)
+
+The Go module provides the binding declarations. Native headers describe the C or C++ API and are needed when the build compiles native source that includes them. The compiled library supplies the symbols that the linker resolves. When the binding uses `pkg-config`, the library's metadata provides the compiler and linker flags for that installation.
+
+## Check native dependencies
+
+The module name for libffi is `libffi`. After installing its development files, check the version, compiler flags, and linker flags. The last command shows the target that the library must match.
+
+```sh
+pkg-config --modversion libffi
+pkg-config --cflags libffi
+pkg-config --libs libffi
+llgo env GOOS GOARCH
+```
+
+If `pkg-config` cannot find the module, check that the installed development package includes its metadata and that `pkg-config` can find it. Use `llgo build -x .` to inspect the build commands. If a symbol remains unresolved, check the selected native library version and architecture against the binding's requirements and the LLGo target.
+
+If you need to write a small adapter or call a function the package does not expose, attach your C or C++ source to the Go package. [Link a local C function](/docs/llgo/tutorials/native-library)
+
+To import a Python module through `github.com/goplus/lib/py`, follow the Python tutorial. [Call Python from Go](/docs/llgo/tutorials/python)

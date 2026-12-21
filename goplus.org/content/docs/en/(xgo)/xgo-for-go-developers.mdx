@@ -1,0 +1,65 @@
+---
+title: XGo for Go Developers
+sidebarTitle: For Go Developers
+description: Port a small Go program to XGo and see how Go functions, types, and packages carry over.
+---
+
+If you already write Go, start with a program that turns a slice of build stages into a single line. Run both versions and compare the source. XGo extends Go, so you can keep using the standard library and the package structure you already know. To follow along locally, set up both command-line tools. [Install Go and XGo](/docs/getting-started/installation)
+
+## Start with Go
+
+Save this program as `pipeline.go` in an empty directory and run `go run pipeline.go`. The helper passes a `[]string` and a separator to `strings.Join`.
+
+```go title="pipeline.go" verify="go run pipeline.go"
+package main
+
+import (
+	"fmt"
+	"strings"
+)
+
+func pipelineLabel(stages []string) string {
+	return strings.Join(stages, " -> ")
+}
+
+func main() {
+	stages := []string{"build", "test", "deploy"}
+	fmt.Println(pipelineLabel(stages))
+}
+```
+
+```text
+build -> test -> deploy
+```
+
+## Write the XGo version
+
+Save this version as `pipeline.xgo` in the same directory and run `xgo run pipeline.xgo` with the standard Go backend.
+
+```xgo title="pipeline.xgo"
+import "strings"
+
+func pipelineLabel(stages []string) string {
+    return strings.Join(stages, " -> ")
+}
+
+stages := ["build", "test", "deploy"]
+echo pipelineLabel(stages)
+```
+
+```text
+build -> test -> deploy
+```
+
+- **Program entry point.** In this executable, XGo supplies `package main` and puts the top-level statements in the generated `main` function. The helper is still an ordinary function.
+- **Slice literal.** XGo infers `[]string` from the three string elements in `["build", "test", "deploy"]`. The helper’s explicit parameter and return types carry over from Go. [Slice literals](/docs/reference/slices)
+- **Calls.** The built-in `echo` accepts its argument after a space. The inner call `pipelineLabel(stages)` keeps its parentheses because it produces the value to print. [Commands and function calls](/docs/reference/function-calls)
+- **Imports.** Both versions use the same `strings.Join` function from the Go standard library. [Signature and behavior of strings.Join](https://pkg.go.dev/strings#Join)
+
+In `pipeline.xgo`, change the slice to `["lint", "test"]` and rerun the same command. The output is now `lint -> test`. The helper still takes a `[]string`, regardless of the number of stages.
+
+## Work with an existing Go package
+
+You can add XGo to a Go codebase one file at a time. Go and XGo files in the same package can call each other’s functions. Try it next by adding an XGo function to a Go package, then building a Go program that uses the package. [Go interoperability](/docs/interoperability/go)
+
+For a quick tour of other XGo syntax, follow the [XGo language tour](/docs/tutorials/language-tour). To look up shared Go APIs and tools, use [Go documentation for XGo projects](/docs/interoperability/go-resources).

@@ -1,0 +1,34 @@
+---
+title: Function Values
+description: "Pass a function to compute and apply it to the numbers 3 and 4."
+---
+
+Save the program as `func-values.xgo` and run `xgo run func-values.xgo`.
+
+Pass two different functions to `compute`. In XGo, a function is a value. You can assign it to a variable, pass it as an argument, or return it from another function.
+
+```xgo title="func-values.xgo"
+import (
+    "math"
+)
+
+func compute(fn func(float64, float64) float64) float64 {
+    return fn(3, 4)
+}
+
+hypot := func(x, y float64) float64 {
+    return math.sqrt(x*x + y*y)
+}
+println hypot(5, 12)
+
+println compute(hypot)
+println compute(math.Pow)
+```
+
+```text
+13
+5
+81
+```
+
+`compute` accepts any function that takes two `float64` values and returns a `float64`. It calls that function with `3` and `4`. Calling `hypot(5, 12)` directly gives `13`. Passing `hypot` to `compute` gives `5`, and passing `math.Pow` gives `81`, the fourth power of `3`.

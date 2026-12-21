@@ -1,0 +1,102 @@
+---
+title: LLGo 的跨包内联
+description: 了解 LLGo 何时将 Go 函数体导入调用方，以及 LLVM 如何决定是否内联调用。
+---
+
+LLVM 需要看到函数体才能内联调用。在 Go 包之间发生直接调用时，LLGo 可以将符合条件的被调函数的 Go SSA 函数体转换并导入调用方的 LLVM 模块。副本使用 LLVM 的 `available_externally` 链接属性，优化器可以使用其中的函数体，产物中不会额外生成一份符号定义。调用和函数值仍然引用定义该函数的包所拥有的符号。
+
+## LTO 如何影响函数体的可见性
+
+| 构建模式 | LLVM 在哪里读取依赖包的函数体 |
+| --- | --- |
+| `-lto=off` | LLGo 在优化包之前，将符合条件的函数体放入调用方的模块。 |
+| `-lto=thin` | 前端沿用相同的导入规则，链接器还可以读取 ThinLTO 位码。 |
+| `-lto=full` | LLGo 跳过前端导入。LLVM 在最终链接时读取定义所在包的函数体。 |
+
+导入函数体后，LLVM 仍根据优化级别、目标平台和调用位置的开销规则决定是否内联。依赖包的归档命中缓存时，仍然可以导入函数体。如果构建支持并启用了前端缓存，LLGo 会校验依赖包的分析数据，并按需重建符合条件的函数体。
+
+## 前端可以导入哪些函数体
+
+LLGo v1.0.10 将每个候选函数的 SSA 开销限制为 80 个单位，将每个导入模块的总开销限制为 1,024 个单位，候选发现深度最多为五层。这些开销由前端估算。调用可导入的候选函数时，计入其函数体的开销。调用无法导入的函数时，单独计入该调用的开销。普通函数、值接收者方法和指针接收者方法使用相同的导入规则。
+
+包含循环、递归、携带环境的闭包、goroutine、defer 或 recover 的函数体，以及泛型声明及其具体实例，都无法导入。依赖真实调用者栈帧的函数体及仅含声明的包也不在导入范围内。如果符号和映射后的签名匹配，LLGo 源码补丁可以提供替换函数体。对于方法，匹配时还会检查接收者类型。`-O0` 以及启用影子栈或调试帧插桩的构建都会关闭前端函数体导入。
+
+需要保留调用边界时，在函数定义上使用 `//go:noinline`。LLGo 会阻止导入，并在 LLVM 定义和导入方的声明上添加 `noinline` 属性。即使最终链接阶段可以看到函数体，该指令仍然有效。
+
+## 复现输出对比
+
+在空目录中运行 `go mod init example.com/json-roundtrip`，将下面的程序保存为 `main.go`。程序调用 `encoding/json` 编码 64 条记录，解码并更新每条记录，然后再次编码。
+
+```go title="main.go" verify="llgo run -Os ."
+package main
+
+import "encoding/json"
+
+type record struct {
+	ID     int      `json:"id"`
+	Name   string   `json:"name"`
+	Active bool     `json:"active"`
+	Amount int      `json:"amount"`
+	Tags   []string `json:"tags"`
+}
+
+func makeInput() []byte {
+	records := make([]record, 64)
+	for i := range records {
+		records[i] = record{
+			ID: i + 1, Name: "customer", Active: i%2 == 0, Amount: i * 100,
+			Tags: []string{"standard", "delivery"},
+		}
+	}
+	data, err := json.Marshal(records)
+	if err != nil {
+		panic(err)
+	}
+	return data
+}
+
+func roundTrip(input []byte) ([]byte, error) {
+	var records []record
+	if err := json.Unmarshal(input, &records); err != nil {
+		return nil, err
+	}
+	for i := range records {
+		records[i].Amount += records[i].ID
+		records[i].Active = !records[i].Active
+	}
+	return json.Marshal(records)
+}
+
+func main() {
+	output, err := roundTrip(makeInput())
+	if err != nil {
+		panic(err)
+	}
+	// Emit the complete result so compiler revisions can be compared exactly.
+	println(string(output))
+}
+```
+
+Go 内置的 `println` 可能写入标准错误，因此需要同时捕获两个输出流。
+
+```sh
+go run . > go.out 2>&1 &&
+  llgo run -Os . > llgo.out 2>&1 &&
+  test -s go.out &&
+  cmp go.out llgo.out
+```
+
+两份输出逐字节相同时，`cmp` 成功退出且没有输出。两个文件的第一条记录都包含 `"id":1`、`"active":false` 和 `"amount":1`。要判断某个调用是否实际被内联，需要检查优化后的 IR。
+
+## 使用可选 LLVM 插件
+
+该插件仅支持目标平台为 Linux（ELF）或 macOS（Mach-O）的完整 LTO 构建（`-lto=full`）。
+
+进入[配置好的 LLGo 开发环境](/zh-CN/docs/llgo/reference-and-internals/contributing/development)，从源码根目录构建插件。需要 CMake 3.20 或更新版本，以及链接器所用 LLVM 22 的开发文件。
+
+```sh
+cmake -S ltoplugin -B ltoplugin/build -DLLVM_DIR="$(llvm-config --cmakedir)" -DCMAKE_BUILD_TYPE=Release
+cmake --build ltoplugin/build
+```
+
+回到应用模块，将生成的动态库的绝对路径传给 `llgo build -lto=full -lto-pass-plugin=/absolute/path/to/LLGOLTOPlugin.so .`。Linux 使用 `.so`，macOS 使用 `LLGOLTOPlugin.dylib`，并要求链接器可以找到 LLVM 22 的 `ld64.lld`。插件必须匹配宿主架构。

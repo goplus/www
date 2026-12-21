@@ -1,0 +1,46 @@
+---
+title: Assignments
+description: "Assign a value and swap two variables in one statement."
+---
+
+Save each program separately. Run `xgo run assign-1.xgo` for the first one, then substitute the filename shown above each subsequent program.
+
+Give `age` a value, then swap the values of `a` and `b`.
+
+## Assign with an equals sign
+
+The declaration `var age int` creates the variable. The assignment `age = 21` stores a new value in it. You can also assign to several variables at once. XGo reads both values on the right of `a, b = b, a` before it changes either variable, so you can swap them without a temporary variable.
+
+```xgo title="assign-1.xgo"
+var age int
+
+age = 21 // = is used for assigning.
+println age
+
+var a, b int = 0, 1
+a, b = b, a  // The values of multiple variables can be changed in one line.
+println a, b // 1 0
+```
+
+```text
+21
+1 0
+```
+
+## Declare and initialize together
+
+The short declaration `age := 21` creates `age` and sets its initial value. You can declare several variables the same way. In this version, `a, b := 0, 1` introduces both names. The next line uses `=` to update them.
+
+```xgo title="assign-2.xgo"
+age := 21 // age is declared and initialized to 21
+println age
+
+a, b := 0, 1 // multiple variables can be declared and initialized on one line.
+a, b = b, a
+println a, b // 1 0
+```
+
+```text
+21
+1 0
+```

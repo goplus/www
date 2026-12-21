@@ -1,0 +1,146 @@
+---
+title: 从 Go 调用 Python
+description: 指定 CPython 环境，通过 LLGo 的 Python 绑定调用标准库和 NumPy。
+---
+
+先从 Go 程序调用 Python 的 `math.sqrt`，再用 NumPy 将两个矩阵相加。编译后的程序会嵌入 CPython，并在运行时加载 Python 模块。
+
+请准备 Unix shell、LLGo `v1.0.10`、CPython 3.12 或更高版本、与之匹配的 Python 开发库，以及 `pkg-config`。嵌入程序所链接的 Python 库和运行时导入的模块应来自同一套 Python 安装。[安装 LLGo](/zh-CN/docs/llgo/getting-started/installation)
+
+## 调用 Python 标准库
+
+两个程序共用一个 Go 模块。标准库示例放在模块根目录，NumPy 示例放在 `matrix` 子目录。先确认 Python 解释器与嵌入库的主版本号和次版本号一致。
+
+```sh
+mkdir -p llgo-python-demo/matrix
+cd llgo-python-demo
+python3 --version
+pkg-config --modversion python3-embed
+pkg-config --libs python3-embed
+```
+
+如果 `pkg-config` 找不到 `python3-embed`，请安装与所选解释器匹配的开发包。对于自定义安装，将 `python3-embed.pc` 所在的目录加入 `PKG_CONFIG_PATH`。继续之前，用 `pkg-config --libs python3-embed` 确认链接参数指向同一套 CPython。
+
+将下面的模块文件保存到 `llgo-python-demo`。
+
+```text title="go.mod"
+module example.com/llgo-python-demo
+
+go 1.20
+
+require github.com/goplus/lib v0.5.1
+```
+
+将下面的入口文件保存为 `call_py.go`。
+
+```go title="call_py.go" verify="go mod tidy && llgo run ."
+package main
+
+import (
+	"github.com/goplus/lib/py"
+	"github.com/goplus/lib/py/math"
+	"github.com/goplus/lib/py/std"
+)
+
+func main() {
+	x := math.Sqrt(py.Float(2))
+	std.Print(py.Str("sqrt(2) ="), x)
+}
+```
+
+下载绑定并用 LLGo 运行程序。
+
+```sh
+go mod tidy
+llgo run .
+```
+
+```text
+sqrt(2) = 1.4142135623730951
+```
+
+`py.Float(2)` 创建一个 Python 对象，`math.Sqrt` 对应 Python 的 `math.sqrt`，而 `std.Print` 调用 Python 内置的 `print` 函数。Go 包提供这些操作的声明，LLGo 通过面向 Python 的链接名将声明绑定到具体操作。
+
+将输入改为 `py.Float(9)`，并把输出标签改为 `sqrt(9) =`，再次执行 `llgo run .`，会看到 `sqrt(9) = 3.0`。
+
+## 从虚拟环境加载 NumPy
+
+用前面检查过的解释器创建虚拟环境，在其中安装 NumPy，再打印版本号，确认 Python 能够导入它。
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install numpy
+.venv/bin/python -c 'import numpy; print(numpy.__version__)'
+```
+
+将下面的 NumPy 程序保存为 `matrix/matrix.go`。
+
+```go title="matrix/matrix.go" verify="llgo run ./matrix"
+package main
+
+import (
+	"github.com/goplus/lib/c"
+	"github.com/goplus/lib/py"
+	"github.com/goplus/lib/py/numpy"
+	"github.com/goplus/lib/py/std"
+)
+
+func main() {
+	a := py.List(
+		py.List(1.0, 2.0, 3.0),
+		py.List(4.0, 5.0, 6.0),
+		py.List(7.0, 8.0, 9.0),
+	)
+	b := py.List(
+		py.List(9.0, 8.0, 7.0),
+		py.List(6.0, 5.0, 4.0),
+		py.List(3.0, 2.0, 1.0),
+	)
+	x := numpy.Add(a, b)
+	rows := x.GetAttrString(c.Str("tolist")).CallObject(nil)
+	if rows == nil || rows.ListLen() != 3 {
+		panic("unexpected numpy.add row count")
+	}
+	for rowIndex := 0; rowIndex < 3; rowIndex++ {
+		row := rows.ListItem(rowIndex)
+		if row == nil || row.ListLen() != 3 {
+			panic("unexpected numpy.add column count")
+		}
+		for columnIndex := 0; columnIndex < 3; columnIndex++ {
+			if got := row.ListItem(columnIndex).Float64(); got != 10 {
+				panic("unexpected numpy.add value")
+			}
+		}
+	}
+	std.Print(py.Str("a+b ="), x)
+}
+```
+
+从模块根目录运行子包，通过 `PYTHONPATH` 将虚拟环境的包目录传给这次运行使用的嵌入式 CPython。
+
+```sh
+PYTHONPATH="$(.venv/bin/python -c 'import os, site; print(os.pathsep.join(site.getsitepackages()))')" llgo run ./matrix
+```
+
+```text
+a+b = [[10. 10. 10.]
+ [10. 10. 10.]
+ [10. 10. 10.]]
+```
+
+矩阵程序导入 `github.com/goplus/lib/py/numpy`，通过 `numpy.Add` 将两个 3×3 数组逐元素相加，再用 `tolist` 将结果转换为嵌套 Python 列表，并在打印前检查每个元素都是 `10`。安装 Go 绑定后，仍需在 Python 环境中安装对应的 Python 包。
+
+示例的验证环境为 Intel Mac、Go 1.27.4 和 CPython 3.15.2，矩阵示例使用 NumPy 2.5.5。编译此版本的绑定时，可能会看到关于 `//llgo:type C` 已弃用的警告。
+
+各绑定包分工不同。`py` 提供对象转换，`py/std` 提供 Python 的内置函数，`py/math`、`py/numpy` 和 `py/torch` 等包描述相应 Python 模块的接口。
+
+## 按出错阶段定位问题
+
+- Go 编译器报错时，检查函数声明、Go 包或 LLGo 绑定。
+- 链接器报告找不到 Python 或 `-lpython` 时，检查 CPython 开发库以及 `pkg-config` 给出的链接参数。
+- 程序启动后出现 `ModuleNotFoundError` 时，检查 `PYTHONPATH`、Python 版本以及目标模块的安装位置。
+- 动态库加载器报错时，可执行文件可能找不到 CPython 共享库。请检查该平台运行时的动态库搜索路径。
+
+`LLGoPackage` 和 `py.` 链接名的规则见[链接名参考](/zh-CN/docs/llgo/reference-and-internals/reference/linknames)。
+
+如果要直接调用 Python/C API，或者为另一个 Python 模块生成绑定，请参阅 [Python 支持](/zh-CN/docs/llgo/language-support/python-support)。

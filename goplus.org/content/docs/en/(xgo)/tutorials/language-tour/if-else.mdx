@@ -1,0 +1,42 @@
+---
+title: If/Else
+description: "Test divisibility and use an if statement to classify a number."
+---
+
+Save the program as `if-else.xgo` and run `xgo run if-else.xgo`.
+
+## Choose a branch
+
+Check whether 7 is even. The `%` operator gives the remainder, so `7%2 == 0` is false and the `else` branch prints `7 is odd`. The next test prints a message only if 4 divides 8 evenly. You can leave out `else` when there is nothing to do otherwise.
+
+XGo lets you omit parentheses around the condition. Each branch still needs braces.
+
+```xgo title="if-else.xgo"
+if 7%2 == 0 {
+    println "7 is even"
+} else {
+    println "7 is odd"
+}
+if 8%4 == 0 {
+    println "8 is divisible by 4"
+}
+if num := 9; num < 0 {
+    println num, "is negative"
+} else if num < 10 {
+    println num, "has 1 digit"
+} else {
+    println num, "has multiple digits"
+}
+```
+
+```text
+7 is odd
+8 is divisible by 4
+9 has 1 digit
+```
+
+## Declare a variable before the test
+
+The last `if` starts with the short declaration `num := 9`. A semicolon separates this statement from the condition. You can use `num` in the condition and throughout the `if`, `else if`, and `else` branches. Its scope ends with the final brace.
+
+Try setting `num` to `-1`, then to `10`. The first test catches negative numbers. For the remaining numbers, `num < 10` distinguishes one digit from several.

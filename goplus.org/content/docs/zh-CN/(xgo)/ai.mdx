@@ -1,0 +1,29 @@
+---
+title: 在 AI 工具中使用 XGo 文档
+sidebarTitle: AI 与编程助手
+description: 找到适合当前任务的指南，获取 Markdown 正文，并向编程助手提供 XGo 程序、工具链和来源信息。
+---
+
+如果需要助手一起分析一段 XGo 程序，先打开与任务对应的指南，选择**复制 Markdown**。提问时附上这段文档、相关源文件、实际执行的命令，以及你预期看到的结果。
+
+## 获取单页正文
+
+访问 `/AGENTS.md` 可以获取本指南的英文 Markdown 正文。
+
+在页面地址末尾加上 `.md`，即可取得 Markdown 格式的文章。例如，`/zh-CN/docs/tutorials/functions.md` 包含中文函数教程、示例源码和预期输出。英文版的地址是 `/docs/tutorials/functions.md`。HTTP 客户端也可以访问普通页面地址，并发送 `Accept: text/markdown` 请求头。
+
+## 按问题范围选择资料
+
+| 你需要的资料 | 路径 |
+| --- | --- |
+| 页面索引和可用的全文集合 | `/llms.txt` |
+| XGo 英文文档全文 | `/docs/llms-full.txt` |
+| XGo 简体中文文档全文 | `/zh-CN/docs/llms-full.txt` |
+| SPX 项目英文文档全文 | `/docs/spx/llms-full.txt` |
+| 全站全文导出 | `/llms-full.txt` |
+
+## 提供可以复现的问题
+
+例如，同一个 Go 函数在按包构建时可以调用，只运行一个 XGo 文件时却提示找不到。可以附上各文件名、包声明、完整命令、报错原文及 `xgo version` 的输出，请助手解释命令选中了哪些文件。混编指南里有可供对照的程序。[Go 互操作](/zh-CN/docs/interoperability/go) · [验证安装](/zh-CN/docs/getting-started/installation#验证安装)
+
+查 XGo 特有的语法时，以 XGo 语言参考为准。查共用的标准库 API 时，可直接查阅 Go 文档。反馈差异时，附上具体页面和页面标注的来源修订。[语言参考](/zh-CN/docs/reference/language) · [XGo 开发者的 Go 资源](/zh-CN/docs/interoperability/go-resources)
