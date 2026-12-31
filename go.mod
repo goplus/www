@@ -1,6 +1,6 @@
 module github.com/goplus/www
 
-go 1.24.0
+go 1.25.0
 
 require (
 	cloud.google.com/go v0.75.0
@@ -13,9 +13,9 @@ require (
 	github.com/goplus/xgo v1.7.1-0.20260413043704-93ff1eed8445
 	github.com/shurcooL/webdavfs v0.0.0-20190527155401-0680c3c63e3c
 	go.opencensus.io v0.23.0
-	golang.org/x/mod v0.20.0
+	golang.org/x/mod v0.37.0
 	golang.org/x/net v0.50.0
-	golang.org/x/tools v0.1.7
+	golang.org/x/tools v0.47.0
 	google.golang.org/api v0.37.0
 	google.golang.org/genproto v0.0.0-20210126160654-44e461bb6506
 )
@@ -42,9 +42,9 @@ require (
 	github.com/qiniu/x v1.17.0 // indirect
 	github.com/sirupsen/logrus v1.6.0 // indirect
 	golang.org/x/oauth2 v0.0.0-20210126194326-f9ce19ea3013 // indirect
-	golang.org/x/sync v0.0.0-20200317015054-43a5402ce75a // indirect
+	golang.org/x/sync v0.21.0 // indirect
 	golang.org/x/sys v0.41.0 // indirect
-	golang.org/x/text v0.3.5 // indirect
+	golang.org/x/text v0.39.0 // indirect
 	golang.org/x/xerrors v0.0.0-20191204190536-9bdfabe68543 // indirect
 	google.golang.org/appengine v1.6.6 // indirect
 	google.golang.org/grpc v1.39.0 // indirect
